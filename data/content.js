@@ -5310,7 +5310,15 @@ def fetch_doc(doc_id: str) -> str:
       { title: 'Conclusion & certificate', lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
     ],
   }),
-  'cx-claude-101': stub('Claude 101', 'Конспект курса Partner Academy.'),
+  'cx-claude-101': stub('Claude 101', 'Конспект курса Partner Academy.', {
+    curriculum: [
+      { title: 'Meet Claude', lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
+      { title: 'Organizing your work and knowledge', lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
+      { title: "Expanding Claude's reach", lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
+      { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
+      { title: 'Conclusion & certificate', lessons: ["What's next?", 'Certificate of completion'] },
+    ],
+  }),
   'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.'),
   'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки.'),
   'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.'),
