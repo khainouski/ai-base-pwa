@@ -32,6 +32,9 @@ export async function renderHome(root) {
     <h1 class="page-title">AI Base</h1>
     <p class="page-sub">Конспект по AI и подготовка к сертификации — на телефоне.</p>
 
+    <div class="list-label">Claude exam</div>
+    ${rowList(sectionsOf('exam').map(row))}
+
     <div class="list-label">Области AI — по очереди</div>
     ${rowList(sectionsOf('ai').map(aiRow))}
 
@@ -49,6 +52,9 @@ export async function renderHome(root) {
     sub: 'Вопросы по доменам CCAR-F, на английском',
     meta: String(QUESTIONS.length),
   }])}
+
+    <div class="list-label">Certified Architect (Foundations)</div>
+    ${rowList(sectionsOf('archive').map(row))}
 
     <p class="hint">${count} ${plural(count, 'страница', 'страницы', 'страниц')} · поиск по <kbd>/</kbd></p>`;
 }

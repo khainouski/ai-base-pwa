@@ -21,6 +21,7 @@ const PATHS = {
   design: '<rect x="3.4" y="4" width="7" height="6" rx="1.6"/><rect x="13.6" y="4" width="7" height="6" rx="1.6"/><rect x="8.5" y="14.6" width="7" height="6" rx="1.6"/><path d="M6.9 10v2.4h10.2V10"/><path d="M12 12.4v2.2"/>',
 
   commands: '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.2"/><path d="m7.6 9.8 2.8 2.6-2.8 2.6"/><path d="M12.8 15h3.8"/>',
+  'claude-exam': '<path d="M12 4 2.6 8.8 12 13.6l9.4-4.8z"/><path d="M6.4 10.8v4.6c0 1.6 2.6 3 5.6 3s5.6-1.4 5.6-3v-4.6"/><path d="M21.4 8.8v5.4"/>',
   'ccar-f': '<circle cx="12" cy="9.6" r="5.2"/><path d="m8.9 13.9-1 6.5 4.1-2.2 4.1 2.2-1-6.5"/><path d="m10 9.5 1.5 1.6 2.6-2.8"/>',
 
   // Spec-Driven Development

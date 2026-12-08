@@ -9,8 +9,9 @@
  * тогда у него свой `page`.
  *
  * `group` решает, под каким заголовком раздел стоит на главной:
- * 'ai' — области AI в порядке изучения, 'claude' — всё про Claude,
- * 'sdd' — разработка от спецификации.
+ * 'exam' — подготовка к экзамену (первым на главной), 'ai' — области AI
+ * в порядке изучения, 'claude' — всё про Claude, 'sdd' — разработка от
+ * спецификации, 'archive' — старый раздел CCAR-F, ждёт решения (в самом низу).
  * `cards: true` включает в разделе колоду для интервального повторения.
  *
  * Большинство страниц пока заглушки: есть `outline` — план того, что на
@@ -30,11 +31,34 @@
  *   check    — [{ q, a }]           проверочные вопросы по-английски, видны на странице
  *   code     — [{ title, body }]
  *   links    — [{ title, href }]
+ *   curriculum — [{ title, lessons: ['урок', …] }]  оглавление курса, как на Skilljar
  *
  * terms и qa автоматически становятся карточками для повторения — см. js/cards.js.
  */
 
 export const SECTIONS = [
+  /* ── Claude exam: первым на главной ────────────────────── */
+  {
+    id: 'claude-exam',
+    group: 'exam',
+    title: 'Claude exam',
+    subtitle: 'Подготовка к Claude Certified Architect',
+    modules: [
+      {
+        id: 'prep',
+        title: 'Preparation',
+        subtitle: 'С чего начать: курсы и документация',
+        topics: ['cx-useful'],
+      },
+      {
+        id: 'materials',
+        title: 'Materials',
+        subtitle: 'Конспект по каждому курсу',
+        topics: ['cx-ai-fluency', 'cx-claude-101', 'cx-api', 'cx-vertex', 'cx-mcp', 'cx-cc-action'],
+      },
+    ],
+  },
+
   /* ── Области AI: порядок = порядок изучения ────────────── */
   { id: 'llm', group: 'ai', title: 'LLM Fundamentals', subtitle: 'Что модель видит и во что это обходится', page: 'llm' },
   { id: 'prompting', group: 'ai', title: 'Prompt Engineering', subtitle: 'Как сформулировать, чтобы получилось', page: 'prompting' },
@@ -71,9 +95,10 @@ export const SECTIONS = [
     subtitle: 'Важные команды и настройка под себя',
     topics: ['cc-commands', 'cc-config'],
   },
+  /* ── Старый раздел: пока в самом низу главной, не трогаем ── */
   {
     id: 'ccar-f',
-    group: 'claude',
+    group: 'archive',
     title: 'Certified Architect (Foundations)',
     subtitle: 'Экзамен и курсы Partner Academy',
     // Единственный раздел с карточками: термины отсюда заучиваются к экзамену.
@@ -5256,6 +5281,40 @@ def fetch_doc(doc_id: str) -> str:
     ],
   },
 
+  /* ── Claude exam ───────────────────────────────────────── */
+  'cx-useful': {
+    title: 'Useful materials',
+    intro: 'Курсы Partner Academy на Skilljar, по которым готовимся к экзамену.',
+    links: [
+      { title: 'Вся документация — Claude Certified Architect (Foundations)', href: 'https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification?next=%2Fclaude-certified-architect-foundations-certification%2F486716' },
+      { title: 'AI Fluency: Framework & Foundations', href: 'https://anthropic-partners.skilljar.com/ai-fluency-framework-foundations' },
+      { title: 'Claude 101', href: 'https://anthropic-partners.skilljar.com/claude-101' },
+      { title: 'Building with the Claude API', href: 'https://anthropic-partners.skilljar.com/claude-with-the-anthropic-api' },
+      { title: 'Claude with Amazon Bedrock — нет в экзамене, для справки', href: 'https://anthropic-partners.skilljar.com/claude-in-amazon-bedrock' },
+      { title: 'Claude on Google Cloud — нет в экзамене, для справки', href: 'https://anthropic-partners.skilljar.com/claude-with-google-vertex' },
+      { title: 'Introduction to Model Context Protocol', href: 'https://anthropic-partners.skilljar.com/introduction-to-model-context-protocol' },
+      { title: 'Claude Code in Action', href: 'https://anthropic-partners.skilljar.com/claude-code-in-action' },
+    ],
+  },
+  'cx-ai-fluency': stub('AI Fluency: Framework & Foundations', 'Конспект курса Partner Academy.', {
+    curriculum: [
+      { title: 'Introduction to AI Fluency', lessons: ['Introduction to AI Fluency'] },
+      { title: 'The AI Fluency Framework', lessons: ['Why do we need AI Fluency?', 'The 4D Framework'] },
+      { title: 'Deep Dive 1: What is Generative AI?', lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
+      { title: 'Delegation', lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
+      { title: 'Description', lessons: ['A closer look at Description'] },
+      { title: 'Deep Dive 2: Effective prompting techniques', lessons: ['Effective prompting techniques'] },
+      { title: 'Discernment', lessons: ['A closer look at Discernment'] },
+      { title: 'The Description-Discernment loop', lessons: ['The Description-Discernment loop'] },
+      { title: 'Diligence', lessons: ['A closer look at Diligence'] },
+      { title: 'Conclusion & certificate', lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
+    ],
+  }),
+  'cx-claude-101': stub('Claude 101', 'Конспект курса Partner Academy.'),
+  'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.'),
+  'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки.'),
+  'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.'),
+  'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.'),
 };
 
 /* ── Индекс и хелперы ─────────────────────────────────────── */
