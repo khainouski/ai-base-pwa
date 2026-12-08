@@ -5563,7 +5563,15 @@ def fetch_doc(doc_id: str) -> str:
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review', 'About this course'] },
     ],
   }),
-  'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.'),
+  'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
+    curriculum: [
+      { title: 'Steer the Work', lessons: ['Steering Long Sessions'] },
+      { title: 'Configure Claude', lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
+      { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
+      { title: 'Verify and Share', lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
+      { title: 'Quiz', lessons: ['Course Quiz'] },
+    ],
+  }),
 };
 
 /* ── Индекс и хелперы ─────────────────────────────────────── */
