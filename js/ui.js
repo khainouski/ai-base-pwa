@@ -193,11 +193,11 @@ const checkBlock = (items) => `
  * Оглавление курса. Блок раскрыт и показывает только модули — как
  * содержание книги; уроки модуля раскрываются по тапу.
  */
-const curriculumBlock = (modules) => {
+const curriculumBlock = (modules, title = 'Curriculum') => {
   const lessons = modules.reduce((n, m) => n + (m.lessons?.length || 0), 0);
   return `
   <details class="curriculum" open>
-    <summary class="section-title">Curriculum <span class="sec-count">${modules.length} · ${lessons}</span></summary>
+    <summary class="section-title">${esc(title)} <span class="sec-count">${modules.length} · ${lessons}</span></summary>
     ${modules.map((m) => `
       <details class="cur-module">
         <summary>${esc(m.title)}${m.share ? ` <span class="cur-share">${esc(m.share)}</span>` : ''}</summary>
@@ -225,7 +225,7 @@ export function topicBody(t, { learned = [], cards = false, topicId = '' } = {})
     ${t.intro ? `<p class="page-sub">${esc(t.intro)}</p>` : ''}
     ${t.share ? `<p class="share"><b>${esc(t.share.value)}</b> экзамена — ${esc(t.share.note)}</p>` : ''}
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
-    ${t.curriculum?.length ? curriculumBlock(t.curriculum) : ''}
+    ${t.curriculum?.length ? curriculumBlock(t.curriculum, t.curriculumTitle) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
     ${section('Главное', t.points?.length ? pointsBlock(t.points) : '')}
     ${section('Термины', t.terms?.length ? termsBlock(t.terms, learned, cards, topicId) : '', String(t.terms?.length || ''))}

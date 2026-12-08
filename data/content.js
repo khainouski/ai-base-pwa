@@ -32,8 +32,10 @@
  *   code     — [{ title, body }]
  *   links    — [{ title, href }]
  *   curriculum — [{ title, lessons: ['урок', …], share?, note? }]  оглавление курса, как на Skilljar
- *   share    — { value: '≈27%', note }  доля вопросов CCAR-F; это оценка по Exam Guide,
- *              а не официальная цифра: вес домена поровну делится между его task statements
+ *   curriculumTitle — заголовок этого блока, если не «Curriculum»
+ *   share    — { value: '20–30%', note }  доля вопросов CCAR-F; это оценка по Exam Guide,
+ *              а не официальная цифра: вес домена поровну делится между его task statements,
+ *              пункт приписан курсу по оглавлению и старым конспектам. Отсюда диапазон.
  *
  * terms и qa автоматически становятся карточками для повторения — см. js/cards.js.
  */
@@ -50,7 +52,7 @@ export const SECTIONS = [
         id: 'prep',
         title: 'Preparation',
         subtitle: 'С чего начать: курсы и документация',
-        topics: ['cx-useful', 'cx-gaps'],
+        topics: ['cx-useful', 'cx-domains', 'cx-gaps'],
       },
       {
         id: 'materials',
@@ -5296,18 +5298,77 @@ def fetch_doc(doc_id: str) -> str:
       { title: 'Claude on Google Cloud — нет в экзамене, для справки', href: 'https://anthropic-partners.skilljar.com/claude-with-google-vertex' },
       { title: 'Introduction to Model Context Protocol', href: 'https://anthropic-partners.skilljar.com/introduction-to-model-context-protocol' },
       { title: 'Claude Code in Action', href: 'https://anthropic-partners.skilljar.com/claude-code-in-action' },
+      { title: 'Claude Code 101 — нет в списке курсов, но закрывает часть D3 и 2.5 (plan mode, Explore, subagents)', href: 'https://anthropic-partners.skilljar.com/claude-code-101' },
+    ],
+  },
+  'cx-domains': {
+    title: 'Exam domains',
+    intro: 'Пять доменов CCAR-F и их пункты (task statements) — расшифровка обозначений вроде «3.2» на страницах курсов.',
+    source: 'Claude Certified Architect – Foundations Exam Guide, v0.2 (30 июня 2026)',
+    curriculumTitle: 'Domains',
+    curriculum: [
+      { title: 'D1 · Agentic Architecture & Orchestration', share: '27%', lessons: [
+        '1.1 Agentic loops: stop_reason tool_use / end_turn — API (Tool use, Agents and workflows)',
+        '1.2 Coordinator и subagents (hub-and-spoke) — нет в курсах',
+        '1.3 Вызов subagents: Task tool, AgentDefinition, передача контекста — нет в курсах',
+        '1.4 Программные проверки и handoff человеку — частично: hooks в Claude Code in Action',
+        '1.5 Agent SDK hooks: PostToolUse, перехват вызова — частично: hooks в Claude Code in Action',
+        '1.6 Декомпозиция: prompt chaining против адаптивной — API (Agents and workflows)',
+        '1.7 Сессии: --resume, fork_session — частично: Claude Code in Action (--resume)',
+      ] },
+      { title: 'D2 · Tool Design & MCP Integration', share: '18%', lessons: [
+        '2.1 Описания инструментов и их границы — API (Tool use), MCP',
+        '2.2 Структурированные ошибки MCP: isError, errorCategory, isRetryable — нет в курсах',
+        '2.3 Распределение инструментов между агентами, tool_choice — частично: API',
+        '2.4 MCP-серверы в Claude Code: .mcp.json против ~/.claude.json, ${ENV}, resources — частично: MCP',
+        '2.5 Встроенные инструменты: Read, Write, Edit, Bash, Grep, Glob — Claude Code 101',
+      ] },
+      { title: 'D3 · Claude Code Configuration & Workflows', share: '20%', lessons: [
+        '3.1 CLAUDE.md: иерархия, @import, /memory — Claude Code in Action',
+        '3.2 Slash commands и skills: context: fork, allowed-tools, argument-hint — частично: Claude Code in Action, Claude Code 101',
+        '3.3 Path-specific rules: .claude/rules/ с paths-глобами — в конспектах курсов не подтверждено',
+        '3.4 Plan mode против direct execution, Explore subagent — Claude Code 101, Claude Code in Action',
+        '3.5 Итеративная доработка: примеры, тесты сначала, interview pattern — частично: API (Prompt engineering)',
+        '3.6 Claude Code в CI/CD: -p, --output-format json, --json-schema — Claude Code in Action',
+      ] },
+      { title: 'D4 · Prompt Engineering & Structured Output', share: '20%', lessons: [
+        '4.1 Явные критерии против «будь осторожнее» — API (Prompt engineering)',
+        '4.2 Few-shot для неоднозначных случаев и формата — API (Providing examples)',
+        '4.3 Structured output через tool_use и JSON Schema, tool_choice — API (Structured data, Tool use)',
+        '4.4 Validation-retry с текстом ошибки — частично: API (Prompt evaluation)',
+        '4.5 Message Batches API: −50%, до 24 часов, custom_id — нет в курсах',
+        '4.6 Независимый ревьюер и многопроходное ревью — частично: Claude Code in Action (Code Review), API',
+      ] },
+      { title: 'D5 · Context Management & Reliability', share: '15%', lessons: [
+        '5.1 Контекст длинного диалога: case facts, обрезка вывода инструментов — частично: API',
+        '5.2 Эскалация к человеку и разрешение неоднозначности — нет в курсах',
+        '5.3 Ошибки в multi-agent: структурированный контекст, пустой результат против сбоя — нет в курсах',
+        '5.4 Контекст при разведке большого кода: scratchpad, subagents, /compact — Claude Code in Action, Claude Code 101',
+        '5.5 Human review и калибровка уверенности — нет в курсах',
+        '5.6 Provenance: claim–source, конфликтующие данные, даты — частично: API (Citations)',
+      ] },
+    ],
+    points: [
+      { t: '60 вопросов за 120 минут', d: 'Multiple choice: один верный ответ из четырёх, три других правдоподобны. Пропустить вопрос нельзя — платформа требует ответ.' },
+      { t: '4 сценария из 6', d: 'Customer Support Resolution Agent, Code Generation with Claude Code, Multi-Agent Research System, Developer Productivity with Claude, Claude Code for CI, Structured Data Extraction. На экзамене выпадают четыре случайных.' },
+      { t: 'Проходной балл — 720 по шкале 100–1000', d: 'Шкалированный балл, результат — сдал или нет. Сертификат действует 12 месяцев, сдача стоит $125.' },
+      { t: 'Out-of-Scope: этого не спросят', d: 'Fine-tuning; аутентификация, биллинг и аккаунты API; хостинг MCP-серверов; устройство и обучение модели; Constitutional AI и RLHF; embeddings и векторные базы; computer use; vision; streaming и SSE; rate limits и цены; OAuth и ротация ключей; настройка AWS, GCP, Azure; бенчмарки; детали prompt caching (достаточно знать, что он есть); токенизация.' },
+      { t: 'Как читать пометки у пунктов', d: 'Курс указан по оглавлению на Skilljar и старым конспектам, а не по полному тексту уроков. «Частично» — тема в курсе есть, но не всё, что спрашивает гайд.' },
     ],
   },
   'cx-gaps': {
     title: 'Not covered by courses',
-    intro: 'Темы Exam Guide, которых нет ни в одном курсе, — примерно 28% экзамена. Учить по документации Agent SDK и по самому гайду.',
-    share: { value: '≈28%', note: 'оценка по Exam Guide: task statements, не покрытые ни одним курсом' },
+    intro: 'Пункты Exam Guide, которых в курсах нет или есть только частично. Учить по документации Agent SDK и по самому гайду. Номера — см. Exam domains.',
+    share: { value: '25–40%', note: 'пункты с пометкой «нет в курсах» плюс непокрытые половины «частично»' },
     points: [
       { t: '1.2 Coordinator и subagents', d: 'Hub-and-spoke: coordinator ведёт всю связь между subagents, решает, кого звать по сложности запроса, и следит, чтобы декомпозиция не была слишком узкой.' },
       { t: '1.3 Вызов subagents', d: 'Task tool, "Task" в allowedTools координатора, AgentDefinition. Контекст subagent не наследует — всё нужное передаётся в промпте. Параллельные subagents — несколько вызовов Task в одном ответе.' },
       { t: '1.4–1.5 Hooks и программные проверки (наполовину)', d: 'PostToolUse для нормализации данных, перехват вызова для блокировки (refund > $500). Hooks дают гарантию, промпт — только вероятность. Структурированный handoff человеку.' },
+      { t: '1.7 fork_session (наполовину)', d: 'Ветка от общей точки анализа, чтобы сравнить два подхода. Свежая сессия со сводкой надёжнее, чем resume с устаревшими результатами инструментов.' },
+      { t: '2.2 Ошибки MCP-инструментов', d: 'Флаг isError, категория ошибки (transient, validation, permission, business), isRetryable. Общее «Operation failed» не даёт агенту решить, что делать.' },
       { t: '2.3 Распределение инструментов (наполовину)', d: '4–5 инструментов на агента, а не 18. Каждому subagent — только свои; узкий cross-role инструмент для частых нужд.' },
       { t: '4.4 Validation-retry (наполовину)', d: 'Повтор с конкретной ошибкой валидации. Бесполезен, если данных нет в документе. detected_pattern для разбора ложных срабатываний.' },
+      { t: '3.3 Path-specific rules (не подтверждено)', d: '.claude/rules/*.md с полем paths: ["**/*.test.tsx"] грузится только при работе с подходящими файлами. Лучше CLAUDE.md в подпапке, когда файлы разбросаны по проекту.' },
       { t: '4.5 Message Batches API', d: '−50% цены, до 24 часов, без SLA. Только для неблокирующих задач. custom_id для сопоставления; без multi-turn tool calling внутри запроса.' },
       { t: '5.1 Контекст длинного диалога (наполовину)', d: 'Блок «case facts» вне сводки, обрезка многословных ответов инструментов, lost in the middle — главное в начало.' },
       { t: '5.2 Эскалация', d: 'Явные критерии с few-shot. Просьбу о человеке выполнять сразу. Sentiment и самооценка уверенности — плохие сигналы. При нескольких совпадениях — спросить идентификатор.' },
@@ -5347,14 +5408,14 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.', {
-    share: { value: '≈27%', note: 'почти весь D4, agentic loop и workflows из D1, tool_choice' },
+    share: { value: '20–30%', note: 'закрывает 1.1, 1.6, 4.1–4.3; частично 2.1, 2.3, 3.5, 4.4, 4.6, 5.1, 5.6' },
     curriculum: [
       { title: 'Introduction', share: '0%', lessons: [
         'Welcome to the course',
         'Anthropic overview',
         'Overview of Claude models',
       ] },
-      { title: 'Accessing Claude with the API', share: '≈3%', lessons: [
+      { title: 'Accessing Claude with the API', share: '2–4%', lessons: [
         'Accessing the API',
         'Getting an API key',
         'Making a request',
@@ -5369,7 +5430,7 @@ def fetch_doc(doc_id: str) -> str:
         'Structured data exercise',
         'Quiz on accessing Claude with the API',
       ] },
-      { title: 'Prompt evaluation', share: '≈2%', lessons: [
+      { title: 'Prompt evaluation', share: '1–3%', lessons: [
         'Prompt evaluation',
         'A typical eval workflow',
         'Generating test datasets',
@@ -5379,7 +5440,7 @@ def fetch_doc(doc_id: str) -> str:
         'Exercise on prompt evals',
         'Quiz on prompt evaluation',
       ] },
-      { title: 'Prompt engineering techniques', share: '≈7%', lessons: [
+      { title: 'Prompt engineering techniques', share: '6–9%', lessons: [
         'Prompt engineering',
         'Being clear and direct',
         'Being specific',
@@ -5388,7 +5449,7 @@ def fetch_doc(doc_id: str) -> str:
         'Exercise on prompting',
         'Quiz on prompt engineering techniques',
       ] },
-      { title: 'Tool use with Claude', share: '≈8%', lessons: [
+      { title: 'Tool use with Claude', share: '6–9%', lessons: [
         'Introducing tool use',
         'Project overview',
         'Tool functions',
@@ -5403,7 +5464,7 @@ def fetch_doc(doc_id: str) -> str:
         'The web search tool',
         'Quiz on tool use with Claude',
       ] },
-      { title: 'RAG and Agentic Search', share: '≈1%', note: 'embeddings вне экзамена; остаются citations и provenance', lessons: [
+      { title: 'RAG and Agentic Search', share: '0–1%', note: 'embeddings и векторные базы вне экзамена', lessons: [
         'Introducing Retrieval Augmented Generation',
         'Text chunking strategies',
         'Text embeddings',
@@ -5412,7 +5473,7 @@ def fetch_doc(doc_id: str) -> str:
         'BM25 lexical search',
         'A Multi-Index RAG pipeline',
       ] },
-      { title: 'Features of Claude', share: '≈1%', note: 'prompt caching — только знать, что он есть; vision вне экзамена', lessons: [
+      { title: 'Features of Claude', share: '≈1%', note: 'citations — к 5.6; prompt caching — только знать, что он есть; vision вне экзамена', lessons: [
         'Extended thinking',
         'Image support',
         'PDF support',
@@ -5423,7 +5484,7 @@ def fetch_doc(doc_id: str) -> str:
         'Code execution and the Files API',
         'Quiz on features of Claude',
       ] },
-      { title: 'Model Context Protocol', share: '≈7%', note: 'то же, что курс Introduction to MCP', lessons: [
+      { title: 'Model Context Protocol', share: '5–10%', note: 'то же, что курс Introduction to MCP', lessons: [
         'Introducing MCP',
         'MCP clients',
         'Project setup',
@@ -5443,7 +5504,7 @@ def fetch_doc(doc_id: str) -> str:
         'Claude Code in action',
         'Enhancements with MCP servers',
       ] },
-      { title: 'Agents and workflows', share: '≈7%', lessons: [
+      { title: 'Agents and workflows', share: '5–8%', lessons: [
         'Agents and workflows',
         'Parallelization workflows',
         'Chaining workflows',
@@ -5462,7 +5523,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки.', {
-    share: { value: '0%', note: 'сверх курса API ничего: темы те же, а настройка облаков — в Out-of-Scope' },
+    share: { value: '0%', note: 'сверх курса API ничего: темы те же, а настройка облаков (AWS, GCP, Azure) — в Out-of-Scope' },
     curriculum: [
       { title: 'Introduction', lessons: [
         'Welcome to the course',
@@ -5585,7 +5646,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.', {
-    share: { value: '≈7%', note: 'isError, resources, описания инструментов (D2)' },
+    share: { value: '5–10%', note: 'частично 2.1 и 2.4 (resources); isError и области .mcp.json в курсе не подтверждены' },
     curriculum: [
       { title: 'Introduction', lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
       { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector', 'Course satisfaction survey'] },
@@ -5594,7 +5655,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
-    share: { value: '≈37%', note: 'весь D3 плюс сессии, hooks, встроенные инструменты, /compact' },
+    share: { value: '20–35%', note: 'закрывает 3.1, 3.6; частично 1.4, 1.5, 1.7, 3.2–3.4, 4.6, 5.4. Остальное из D3 — в Claude Code 101' },
     curriculum: [
       { title: 'Steer the Work', lessons: ['Steering Long Sessions'] },
       { title: 'Configure Claude', lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
