@@ -1,4 +1,4 @@
-import { TOPICS, TOPIC_INDEX, findSection, findModule, isStub, hasCards } from '../../data/content.js';
+import { TOPICS, TOPIC_INDEX, findSection, findModule, isStub, hasCards, courseProgress } from '../../data/content.js';
 import { domainTitle } from '../../data/exam.js';
 import { crumbs, topicBody, copyText, toast, esc } from '../ui.js';
 import { store } from '../storage.js';
@@ -26,6 +26,7 @@ export async function renderTopic(root, topicId) {
   const learned = cards ? await store.getLearned(topicId) : [];
   const total = cards ? topicCards(topicId).length : 0;
   const saved = cards ? await savedCount(topicId) : 0;
+  const done = t.curriculum ? await store.getDone(topicId) : [];
 
   root.innerHTML = `
     ${crumbs(trail)}
@@ -33,7 +34,7 @@ export async function renderTopic(root, topicId) {
     <h1 class="page-title">${esc(t.title)}</h1>
     ${t.domain ? `<p class="domain-tag">${esc(t.domain)} · ${esc(domainTitle(t.domain))}</p>` : ''}
 
-    ${topicBody(t, { learned, cards, topicId })}
+    ${topicBody(t, { learned, cards, topicId, done })}
     ${isStub(t) ? '<p class="empty stub">Конспект ещё не написан.</p>' : ''}
 
     ${total ? `
@@ -69,6 +70,16 @@ export async function renderTopic(root, topicId) {
       return;
     }
 
+  });
+
+  root.querySelector('.topic').addEventListener('change', async (e) => {
+    const box = e.target.closest('.cur-check');
+    if (!box) return;
+    const list = await store.setDone(topicId, box.dataset.done, box.checked);
+    box.closest('.cur-row')?.classList.toggle('done', box.checked);
+    const p = courseProgress(t, list);
+    const count = root.querySelector('[data-cur-count]');
+    if (p && count) count.textContent = `${p.done} / ${p.total}`;
   });
 
   root.querySelector('#add-all')?.addEventListener('click', async () => {

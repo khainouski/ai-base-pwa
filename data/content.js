@@ -33,6 +33,7 @@
  *   links    — [{ title, href }]
  *   curriculum — [{ title, lessons: ['урок', …], share?, note? }]  оглавление курса, как на Skilljar
  *   curriculumTitle — заголовок этого блока, если не «Curriculum»
+ *   curriculumChecks — false, чтобы у модулей не было чекбоксов «пройдено» (справочник, а не курс)
  *   share    — { value: '20–30%', note }  доля вопросов CCAR-F; это оценка по Exam Guide,
  *              а не официальная цифра: вес домена поровну делится между его task statements,
  *              пункт приписан курсу по оглавлению и старым конспектам. Отсюда диапазон.
@@ -5306,6 +5307,7 @@ def fetch_doc(doc_id: str) -> str:
     intro: 'Пять доменов CCAR-F и их пункты (task statements) — расшифровка обозначений вроде «3.2» на страницах курсов.',
     source: 'Claude Certified Architect – Foundations Exam Guide, v0.2 (30 июня 2026)',
     curriculumTitle: 'Domains',
+    curriculumChecks: false,
     curriculum: [
       { title: 'D1 · Agentic Architecture & Orchestration', share: '27%', lessons: [
         '1.1 Agentic loops: stop_reason tool_use / end_turn — API (Tool use, Agents and workflows)',
@@ -5705,5 +5707,12 @@ export const sectionSize = (s) => sectionTopics(s).length;
 export const hasCards = (topicId) => !!findSection(TOPIC_INDEX[topicId]?.sectionId)?.cards;
 
 /** Тема без единого заполненного блока — заглушка, и страница это говорит прямо. */
+/** Сколько модулей курса отмечено пройденными; null — у темы нет курса с чекбоксами. */
+export const courseProgress = (t, done = []) => {
+  if (!t?.curriculum?.length || t.curriculumChecks === false) return null;
+  const titles = new Set(t.curriculum.map((m) => m.title));
+  return { done: done.filter((x) => titles.has(x)).length, total: t.curriculum.length };
+};
+
 export const isStub = (t) => !['points', 'terms', 'commands', 'code', 'qa', 'links']
   .some((k) => t?.[k]?.length);

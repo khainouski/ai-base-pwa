@@ -72,6 +72,7 @@ const KEYS = {
 const keyFor = (provider) => `key:${provider}`;
 const modelFor = (provider) => `model:${provider}`;
 const learnKey = (topicId) => `learn:${topicId}`;
+const doneKey = (topicId) => `done:${topicId}`;
 
 /** В приватном режиме Safari запись бросает исключение; приложение продолжает работать. */
 function readRaw(key) {
@@ -141,6 +142,24 @@ export const store = {
   },
 
   resetLearned: (topicId) => set(learnKey(topicId), []),
+
+  /* ── Пройденные модули курса ── */
+
+  /**
+   * Модуль отмечается по названию, а не по номеру: если в оглавление
+   * добавится модуль или сменится порядок, отметки не съедут на соседей.
+   */
+  async getDone(topicId) {
+    const list = await get(doneKey(topicId), []);
+    return Array.isArray(list) ? list : [];
+  },
+
+  async setDone(topicId, title, on) {
+    const list = (await store.getDone(topicId)).filter((x) => x !== title);
+    if (on) list.push(title);
+    await set(doneKey(topicId), list);
+    return list;
+  },
 
   /* ── Колода карточек ── */
 

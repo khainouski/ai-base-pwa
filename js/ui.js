@@ -192,20 +192,34 @@ const checkBlock = (items) => `
 /**
  * Оглавление курса. Блок раскрыт и показывает только модули — как
  * содержание книги; уроки модуля раскрываются по тапу.
+ *
+ * Чекбокс стоит рядом с <details>, а не внутри <summary>: иначе отметка
+ * модуля заодно раскрывала бы его уроки.
  */
-const curriculumBlock = (modules, title = 'Curriculum') => {
+const curriculumBlock = (t, done) => {
+  const modules = t.curriculum;
+  const checks = t.curriculumChecks !== false;
   const lessons = modules.reduce((n, m) => n + (m.lessons?.length || 0), 0);
+  const count = checks
+    ? `${modules.filter((m) => done.includes(m.title)).length} / ${modules.length}`
+    : `${modules.length} · ${lessons}`;
   return `
-  <details class="curriculum" open>
-    <summary class="section-title">${esc(title)} <span class="sec-count">${modules.length} · ${lessons}</span></summary>
-    ${modules.map((m) => `
+  <details class="curriculum${checks ? ' checks' : ''}" open>
+    <summary class="section-title">${esc(t.curriculumTitle || 'Curriculum')} <span class="sec-count" data-cur-count>${count}</span></summary>
+    ${modules.map((m) => {
+    const on = checks && done.includes(m.title);
+    return `
+      <div class="cur-row${on ? ' done' : ''}">
+      ${checks ? `<input type="checkbox" class="cur-check" data-done="${esc(m.title)}" aria-label="Пройдено: ${esc(m.title)}"${on ? ' checked' : ''}>` : ''}
       <details class="cur-module">
         <summary>${esc(m.title)}${m.share ? ` <span class="cur-share">${esc(m.share)}</span>` : ''}</summary>
         ${m.note ? `<p class="cur-note">${esc(m.note)}</p>` : ''}
         <ul class="cur-lessons">
           ${(m.lessons || []).map((l) => `<li>${esc(l)}</li>`).join('')}
         </ul>
-      </details>`).join('')}
+      </details>
+      </div>`;
+  }).join('')}
   </details>`;
 };
 
@@ -220,12 +234,12 @@ const section = (title, body, count = '') => (body ? `
  * @param {object} t      тема из data/content.js
  * @param {string[]} learned идентификаторы уже отмеченных элементов
  */
-export function topicBody(t, { learned = [], cards = false, topicId = '' } = {}) {
+export function topicBody(t, { learned = [], cards = false, topicId = '', done = [] } = {}) {
   return `
     ${t.intro ? `<p class="page-sub">${esc(t.intro)}</p>` : ''}
     ${t.share ? `<p class="share"><b>${esc(t.share.value)}</b> экзамена — ${esc(t.share.note)}</p>` : ''}
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
-    ${t.curriculum?.length ? curriculumBlock(t.curriculum, t.curriculumTitle) : ''}
+    ${t.curriculum?.length ? curriculumBlock(t, done) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
     ${section('Главное', t.points?.length ? pointsBlock(t.points) : '')}
     ${section('Термины', t.terms?.length ? termsBlock(t.terms, learned, cards, topicId) : '', String(t.terms?.length || ''))}
