@@ -11,6 +11,7 @@ const topicRow = (id) => ({
   icon: icon('topic'),
   title: TOPICS[id]?.title || id,
   sub: TOPICS[id]?.intro || '',
+  meta: TOPICS[id]?.share?.value || '',
 });
 
 const notFound = (root) => {

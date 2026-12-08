@@ -604,6 +604,10 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
   transition: transform .15s ease;
 }
 .cur-module[open] > summary::before { transform: rotate(90deg); }
+.cur-share { margin-left: 6px; font-weight: 500; font-size: 13px; color: var(--accent); }
+.cur-note { margin: 4px 0 0 18px; color: var(--muted); font-size: 13px; }
+.share { font-size: 13.5px; color: var(--muted); margin: -8px 0 18px; }
+.share b { color: var(--accent); }
 .cur-lessons { list-style: none; margin: 6px 0 0; padding: 0 0 0 18px; }
 .cur-lessons li { padding: 7px 0; font-size: 14.5px; border-top: 1px solid var(--line); }
 .cur-lessons li:first-child { border-top: 0; }

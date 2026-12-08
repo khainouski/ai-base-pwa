@@ -200,7 +200,8 @@ const curriculumBlock = (modules) => {
     <summary class="section-title">Curriculum <span class="sec-count">${modules.length} · ${lessons}</span></summary>
     ${modules.map((m) => `
       <details class="cur-module">
-        <summary>${esc(m.title)}</summary>
+        <summary>${esc(m.title)}${m.share ? ` <span class="cur-share">${esc(m.share)}</span>` : ''}</summary>
+        ${m.note ? `<p class="cur-note">${esc(m.note)}</p>` : ''}
         <ul class="cur-lessons">
           ${(m.lessons || []).map((l) => `<li>${esc(l)}</li>`).join('')}
         </ul>
@@ -222,6 +223,7 @@ const section = (title, body, count = '') => (body ? `
 export function topicBody(t, { learned = [], cards = false, topicId = '' } = {}) {
   return `
     ${t.intro ? `<p class="page-sub">${esc(t.intro)}</p>` : ''}
+    ${t.share ? `<p class="share"><b>${esc(t.share.value)}</b> экзамена — ${esc(t.share.note)}</p>` : ''}
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
     ${t.curriculum?.length ? curriculumBlock(t.curriculum) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
