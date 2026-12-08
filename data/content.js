@@ -5555,7 +5555,14 @@ def fetch_doc(doc_id: str) -> str:
       ] },
     ],
   }),
-  'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.'),
+  'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.', {
+    curriculum: [
+      { title: 'Introduction', lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
+      { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector', 'Course satisfaction survey'] },
+      { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
+      { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review', 'About this course'] },
+    ],
+  }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.'),
 };
 
