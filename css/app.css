@@ -586,6 +586,28 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
   font-family: var(--mono); font-size: 13px; line-height: 1.5;
 }
 
+/* ── Curriculum: оглавление курса, свёрнутое целиком ───── */
+.curriculum > summary { cursor: pointer; list-style: none; }
+.curriculum > summary::-webkit-details-marker { display: none; }
+.curriculum > summary::before {
+  content: '›'; display: inline-block; margin-right: 8px;
+  transition: transform .15s ease;
+}
+.curriculum[open] > summary::before { transform: rotate(90deg); }
+.cur-module { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.cur-module > summary {
+  cursor: pointer; list-style: none; font-weight: 600; font-size: 15px;
+}
+.cur-module > summary::-webkit-details-marker { display: none; }
+.cur-module > summary::before {
+  content: '▸'; display: inline-block; width: 18px; color: var(--muted);
+  transition: transform .15s ease;
+}
+.cur-module[open] > summary::before { transform: rotate(90deg); }
+.cur-lessons { list-style: none; margin: 6px 0 0; padding: 0 0 0 18px; }
+.cur-lessons li { padding: 7px 0; font-size: 14.5px; border-top: 1px solid var(--line); }
+.cur-lessons li:first-child { border-top: 0; }
+
 .links { margin: 0; padding-left: 20px; }
 .links a { color: var(--accent); text-decoration: underline; }
 

@@ -189,6 +189,25 @@ const checkBlock = (items) => `
       </details>`).join('')}
   </div>`;
 
+/**
+ * Оглавление курса. Весь блок свёрнут, чтобы не отодвигать конспект вниз;
+ * раскрыл — модули сразу видны целиком, каждый можно свернуть отдельно.
+ */
+const curriculumBlock = (modules) => {
+  const lessons = modules.reduce((n, m) => n + (m.lessons?.length || 0), 0);
+  return `
+  <details class="curriculum">
+    <summary class="section-title">Curriculum <span class="sec-count">${modules.length} · ${lessons}</span></summary>
+    ${modules.map((m) => `
+      <details class="cur-module" open>
+        <summary>${esc(m.title)}</summary>
+        <ul class="cur-lessons">
+          ${(m.lessons || []).map((l) => `<li>${esc(l)}</li>`).join('')}
+        </ul>
+      </details>`).join('')}
+  </details>`;
+};
+
 const section = (title, body, count = '') => (body ? `
   <div class="section-title">${esc(title)}${count ? ` <span class="sec-count">${esc(count)}</span>` : ''}</div>
   ${body}` : '');
@@ -204,6 +223,7 @@ export function topicBody(t, { learned = [], cards = false, topicId = '' } = {})
   return `
     ${t.intro ? `<p class="page-sub">${esc(t.intro)}</p>` : ''}
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
+    ${t.curriculum?.length ? curriculumBlock(t.curriculum) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
     ${section('Главное', t.points?.length ? pointsBlock(t.points) : '')}
     ${section('Термины', t.terms?.length ? termsBlock(t.terms, learned, cards, topicId) : '', String(t.terms?.length || ''))}
