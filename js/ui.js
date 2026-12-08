@@ -190,16 +190,16 @@ const checkBlock = (items) => `
   </div>`;
 
 /**
- * Оглавление курса. Весь блок свёрнут, чтобы не отодвигать конспект вниз;
- * раскрыл — модули сразу видны целиком, каждый можно свернуть отдельно.
+ * Оглавление курса. Блок раскрыт и показывает только модули — как
+ * содержание книги; уроки модуля раскрываются по тапу.
  */
 const curriculumBlock = (modules) => {
   const lessons = modules.reduce((n, m) => n + (m.lessons?.length || 0), 0);
   return `
-  <details class="curriculum">
+  <details class="curriculum" open>
     <summary class="section-title">Curriculum <span class="sec-count">${modules.length} · ${lessons}</span></summary>
     ${modules.map((m) => `
-      <details class="cur-module" open>
+      <details class="cur-module">
         <summary>${esc(m.title)}</summary>
         <ul class="cur-lessons">
           ${(m.lessons || []).map((l) => `<li>${esc(l)}</li>`).join('')}

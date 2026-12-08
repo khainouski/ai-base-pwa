@@ -586,7 +586,7 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
   font-family: var(--mono); font-size: 13px; line-height: 1.5;
 }
 
-/* ── Curriculum: оглавление курса, свёрнутое целиком ───── */
+/* ── Curriculum: оглавление курса, модули свёрнуты ─────── */
 .curriculum > summary { cursor: pointer; list-style: none; }
 .curriculum > summary::-webkit-details-marker { display: none; }
 .curriculum > summary::before {
