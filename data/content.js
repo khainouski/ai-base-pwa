@@ -5420,50 +5420,62 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Путь запроса — 5 шагов',
-              d: '1. Пользователь нажал «Отправить» → запрос уходит на твой сервер.\n2. Сервер пересылает его в Anthropic API.\n3. Claude генерирует ответ.\n4. API возвращает ответ на сервер.\n5. Сервер отдаёт текст клиенту — он появляется на экране.',
+              d: '1. Запрос к серверу: пользователь нажал «Отправить», приложение шлёт текст на твой сервер.\n2. Запрос к Anthropic API: сервер пересылает его в API.\n3. Обработка моделью: Claude генерирует ответ.\n4. Ответ серверу: API возвращает результат на твой сервер.\n5. Ответ клиенту: сервер отдаёт текст приложению, и он появляется на экране.',
             },
             {
-              t: 'Почему нельзя звать API прямо из браузера или приложения',
-              d: 'Каждый запрос подписан секретным API-ключом. Код клиента может открыть любой пользователь — ключ украдут и будут тратить твои деньги. Поэтому ключ хранится только на сервере, а клиент ходит на твой сервер.',
+              t: 'Зачем нужен свой сервер',
+              d: 'Запросы к API подписываются секретным API-ключом. Если положить ключ в код браузера или мобильного приложения, его может вытащить кто угодно и слать запросы от твоего имени. Поэтому приложение ходит на твой сервер, а уже сервер — в Anthropic API с ключом, который хранится у него.',
               off: true,
             },
             {
-              t: 'Чем отправлять запрос',
-              d: 'Официальным SDK (Python, TypeScript, JavaScript, Go, Ruby) или обычным HTTP-запросом. По сути одно и то же — SDK просто удобнее.',
+              t: 'Как сервер отправляет запрос',
+              d: 'Двумя способами: через официальный SDK или обычным HTTP-запросом. SDK есть для Python, TypeScript, JavaScript, Go и Ruby.',
             },
             {
-              t: 'Четыре обязательные вещи в запросе',
-              d: 'API key — кто ты (идёт в заголовке).\nmodel — какая модель, например claude-haiku-4-5.\nmessages — список сообщений, минимум одно от пользователя.\nmax_tokens — сколько токенов модель может написать максимум.',
+              t: 'Четыре обязательных поля запроса',
+              d: 'API Key — опознаёт твой запрос в Anthropic.\nModel — какую модель использовать, например "claude-haiku-4-5".\nMessages — список с текстом пользователя.\nMax Tokens — сколько токенов Claude может сгенерировать максимум.',
             },
             {
-              t: 'max_tokens — потолок, а не желаемая длина',
-              d: 'Модель не старается заполнить лимит. Но если ответу нужно больше — он оборвётся на полуслове. Поэтому лимит ставят с запасом под задачу.',
-            },
-            {
-              t: 'Почему модель останавливается — три причины',
-              d: 'После каждого токена Claude проверяет:\n• упёрся в max_tokens → stop_reason "max_tokens" (ответ обрезан);\n• сам закончил мысль → "end_turn";\n• написал стоп-фразу из stop_sequences → "stop_sequence".',
-              ref: '1.1',
-            },
-            {
-              t: 'Что приходит в ответе',
-              d: 'content — сгенерированный текст.\nusage — сколько токенов на входе и на выходе (за них и платишь).\nstop_reason — почему генерация закончилась.\nСервер берёт текст и отдаёт клиенту.',
-            },
-            {
-              t: 'stop_reason — сигнал для кода, что делать дальше',
-              d: '"end_turn" — показать ответ. "max_tokens" — ответ неполный: поднять лимит или попросить короче. На экзамене это основа агентного цикла: "tool_use" → выполнить инструмент и продолжить, "end_turn" → остановиться. Решать по stop_reason, а не по тексту ответа.',
-              ref: '1.1',
-            },
-            {
-              t: 'Что происходит внутри модели — для общего понимания',
-              d: 'Tokenization — текст режется на токены: слова, части слов, пробелы, знаки.\nEmbedding — каждый токен становится списком чисел со всеми его возможными значениями.\nContextualization — значение уточняется по соседним словам («quantum» в физике и в компьютерах — разное).\nGeneration — модель считает вероятности следующего токена и выбирает с долей случайности; токен дописывается, и всё повторяется.',
+              t: 'Обработка внутри Claude: 1. Tokenization',
+              d: 'Текст режется на маленькие куски — токены. Токен — это слово, часть слова, пробел или символ. Для простоты: одно слово ≈ один токен.',
               off: true,
+            },
+            {
+              t: '2. Embedding',
+              d: 'Каждый токен превращается в embedding — длинный список чисел, который описывает все возможные значения слова. Это как «числовое определение» слова.\nПример: «quantum» может значить единицу физической величины, квантовую механику, что-то очень маленькое или квантовые вычисления.',
+              off: true,
+            },
+            {
+              t: '3. Contextualization',
+              d: 'Claude уточняет embedding каждого токена по соседним словам и выбирает самое вероятное значение в этом контексте. Числа сдвигаются так, чтобы выделилось нужное значение.',
+              off: true,
+            },
+            {
+              t: '4. Generation',
+              d: 'Выходной слой считает вероятность каждого возможного следующего слова. Claude берёт не всегда самое вероятное: смесь вероятности и контролируемой случайности делает ответ естественным и разнообразным. Выбранное слово дописывается, и весь процесс повторяется для следующего.',
+              off: true,
+            },
+            {
+              t: 'Когда Claude перестаёт генерировать',
+              d: 'После каждого токена проверяются три условия:\n• Max tokens reached — дошёл до лимита из запроса (в API: stop_reason "max_tokens", ответ обрезан);\n• Natural ending — сгенерировал токен конца (в API: "end_turn");\n• Stop sequence — встретил заранее заданную стоп-фразу (в API: "stop_sequence").',
+              ref: '1.1',
+            },
+            {
+              t: 'Что возвращает API',
+              d: 'Message — сгенерированный текст (в API это поле content).\nUsage — сколько токенов на входе и на выходе.\nStop Reason — почему генерация закончилась.\nСервер получает ответ и пересылает текст клиенту, где он появляется в интерфейсе.',
+            },
+            {
+              t: 'Зачем знать этот путь (итог урока)',
+              d: '• строить безопасную архитектуру, где ключ API защищён;\n• ставить подходящий лимит токенов под задачу;\n• обрабатывать разные stop reason в коде приложения;\n• при отладке понимать, на каком шаге возникла проблема.\nДля экзамена (не из урока, а из Exam Guide 1.1): в агентном цикле stop_reason "tool_use" — выполнить инструмент и продолжить, "end_turn" — остановиться. Решают по stop_reason, а не по тексту ответа.',
+              ref: '1.1',
             },
           ],
           check: [
-            { q: 'Why should a web app never call the Anthropic API directly from the browser?', a: 'The API key would be exposed in client code; requests must go through your own server, which keeps the key.' },
-            { q: 'Which fields does every Messages API request need?', a: 'API key, model, messages and max_tokens.' },
-            { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max_tokens limit and the output was cut off; raise the limit or ask for a shorter answer.' },
-            { q: 'Your code decides the reply is complete when the text ends with a period. What should it check instead?', a: 'The stop_reason field — e.g. "end_turn" means Claude finished on its own.' },
+            { q: 'Why should a web app never call the Anthropic API directly from the browser?', a: 'The secret API key would be exposed in client code; requests go through your own server, which keeps the key.' },
+            { q: 'Which four fields does every request need?', a: 'API key, model, messages and max tokens.' },
+            { q: 'Name the four stages of how Claude processes a request.', a: 'Tokenization, embedding, contextualization, generation.' },
+            { q: 'What three conditions can stop generation?', a: 'Reaching max tokens, a natural ending (end-of-sequence token), or a stop sequence.' },
+            { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max tokens limit and the output was cut off.' },
           ],
         },
       ],
