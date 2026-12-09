@@ -5522,11 +5522,6 @@ def fetch_doc(doc_id: str) -> str:
   'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки.', {
     share: { value: '0%', note: 'сверх курса API ничего: темы те же, а настройка облаков (AWS, GCP, Azure) — в Out-of-Scope' },
     curriculum: [
-      { title: 'Introduction', lessons: [
-        'Welcome to the course',
-        'Anthropic overview',
-        'Overview of Claude models',
-      ] },
       { title: 'Accessing Claude with the API', lessons: [
         'Accessing the API',
         'Vertex AI Setup',
