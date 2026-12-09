@@ -5412,11 +5412,6 @@ def fetch_doc(doc_id: str) -> str:
   'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.', {
     share: { value: '20–30%', note: 'закрывает 1.1, 1.6, 4.1–4.3; частично 2.1, 2.3, 3.5, 4.4, 4.6, 5.1, 5.6' },
     curriculum: [
-      { title: 'Introduction', share: '0%', lessons: [
-        'Welcome to the course',
-        'Anthropic overview',
-        'Overview of Claude models',
-      ] },
       { title: 'Accessing Claude with the API', share: '2–4%', lessons: [
         'Accessing the API',
         'Getting an API key',
