@@ -5418,16 +5418,52 @@ def fetch_doc(doc_id: str) -> str:
         {
           lesson: 'Accessing the API',
           points: [
-            { t: 'Ключ API живёт только на твоём сервере', d: 'Клиент → твой сервер → Anthropic API. Ключ в коде браузера или мобильного приложения вытащит кто угодно.', off: true },
-            { t: 'Минимальный запрос: ключ, model, messages, max_tokens', d: 'max_tokens — потолок длины ответа, а не цель. Запрос шлют через SDK (Python, TypeScript/JavaScript, Go, Ruby) или обычным HTTP.' },
-            { t: 'Ответ: content, usage, stop_reason', d: 'content — текст; usage — сколько входных и выходных токенов; stop_reason — почему модель остановилась.' },
-            { t: 'stop_reason решает, что делать дальше', d: 'end_turn — закончила сама; max_tokens — упёрлась в лимит, ответ обрезан; stop_sequence — встретила стоп-строку. Позже добавится tool_use: тогда цикл продолжается.', ref: '1.1' },
-            { t: 'Внутри: токены → embeddings → контекст → генерация', d: 'Ответ строится по токену: вероятность плюс немного случайности, новый токен дописывается, шаг повторяется.', off: true },
+            {
+              t: 'Путь запроса — 5 шагов',
+              d: '1. Пользователь нажал «Отправить» → запрос уходит на твой сервер.\n2. Сервер пересылает его в Anthropic API.\n3. Claude генерирует ответ.\n4. API возвращает ответ на сервер.\n5. Сервер отдаёт текст клиенту — он появляется на экране.',
+            },
+            {
+              t: 'Почему нельзя звать API прямо из браузера или приложения',
+              d: 'Каждый запрос подписан секретным API-ключом. Код клиента может открыть любой пользователь — ключ украдут и будут тратить твои деньги. Поэтому ключ хранится только на сервере, а клиент ходит на твой сервер.',
+              off: true,
+            },
+            {
+              t: 'Чем отправлять запрос',
+              d: 'Официальным SDK (Python, TypeScript, JavaScript, Go, Ruby) или обычным HTTP-запросом. По сути одно и то же — SDK просто удобнее.',
+            },
+            {
+              t: 'Четыре обязательные вещи в запросе',
+              d: 'API key — кто ты (идёт в заголовке).\nmodel — какая модель, например claude-haiku-4-5.\nmessages — список сообщений, минимум одно от пользователя.\nmax_tokens — сколько токенов модель может написать максимум.',
+            },
+            {
+              t: 'max_tokens — потолок, а не желаемая длина',
+              d: 'Модель не старается заполнить лимит. Но если ответу нужно больше — он оборвётся на полуслове. Поэтому лимит ставят с запасом под задачу.',
+            },
+            {
+              t: 'Почему модель останавливается — три причины',
+              d: 'После каждого токена Claude проверяет:\n• упёрся в max_tokens → stop_reason "max_tokens" (ответ обрезан);\n• сам закончил мысль → "end_turn";\n• написал стоп-фразу из stop_sequences → "stop_sequence".',
+              ref: '1.1',
+            },
+            {
+              t: 'Что приходит в ответе',
+              d: 'content — сгенерированный текст.\nusage — сколько токенов на входе и на выходе (за них и платишь).\nstop_reason — почему генерация закончилась.\nСервер берёт текст и отдаёт клиенту.',
+            },
+            {
+              t: 'stop_reason — сигнал для кода, что делать дальше',
+              d: '"end_turn" — показать ответ. "max_tokens" — ответ неполный: поднять лимит или попросить короче. На экзамене это основа агентного цикла: "tool_use" → выполнить инструмент и продолжить, "end_turn" → остановиться. Решать по stop_reason, а не по тексту ответа.',
+              ref: '1.1',
+            },
+            {
+              t: 'Что происходит внутри модели — для общего понимания',
+              d: 'Tokenization — текст режется на токены: слова, части слов, пробелы, знаки.\nEmbedding — каждый токен становится списком чисел со всеми его возможными значениями.\nContextualization — значение уточняется по соседним словам («quantum» в физике и в компьютерах — разное).\nGeneration — модель считает вероятности следующего токена и выбирает с долей случайности; токен дописывается, и всё повторяется.',
+              off: true,
+            },
           ],
           check: [
-            { q: 'Why should a web app never call the Anthropic API directly from the browser?', a: 'The API key would be exposed in client code; requests must go through your own server.' },
+            { q: 'Why should a web app never call the Anthropic API directly from the browser?', a: 'The API key would be exposed in client code; requests must go through your own server, which keeps the key.' },
             { q: 'Which fields does every Messages API request need?', a: 'API key, model, messages and max_tokens.' },
-            { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max_tokens limit, so the output was cut off.' },
+            { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max_tokens limit and the output was cut off; raise the limit or ask for a shorter answer.' },
+            { q: 'Your code decides the reply is complete when the text ends with a period. What should it check instead?', a: 'The stop_reason field — e.g. "end_turn" means Claude finished on its own.' },
           ],
         },
       ],
