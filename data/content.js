@@ -5478,6 +5478,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max tokens limit and the output was cut off.' },
           ],
         },
+        {
+          lesson: 'Getting an API key',
+          points: [
+            {
+              t: 'Зачем этот урок',
+              d: 'Чтобы в следующем уроке отправить запрос к Anthropic API, нужен секретный API-ключ. Здесь — как его получить.\nВесь урок про аккаунт, оплату и ключи — на экзамене этого нет (Out-of-Scope), нужно только для практики.',
+              off: true,
+            },
+            {
+              t: 'API оплачивается отдельно от подписки Claude',
+              d: 'Console может попросить пополнить кредит, даже если ты уже платишь за Claude.\nВ планы Max, Ultra и Team входят ежемесячные API-кредиты — их получают, привязав организацию Console к своему плану.',
+              off: true,
+            },
+            {
+              t: 'Шаг 1. Войти в Claude Console',
+              d: 'Открыть Claude Console и войти. Нет аккаунта — создать.',
+              off: true,
+            },
+            {
+              t: 'Шаг 2. Проверить кредит',
+              d: 'Страница Billing или ссылка View billing на главной странице Console. Кредита нет — пополнить там же.\nКлюч можно создать и без кредита, но запросы будут падать, пока кредит не появится.',
+              off: true,
+            },
+            {
+              t: 'Шаг 3. Создать ключ',
+              d: 'Страница API keys → кнопка Create key.\n• Спрашивает, где работает код, → выбрать Somewhere else.\n• Предлагает identity federation → выбрать Continue with an API key.\nЗатем заполнить форму и нажать Create key.',
+              off: true,
+            },
+            {
+              t: 'Поля формы ключа',
+              d: 'Name — "Anthropic Course", чтобы потом узнать ключ.\nExpires — срок, которого хватит на курс, например 30 дней.\nLinked account — оставить свой аккаунт.\nScope — Default workspace. Ключу на всю организацию нужен дополнительный заголовок, а курс его не отправляет.\nКаких-то полей может не быть — зависит от организации и твоей роли.',
+              off: true,
+            },
+            {
+              t: 'Шаг 4. Сразу скопировать ключ',
+              d: 'Console показывает ключ целиком только один раз. Скопировать сразу — он нужен в следующем уроке. Потерял — восстановить нельзя, только создать новый.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'You pay for a Claude plan, but the Console asks you to add credit. Why?', a: 'API use is billed separately from a Claude plan; Max, Ultra and Team include monthly API credits only after you link a Console organization to the plan.' },
+            { q: 'You created a key with zero credit. Will requests work?', a: 'No — the key is created, but requests fail until you add credit.' },
+            { q: 'Which scope should the course key use, and why?', a: 'Default workspace — an organization-wide key needs an extra header that the course code does not send.' },
+            { q: 'You lost the key you created. What do you do?', a: 'Create a new key — the Console shows the full key only once.' },
+          ],
       ],
         lessons: [
         'Accessing the API',
