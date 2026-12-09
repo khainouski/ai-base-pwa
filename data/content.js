@@ -5575,6 +5575,47 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why keep the API key in a .env file listed in .gitignore?', a: 'It keeps the key out of your code and stops it from being committed to version control.' },
           ],
         },
+        {
+          lesson: 'Multi-Turn conversations',
+          points: [
+            {
+              t: 'Claude не хранит историю разговора',
+              d: 'Каждый запрос к API полностью независим: о прошлых обменах Claude ничего не помнит. Если нужен разговор, где модель помнит контекст, состояние разговора ведёшь сам — в своём коде.',
+              ref: '5.1',
+            },
+            {
+              t: 'Проблема без истории',
+              d: 'Спросил «What is quantum computing?» — получил хороший ответ. Следом пишешь «Write another sentence» — Claude не понимает, о чём речь, и напишет предложение на случайную тему: обсуждения квантовых вычислений он не помнит.',
+            },
+            {
+              t: 'Как сделать многоходовый разговор — две вещи',
+              d: '1. Вести в коде список всех сообщений.\n2. Отправлять полную историю сообщений с каждым запросом.',
+              ref: '5.1',
+            },
+            {
+              t: 'Порядок, который работает',
+              d: '1. Отправить первое сообщение user.\n2. Ответ Claude добавить в список как сообщение assistant.\n3. Добавить следующий вопрос как ещё одно сообщение user.\n4. Отправить Claude весь разговор целиком.',
+            },
+            {
+              t: 'Три функции-помощника',
+              d: 'add_user_message(messages, text) — добавляет {"role": "user", "content": text}.\nadd_assistant_message(messages, text) — добавляет {"role": "assistant", "content": text}.\nchat(messages) — вызывает client.messages.create(model, max_tokens=1000, messages) и возвращает message.content[0].text.',
+            },
+            {
+              t: 'Всё вместе',
+              d: 'messages = []\nadd_user_message(messages, "Define quantum computing in one sentence")\nanswer = chat(messages)\nadd_assistant_message(messages, answer)\nadd_user_message(messages, "Write another sentence")\nfinal_answer = chat(messages)',
+            },
+            {
+              t: 'Результат',
+              d: 'Теперь Claude понимает, что «Write another sentence» — продолжение определения квантовых вычислений: ему передан весь контекст разговора. Эти помощники пригодятся дальше в курсе для любых приложений с диалогом.',
+            },
+          ],
+          check: [
+            { q: 'Does Claude remember your previous API requests?', a: 'No — every request is independent; Claude stores no conversation history.' },
+            { q: 'You send only "Write another sentence" as a follow-up. What happens?', a: 'Claude has no context, so it writes a sentence about something random.' },
+            { q: 'What two things do you need for a multi-turn conversation?', a: 'Keep a list of all messages in your code and send the complete history with every request.' },
+            { q: "After you get Claude's reply, how do you add it to the history?", a: 'As a message with role "assistant".' },
+          ],
+        },
       ],
         lessons: [
         'Accessing the API',
