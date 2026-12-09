@@ -5523,6 +5523,7 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which scope should the course key use, and why?', a: 'Default workspace — an organization-wide key needs an extra header that the course code does not send.' },
             { q: 'You lost the key you created. What do you do?', a: 'Create a new key — the Console shows the full key only once.' },
           ],
+        },
       ],
         lessons: [
         'Accessing the API',
