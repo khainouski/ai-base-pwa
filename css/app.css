@@ -613,6 +613,11 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
 .cur-note { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .share { font-size: 13.5px; color: var(--muted); margin: -8px 0 18px; }
 .share b { color: var(--accent); }
+.cur-notes { margin: 14px 0 4px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.cur-notes-title { font-weight: 650; font-size: 14px; margin-bottom: 10px; }
+.cur-notes-sub { font-size: 12px; font-weight: 650; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+.ref-tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 6px; font-size: 11.5px; font-weight: 600; background: var(--accent-soft); color: var(--accent); vertical-align: 1px; }
+.ref-tag.off { background: var(--surface-2); color: var(--muted); font-weight: 500; }
 .cur-lessons { list-style: none; margin: 6px 0 0; padding: 0; }
 .cur-lessons li { padding: 7px 0; font-size: 14.5px; border-top: 1px solid var(--line); }
 .cur-lessons li:first-child { border-top: 0; }

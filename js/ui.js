@@ -102,7 +102,7 @@ const pointsBlock = (points) => `
   <div class="rule-grid">
     ${points.map((p) => `
       <div class="rule-row">
-        <div class="rr-en">${esc(p.t)}</div>
+        <div class="rr-en">${esc(p.t)}${p.ref ? ` <span class="ref-tag">${esc(p.ref)}</span>` : ''}${p.off ? ' <span class="ref-tag off">не на экзамене</span>' : ''}</div>
         <div class="rr-body"><div class="rr-ru">${esc(p.d)}</div></div>
       </div>`).join('')}
   </div>`;
@@ -217,6 +217,12 @@ const curriculumBlock = (t, done) => {
         <ul class="cur-lessons">
           ${(m.lessons || []).map((l) => `<li>${esc(l)}</li>`).join('')}
         </ul>
+        ${(m.notes || []).map((n) => `
+          <div class="cur-notes">
+            <div class="cur-notes-title">${esc(n.lesson)}</div>
+            ${n.points?.length ? pointsBlock(n.points) : ''}
+            ${n.check?.length ? `<div class="cur-notes-sub">Check yourself</div>${checkBlock(n.check)}` : ''}
+          </div>`).join('')}
       </details>
       </div>`;
   }).join('')}

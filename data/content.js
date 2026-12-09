@@ -31,7 +31,9 @@
  *   check    — [{ q, a }]           проверочные вопросы по-английски, видны на странице
  *   code     — [{ title, body }]
  *   links    — [{ title, href }]
- *   curriculum — [{ title, lessons: ['урок', …], share?, note? }]  оглавление курса, как на Skilljar
+ *   curriculum — [{ title, lessons: ['урок', …], share?, note?, notes? }]  оглавление курса, как на Skilljar
+ *              notes — [{ lesson, points: [{ t, d, ref?, off? }], check: [{ q, a }] }] конспект
+ *              урока под его модулем; ref — пункт Exam Guide ('1.1'), off — тема вне экзамена
  *   curriculumTitle — заголовок этого блока, если не «Curriculum»
  *   curriculumChecks — false, чтобы у модулей не было чекбоксов «пройдено» (справочник, а не курс)
  *   share    — { value: '20–30%', note }  доля вопросов CCAR-F; это оценка по Exam Guide,
@@ -5412,7 +5414,24 @@ def fetch_doc(doc_id: str) -> str:
   'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.', {
     share: { value: '20–30%', note: 'закрывает 1.1, 1.6, 4.1–4.3; частично 2.1, 2.3, 3.5, 4.4, 4.6, 5.1, 5.6' },
     curriculum: [
-      { title: 'Accessing Claude with the API', share: '2–4%', lessons: [
+      { title: 'Accessing Claude with the API', share: '2–4%', notes: [
+        {
+          lesson: 'Accessing the API',
+          points: [
+            { t: 'Ключ API живёт только на твоём сервере', d: 'Клиент → твой сервер → Anthropic API. Ключ в коде браузера или мобильного приложения вытащит кто угодно.', off: true },
+            { t: 'Минимальный запрос: ключ, model, messages, max_tokens', d: 'max_tokens — потолок длины ответа, а не цель. Запрос шлют через SDK (Python, TypeScript/JavaScript, Go, Ruby) или обычным HTTP.' },
+            { t: 'Ответ: content, usage, stop_reason', d: 'content — текст; usage — сколько входных и выходных токенов; stop_reason — почему модель остановилась.' },
+            { t: 'stop_reason решает, что делать дальше', d: 'end_turn — закончила сама; max_tokens — упёрлась в лимит, ответ обрезан; stop_sequence — встретила стоп-строку. Позже добавится tool_use: тогда цикл продолжается.', ref: '1.1' },
+            { t: 'Внутри: токены → embeddings → контекст → генерация', d: 'Ответ строится по токену: вероятность плюс немного случайности, новый токен дописывается, шаг повторяется.', off: true },
+          ],
+          check: [
+            { q: 'Why should a web app never call the Anthropic API directly from the browser?', a: 'The API key would be exposed in client code; requests must go through your own server.' },
+            { q: 'Which fields does every Messages API request need?', a: 'API key, model, messages and max_tokens.' },
+            { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max_tokens limit, so the output was cut off.' },
+          ],
+        },
+      ],
+        lessons: [
         'Accessing the API',
         'Getting an API key',
         'Making a request',
@@ -5705,4 +5724,4 @@ export const courseProgress = (t, done = []) => {
 };
 
 export const isStub = (t) => !['points', 'terms', 'commands', 'code', 'qa', 'links']
-  .some((k) => t?.[k]?.length);
+  .some((k) => t?.[k]?.length) && !t?.curriculum?.some((m) => m.notes?.length);

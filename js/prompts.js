@@ -28,6 +28,16 @@ export function topicBrief(topicId) {
   if (t.diagram?.caption) lines.push(`Diagram on the page: ${t.diagram.caption}`);
   for (const c of t.code || []) lines.push(`Code example — ${c.title}:\n${c.body}`);
   for (const x of t.outline || []) lines.push(`Planned, not written yet: ${x}`);
+  for (const m of t.curriculum || []) {
+    for (const n of m.notes || []) {
+      const where = `${m.title} / ${n.lesson}`;
+      for (const p of n.points || []) {
+        const tag = p.off ? ' (not on the exam)' : p.ref ? ` (exam ${p.ref})` : '';
+        lines.push(`Key point [${where}]${tag}: ${p.t} — ${p.d}`);
+      }
+      for (const x of n.check || []) lines.push(`Exam-style check [${where}]: ${x.q} → ${x.a}`);
+    }
+  }
 
   return lines.join('\n');
 }
