@@ -5712,6 +5712,52 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'On Claude 4.7 and later, you set temperature to 0.2. What happens?', a: 'The API returns an error — only the default 1.0 is accepted; steer the output with the prompt instead.' },
           ],
         },
+        {
+          lesson: 'Response streaming',
+          points: [
+            {
+              t: 'Зачем streaming',
+              d: 'Ответ может генерироваться 10–30 секунд, и всё это время пользователь смотрит на крутилку. Streaming показывает текст кусками по мере генерации — приложение ощущается гораздо отзывчивее.\nНа экзамене этого нет: streaming и server-sent events — в Out-of-Scope.',
+              off: true,
+            },
+            {
+              t: 'Проблема обычного ответа',
+              d: 'Сервер отправляет сообщение Claude и ждёт полный ответ, прежде чем что-то вернуть клиенту. Возникает пауза, в которой пользователь не видит, что вообще что-то происходит.',
+              off: true,
+            },
+            {
+              t: 'Как работает streaming',
+              d: 'Claude сразу отвечает, что принял запрос и начал генерацию. Затем приходит серия событий, в каждом — маленький кусок ответа.\nСервер пересылает эти куски клиенту по мере прихода — пользователь видит, как ответ собирается слово за словом.\nВсе эти события — часть одного запроса к Claude.',
+              off: true,
+            },
+            {
+              t: 'Типы событий stream',
+              d: 'MessageStart — начинается новое сообщение.\nContentBlockStart — начало нового блока: текст, tool use или другое содержимое.\nContentBlockDelta — куски сгенерированного текста.\nContentBlockStop — текущий блок закончен.\nMessageDelta — текущее сообщение завершено.\nMessageStop — конец информации о текущем сообщении.\nТекст для показа пользователю — в ContentBlockDelta.',
+              off: true,
+            },
+            {
+              t: 'Базовая реализация: stream=True',
+              d: 'stream = client.messages.create(model=model, max_tokens=1000, messages=messages, stream=True)\nfor event in stream:\n  print(event)\nПечатает каждое событие целиком.',
+              off: true,
+            },
+            {
+              t: 'Упрощённо: только текст',
+              d: 'Чтобы не разбирать события вручную, в SDK есть упрощённый интерфейс:\nwith client.messages.stream(model=model, max_tokens=1000, messages=messages) as stream:\n  for text in stream.text_stream:\n    print(text, end="")\nОн отбрасывает всё, кроме текста, — обычно это и нужно для показа.',
+              off: true,
+            },
+            {
+              t: 'Получить полное сообщение',
+              d: 'Для хранения или дальнейшей обработки нужен ответ целиком. После стрима:\nfinal_message = stream.get_final_message()\nИтог: пользователь видит текст в реальном времени, а приложение получает полный объект сообщения — например, чтобы сохранить в базу.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'Users stare at a spinner for 20 seconds, then all text appears at once. What fixes this?', a: 'Response streaming — sending text chunks to the client as Claude generates them.' },
+            { q: 'Which stream event carries the generated text?', a: 'ContentBlockDelta.' },
+            { q: 'How do you turn streaming on in client.messages.create()?', a: 'Pass stream=True.' },
+            { q: 'After streaming with client.messages.stream(), how do you get the whole message for storage?', a: 'Call stream.get_final_message().' },
+          ],
+        },
       ],
         lessons: [
         'Accessing the API',
