@@ -5758,6 +5758,55 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'After streaming with client.messages.stream(), how do you get the whole message for storage?', a: 'Call stream.get_final_message().' },
           ],
         },
+        {
+          lesson: 'Structured data',
+          points: [
+            {
+              t: 'Важно: prefill работает не на всех моделях',
+              d: 'Урок рассчитан на Claude Haiku 4.5. Claude 4.6 и новее возвращают ошибку, если запрос заканчивается заранее начатым сообщением assistant (prefill). На таких моделях JSON получают через structured outputs.',
+              off: true,
+            },
+            {
+              t: 'Проблема: Claude добавляет пояснения',
+              d: 'Просишь JSON, Python-код или список — Claude хочет помочь и оборачивает результат пояснениями. Обычно это хорошо, но иногда нужны только сырые данные.\nПример: веб-приложение генерирует правила AWS EventBridge. Пользователь хочет скопировать чистый JSON целиком, а получает JSON в markdown-блоке с текстом — и выделяет нужную часть вручную.',
+            },
+            {
+              t: 'Как выглядит ответ по умолчанию',
+              d: '```json\n{ "source": ["aws.ec2"], "detail-type": [...], "detail": {...} }\n```\nThis rule captures EC2 instance state changes…\nJSON правильный, но обёрнут в markdown и снабжён пояснением.',
+            },
+            {
+              t: 'Решение: prefill + stop sequences',
+              d: 'Stop sequence — строка, на которой ответ заканчивается, как только Claude её сгенерирует.\nchat получает список стоп-строк:\ndef chat(messages, system=None, temperature=1.0, stop_sequences=[]):\n  …\n  if stop_sequences:\n    params["stop_sequences"] = stop_sequences',
+            },
+            {
+              t: 'Как они работают вместе',
+              d: 'add_user_message(messages, "Generate a very short event bridge rule as json")\nadd_assistant_message(messages, "```json")\ntext = chat(messages, stop_sequences=["```"])',
+            },
+            {
+              t: 'Почему это работает — 4 шага',
+              d: '1. Сообщение user говорит, что сгенерировать.\n2. Prefill — начатое сообщение assistant — заставляет Claude думать, что он уже открыл markdown-блок кода.\n3. Claude продолжает и пишет только JSON.\n4. Когда он пытается закрыть блок ```, stop sequence сразу останавливает генерацию.\nРезультат — чистый JSON без обёртки.',
+            },
+            {
+              t: 'Обработать ответ',
+              d: 'В ответе могут остаться лишние переводы строк:\nimport json\nclean_json = json.loads(text.strip())',
+            },
+            {
+              t: 'Не только JSON',
+              d: 'Приём подходит везде, где нужны данные без комментариев: Python-код, списки, CSV, любой форматированный контент.\nГлавное — понять, во что Claude обычно оборачивает результат, и использовать это как prefill и stop sequence. Для кода это обычно markdown-блок, для списков — другие маркеры.',
+            },
+            {
+              t: 'Для экзамена: надёжнее tool use с JSON Schema',
+              d: 'Не из урока, а из Exam Guide 4.3: самый надёжный способ получить ответ строго по схеме — tool use (tool_use) с JSON Schema; он убирает синтаксические ошибки JSON. Prefill + stop sequence на экзамене не лучший ответ.\nНо схема не спасает от смысловых ошибок: например, позиции не сходятся с итогом или значение попало не в то поле.',
+              ref: '4.3',
+            },
+          ],
+          check: [
+            { q: 'Why does a plain "generate JSON" request often fail to give copy-ready output?', a: 'Claude wraps the JSON in a markdown code block and adds explanatory text.' },
+            { q: 'How do prefill and a stop sequence combine to return only JSON?', a: 'Prefill the assistant message with "```json" so Claude writes just the JSON, and set "```" as a stop sequence so generation ends when it tries to close the block.' },
+            { q: 'What is a stop sequence?', a: 'A string that ends the response as soon as Claude generates it.' },
+            { q: 'Exam: what is the most reliable way to get output that always matches a JSON schema?', a: 'Tool use with a JSON schema (tool_use), not prompting or prefill tricks.' },
+          ],
+        },
       ],
         lessons: [
         'Accessing the API',
