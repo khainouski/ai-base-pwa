@@ -5663,6 +5663,55 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Without a system prompt, how does Claude answer "How do I solve 5x + 2 = 3 for x?"', a: 'It gives the complete step-by-step solution immediately.' },
           ],
         },
+        {
+          lesson: 'Temperature',
+          points: [
+            {
+              t: 'Важно: temperature работает не везде',
+              d: 'Урок рассчитан на Claude Haiku 4.5 и пакет anthropic ниже версии 1 (из «Making a request»).\nClaude 4.7 и новее возвращают ошибку на любую temperature, кроме значения по умолчанию 1.0, а в новых версиях пакета аргумента temperature нет. На таких моделях вывод направляют промптом.\nПараметр effort — другое: он про то, сколько работы Claude вкладывает в ответ.',
+              off: true,
+            },
+            {
+              t: 'Что такое temperature',
+              d: 'Параметр, который управляет тем, насколько ответы Claude предсказуемы или творческие.',
+            },
+            {
+              t: 'Как Claude генерирует текст — 3 шага',
+              d: '1. Tokenization — ввод режется на маленькие куски.\n2. Prediction — считаются вероятности возможных следующих слов.\n3. Sampling — по этим вероятностям выбирается токен.\nПример: на «What do you think?» — «about» 30%, «would» 20%, «of» 10% и так далее. Модель выбирает токен и повторяет всё заново, пока не соберёт предложения.',
+            },
+            {
+              t: 'Что делает temperature',
+              d: 'Десятичное число от 0 до 1, которое меняет вероятности выбора — «ручка креативности».\nБлизко к 0 — Claude почти детерминирован: почти всегда берёт самый вероятный токен.\nБлизко к 1 — вероятность распределяется ровнее, ответы разнообразнее и творческие.',
+            },
+            {
+              t: 'Демо: как меняется распределение',
+              d: 'При 0.0 «about» получает 100% — полностью детерминировано.\nПри 1.0 вероятности расходятся ровнее по всем токенам — появляются случайность и творчество.',
+            },
+            {
+              t: 'Какую temperature выбрать',
+              d: 'Низкая 0.0–0.3: фактические ответы, помощь с кодом, извлечение данных, модерация контента.\nСредняя 0.4–0.7: суммаризация, учебный контент, решение задач, творческий текст с ограничениями.\nВысокая 0.8–1.0: брейншторм, творческий текст, маркетинг, шутки.',
+            },
+            {
+              t: 'Temperature в коде',
+              d: 'def chat(messages, system=None, temperature=1.0):\n  params = {"model": model, "max_tokens": 1000, "messages": messages, "temperature": temperature}\n  if system:\n    params["system"] = system\n  message = client.messages.create(**params)\n  return message.content[0].text\nИзменения: параметр temperature=1.0 и "temperature": temperature в params.',
+            },
+            {
+              t: 'Проверка: идеи для фильмов',
+              d: 'chat(messages, temperature=0.0) — раз за разом похожий ответ, например «A time-traveling archaeologist must prevent ancient artifacts from being stolen».\nchat(messages, temperature=1.0) — заметно больше разнообразия в темах, героях и сюжетах.',
+            },
+            {
+              t: 'Итог урока',
+              d: 'Temperature не гарантирует разные ответы — она только меняет вероятность их получить. Даже при высокой temperature ответы иногда похожи.\n• нужны стабильные фактические ответы → низкая;\n• нужен брейншторм → выше;\n• что-то посередине → средняя подходит для большинства задач.',
+            },
+          ],
+          check: [
+            { q: 'What three steps does Claude go through to generate the next token?', a: 'Tokenization, prediction, sampling.' },
+            { q: 'What happens at temperature 0 versus near 1?', a: 'Near 0 Claude almost always picks the highest-probability token (deterministic); near 1 probability spreads more evenly, giving more varied output.' },
+            { q: 'Which temperature range suits data extraction and coding help?', a: 'Low, 0.0–0.3.' },
+            { q: 'Does a high temperature guarantee a different answer every time?', a: 'No — it only changes the probability; similar answers can still appear.' },
+            { q: 'On Claude 4.7 and later, you set temperature to 0.2. What happens?', a: 'The API returns an error — only the default 1.0 is accepted; steer the output with the prompt instead.' },
+          ],
+        },
       ],
         lessons: [
         'Accessing the API',
