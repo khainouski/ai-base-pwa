@@ -5616,6 +5616,53 @@ def fetch_doc(doc_id: str) -> str:
             { q: "After you get Claude's reply, how do you add it to the history?", a: 'As a message with role "assistant".' },
           ],
         },
+        {
+          lesson: 'System prompts',
+          points: [
+            {
+              t: 'Что такое system prompt',
+              d: 'Способ настроить, как Claude отвечает на ввод пользователя. Вместо общих ответов задаёшь тон, стиль и подход под свою задачу.',
+            },
+            {
+              t: 'Зачем: пример с репетитором по математике',
+              d: 'Студент спрашивает «How do I solve 5x + 2 = 3 for x?». Хороший репетитор должен:\n• сначала давать подсказки, а не готовое решение;\n• терпеливо вести по шагам;\n• показывать решения похожих задач как примеры.\nА не должен:\n• сразу выдавать ответ;\n• советовать «просто возьми калькулятор».',
+            },
+            {
+              t: 'Как работает system prompt',
+              d: 'Это обычная строка, которую передают в вызов create. Что она даёт:\n• подсказывает Claude, как отвечать;\n• Claude старается отвечать так, как ответил бы человек в заданной роли;\n• помогает Claude не уходить от задачи.',
+            },
+            {
+              t: 'Базовая структура',
+              d: 'system_prompt = """\nYou are a patient math tutor.\nDo not directly answer a student\'s questions.\nGuide them to a solution step by step.\n"""\nclient.messages.create(model=model, messages=messages, max_tokens=1000, system=system_prompt)\nSystem prompt идёт отдельным параметром system, а не сообщением в messages.',
+            },
+            {
+              t: 'Разница в ответах',
+              d: 'Без system prompt: Claude сразу даёт полное пошаговое решение — полезно, но студент сам не думает.\nС промптом репетитора: Claude задаёт наводящие вопросы — «What do you think would be a good first step to isolate x?»',
+            },
+            {
+              t: 'Гибкая функция chat',
+              d: 'Чтобы не зашивать промпт в код, chat принимает его параметром:\ndef chat(messages, system=None):\n  params = {"model": model, "max_tokens": 1000, "messages": messages}\n  if system:\n    params["system"] = system\n  message = client.messages.create(**params)\n  return message.content[0].text',
+            },
+            {
+              t: 'Важная деталь: API не принимает system=None',
+              d: 'Поэтому параметр system добавляют в запрос только тогда, когда промпт действительно передан, — отсюда if system в функции.',
+            },
+            {
+              t: 'Вызов с промптом и без',
+              d: 'answer = chat(messages) — без system prompt.\nanswer = chat(messages, system=system) — с промптом репетитора.\nОдни и те же messages — разные ответы.',
+            },
+            {
+              t: 'Итог урока',
+              d: 'System prompts нужны, чтобы приложение вело себя последовательно и подходяще своей задаче: общий ответ ИИ превращается в ответ в нужной роли.',
+            },
+          ],
+          check: [
+            { q: 'How do you give Claude a system prompt through the API?', a: 'Pass it as a plain string in the system parameter of client.messages.create(), separate from the messages list.' },
+            { q: 'What three things does a system prompt do, according to the lesson?', a: 'Guides how Claude responds, makes it respond like someone in the given role, and helps keep it on task.' },
+            { q: 'Why does the flexible chat() add the system parameter only "if system"?', a: 'The API does not accept system=None, so the parameter is included only when a prompt is provided.' },
+            { q: 'Without a system prompt, how does Claude answer "How do I solve 5x + 2 = 3 for x?"', a: 'It gives the complete step-by-step solution immediately.' },
+          ],
+        },
       ],
         lessons: [
         'Accessing the API',
