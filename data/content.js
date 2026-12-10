@@ -5869,6 +5869,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What is the cost of the evaluation-first approach?', a: 'More upfront work, time and testing infrastructure — repaid by catching problems during development.' },
           ],
         },
+        {
+          lesson: 'A typical eval workflow',
+          points: [
+            {
+              t: 'Пять шагов eval workflow',
+              d: 'Типичная оценка промпта — пять шагов, которые помогают улучшать промпт по объективным измерениям.\nСобрать такой workflow можно по-разному, есть open source и платные инструменты, но суть одна — начать с малого и наращивать по мере надобности.',
+            },
+            {
+              t: 'Шаг 1. Draft a Prompt — написать промпт',
+              d: 'Начальный промпт, который будешь улучшать, — он же baseline:\nprompt = f"""\nPlease answer the user\'s question:\n\n{question}\n"""',
+            },
+            {
+              t: 'Шаг 2. Create an Eval Dataset — набор входов',
+              d: 'Примеры входов — таких, какие промпт получит в проде. Они подставляются в шаблон промпта.\nВ примере три вопроса: «What\'s 2+2?», «How do I make oatmeal?», «How far away is the Moon?».\nВ реальности записей десятки, сотни или тысячи. Собирают вручную или генерируют самим Claude.',
+            },
+            {
+              t: 'Шаг 3. Feed Through Claude — прогнать через Claude',
+              d: 'Каждый вопрос подставляется в шаблон, получается готовый промпт, он уходит в Claude:\nPlease answer the user\'s question:\nWhat\'s 2+2?\nClaude отвечает «2 + 2 = 4», даёт рецепт овсянки и расстояние до Луны.',
+            },
+            {
+              t: 'Шаг 4. Feed Through a Grader — оценить',
+              d: 'Grader смотрит на исходный вопрос и на ответ Claude и ставит объективную оценку — обычно от 1 до 10, где 10 — идеальный ответ.\nВ примере: математика 10, овсянка 4 (надо улучшать), Луна 9.\nСредняя: (10 + 4 + 9) ÷ 3 = 7.66.',
+            },
+            {
+              t: 'Шаг 5. Change Prompt and Repeat — изменить и повторить',
+              d: 'Есть baseline — меняешь промпт и прогоняешь весь процесс заново. Например, добавить в конец:\n«Answer the question with ample detail»\nС той же оценкой средняя выросла до 8.7 — значит, добавленная инструкция помогла.',
+            },
+            {
+              t: 'Prompt Scoring — зачем всё это',
+              d: 'Главное — объективное измерение качества промпта. Можно:\n• сравнивать версии промпта в цифрах;\n• брать версию с лучшей оценкой;\n• продолжать итерации в поисках лучшего.\nУгадывания больше нет: ты уверен, что правка действительно улучшение, а не просто другой вариант.',
+            },
+          ],
+          check: [
+            { q: 'Name the five steps of a typical eval workflow.', a: 'Draft a prompt, create an eval dataset, feed it through Claude, feed the outputs through a grader, change the prompt and repeat.' },
+            { q: 'What goes into an eval dataset, and how do you build one?', a: 'Sample inputs like real production requests; assemble them by hand or generate them with Claude.' },
+            { q: 'What does the grader look at, and what does it return?', a: 'The original question and Claude\'s answer; it returns an objective score, typically 1 to 10.' },
+            { q: 'Scores are 10, 4 and 9. What is the prompt\'s score?', a: 'The average: (10 + 4 + 9) ÷ 3 ≈ 7.66.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt evaluation',
