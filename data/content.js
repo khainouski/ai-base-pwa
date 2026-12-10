@@ -5836,7 +5836,41 @@ def fetch_doc(doc_id: str) -> str:
         'Structured data exercise',
         'Quiz on accessing Claude with the API',
       ] },
-      { title: 'Prompt evaluation', share: '1–3%', lessons: [
+      { title: 'Prompt evaluation', share: '1–3%', notes: [
+        {
+          lesson: 'Prompt evaluation',
+          points: [
+            {
+              t: 'Prompt engineering против prompt evaluation',
+              d: 'Prompt engineering — набор приёмов, как писать промпт: multishot prompting, структура через XML-теги и другие best practices. Они помогают Claude понять, что именно ты просишь и в каком виде ответить.\nPrompt evaluation — про другое: не как писать, а как измерить, насколько промпт хорош, автоматическими тестами:\n• сверять с ожидаемыми ответами;\n• сравнивать версии одного промпта;\n• просматривать ответы на ошибки.',
+            },
+            {
+              t: 'Три пути после того, как промпт написан',
+              d: '1. Проверить один раз и решить, что сойдёт → большой риск, что в проде он сломается на неожиданном вводе.\n2. Проверить пару раз и подправить под один-два граничных случая → лучше, но пользователи всё равно пришлют то, чего ты не предусмотрел.\n3. Прогнать через evaluation pipeline, получить оценку и править промпт по объективным метрикам → больше работы и затрат, но намного больше уверенности в надёжности.',
+            },
+            {
+              t: 'Почему все попадают в ловушки 1 и 2',
+              d: 'Естественно написать промпт для серьёзного приложения и не протестировать его как следует. Мы недооцениваем, сколько граничных случаев встретят реальные пользователи.\nВ проде с промптом обращаются так, как ты не ожидал, и то, что выглядело надёжным на ограниченных тестах, быстро ломается.',
+            },
+            {
+              t: 'Подход «сначала оценка»',
+              d: 'Evaluation pipeline даёт объективные метрики на широком наборе тест-кейсов. Это позволяет:\n• найти слабые места до того, как они станут проблемой в проде;\n• объективно сравнивать версии промпта;\n• уверенно итерировать по измеримым улучшениям;\n• строить более надёжные приложения.\nНужно вложиться во время и тестовую инфраструктуру, но это окупается: проблемы ловятся на разработке, а не пользователями.',
+            },
+            {
+              t: 'Для экзамена: сначала отладить промпт на выборке',
+              d: 'Не из урока, а из Exam Guide 4.5: перед пакетной обработкой большого объёма промпт дорабатывают на небольшой выборке документов — так больше запросов проходит с первого раза и меньше дорогих повторных отправок.',
+              ref: '4.5',
+            },
+          ],
+          check: [
+            { q: 'What is the difference between prompt engineering and prompt evaluation?', a: 'Engineering is how to write prompts (techniques); evaluation measures how well a prompt works through automated testing.' },
+            { q: 'You tested a prompt once and shipped it. What is the main risk?', a: 'It breaks in production when users send unexpected inputs.' },
+            { q: 'What does running a prompt through an evaluation pipeline give you?', a: 'Objective metrics across many test cases, so you can find weaknesses early and compare prompt versions.' },
+            { q: 'What is the cost of the evaluation-first approach?', a: 'More upfront work, time and testing infrastructure — repaid by catching problems during development.' },
+          ],
+        },
+      ],
+        lessons: [
         'Prompt evaluation',
         'A typical eval workflow',
         'Generating test datasets',
