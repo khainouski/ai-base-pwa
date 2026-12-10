@@ -5807,6 +5807,19 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Exam: what is the most reliable way to get output that always matches a JSON schema?', a: 'Tool use with a JSON schema (tool_use), not prompting or prefill tricks.' },
           ],
         },
+        {
+          lesson: 'Quiz on accessing Claude with the API',
+          check: [
+            { q: "You want to send a request to Claude's API. What's the minimum information you must include?", a: 'API key, model name, messages, and max tokens.' },
+            { q: 'You ask Claude "What is pizza?" and it answers. Then you ask "What toppings are popular?" but Claude doesn\'t understand what you\'re referring to. What\'s the problem?', a: "Claude doesn't remember previous messages — send the full history with every request." },
+            { q: "When Claude processes your text, what's the first thing it does?", a: 'Breaks it into smaller chunks called tokens.' },
+            { q: 'Users complain your chat app feels slow because they wait 20 seconds staring at a loading spinner, then all the generated text appears at once. What can fix this?', a: 'Enabling response streaming.' },
+            { q: "You're building a web app that talks to Claude. Where should you store your API key?", a: 'On your own server, never in client-side code. (Ответ восстановлен по уроку Accessing the API: в исходном файле здесь съехала пара.)' },
+            { q: 'You want Claude to act like a patient tutor who guides students instead of giving direct answers. What should you add to the request?', a: 'A system prompt explaining the tutor role. (Формулировка вопроса восстановлена: в исходном файле этот вопрос потерялся, остался только ответ.)' },
+            { q: 'You want Claude to give very predictable, consistent answers for a factual Q&A app. What temperature setting should you use?', a: 'Low temperature (near 0.0).' },
+            { q: "You're building an app that needs clean JSON from Claude with no extra text or formatting. How do you get just the raw JSON?", a: 'Combine prefilled messages and stop sequences.' },
+          ],
+        },
       ],
         lessons: [
         'Accessing the API',
