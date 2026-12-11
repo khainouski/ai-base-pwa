@@ -5955,6 +5955,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What is the key requirement for the AWS code-helper prompt\'s output?', a: 'Clean output in one format — Python, JSON or regex — with no explanations, headers or footers.' },
           ],
         },
+        {
+          lesson: 'Running the eval',
+          points: [
+            {
+              t: 'Ядро eval pipeline — общая схема',
+              d: 'Dataset готов — строим сам конвейер оценки.\nКаждый test case объединяем с шаблоном промпта, отправляем в Claude, ответ передаём grader-у.\nКонвейер — это три функции, у каждой своя задача.',
+            },
+            {
+              t: 'run_prompt(test_case) — подставить и отправить',
+              d: 'Подставляет test_case["task"] в шаблон «Please solve the following task: …», кладёт как user message, вызывает chat(messages) и возвращает output.\nПромпт пока нарочно простой, без инструкций по формату — поэтому Claude ответит многословнее, чем нужно. Это исправим на следующих итерациях.',
+            },
+            {
+              t: 'run_test_case(test_case) — прогнать и оценить один кейс',
+              d: 'Вызывает run_prompt, потом оценивает результат и возвращает { "output", "test_case", "score" }.\nПока вместо grading стоит заглушка score = 10 — чтобы проверить весь конвейер. Настоящая оценка — тема следующих уроков.',
+            },
+            {
+              t: 'run_eval(dataset) — пройти весь dataset',
+              d: 'Цикл по всем test case: для каждого run_test_case, результат добавляется в список results.\nНа выходе — один список результатов по всему набору.',
+            },
+            {
+              t: 'Running the Evaluation — запуск',
+              d: 'with open("dataset.json", "r") as f:\n    dataset = json.load(f)\nresults = run_eval(dataset)\nПервый запуск небыстрый: даже на Haiku весь dataset идёт около 30 секунд. Оптимизацию разберут позже.',
+            },
+            {
+              t: 'Examining the Results — что внутри',
+              d: 'print(json.dumps(results, indent=2)) — JSON-массив, по объекту на test case:\n• output — полный ответ Claude;\n• test_case — исходный кейс;\n• score — оценка (пока захардкожена).\nВидно, что ответы многословные — промпт ещё не задаёт формат.',
+            },
+            {
+              t: 'What We\'ve Accomplished — итог',
+              d: 'Конвейер готов: dataset → Claude → структурированные результаты. Не хватает только grading — score = 10 надо заменить настоящей оценкой.\nЭто основа большинства eval-систем; сложность — в деталях: лучшие промпты, продуманный grading, оптимизация скорости. Дальше — graders.',
+            },
+          ],
+          check: [
+            { q: 'Name the three functions of the eval pipeline and what each one does.', a: 'run_prompt merges the test case into the prompt and calls Claude; run_test_case runs the prompt and grades the output; run_eval loops over the dataset and collects the results.' },
+            { q: 'What three fields does each result object contain?', a: 'output (Claude\'s full response), test_case (the original case) and score.' },
+            { q: 'Why are Claude\'s outputs verbose in this first run?', a: 'The prompt has no formatting instructions yet; that gets fixed by iterating on the prompt.' },
+            { q: 'What is still missing from the pipeline at the end of the lesson?', a: 'Real grading: the score is hardcoded to 10 and must be replaced by a grader.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt evaluation',
