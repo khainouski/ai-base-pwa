@@ -6318,6 +6318,16 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How should examples be structured in the prompt?', a: 'Wrapped in XML tags such as <sample_input> and <ideal_output>, explicitly introduced as examples.' },
           ],
         },
+        {
+          lesson: 'Quiz on prompt engineering techniques',
+          check: [
+            { q: 'You want Claude to create a workout plan. Which opening line works better?', a: '«Create a 30-minute workout plan for beginners» — a direct instruction with an action verb.' },
+            { q: "Claude keeps missing sarcastic comments when analyzing social media posts. What's the best way to fix this?", a: 'Provide examples showing sarcastic posts labeled as negative.' },
+            { q: 'What is prompt engineering?', a: 'Improving a prompt to get more reliable, higher-quality outputs.' },
+            { q: '"Providing sample input/output pairs to guide AI responses" describes which prompt engineering technique?', a: 'One-shot or multi-shot prompting.' },
+            { q: 'What is the main purpose of using XML tags in prompts?', a: 'To add structure and clarity, especially when including large amounts of content.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt engineering',
