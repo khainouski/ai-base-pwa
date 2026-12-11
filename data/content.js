@@ -6039,7 +6039,7 @@ def fetch_doc(doc_id: str) -> str:
             },
           ],
           check: [
-            { q: 'Name the three types of graders and one strength or weakness of each.', a: 'Code graders (programmatic checks, cheap and exact), model graders (another model call, very flexible), human graders (most flexible but slow and tedious).' },
+            { q: 'Name the three types of graders and one strength or weakness of each.', a: 'Code graders (any programmatic check you can imagine), model graders (another model call, very flexible), human graders (most flexible but slow and tedious).' },
             { q: 'For a code-generation prompt, which criteria suit a code grader and which suit a model grader?', a: 'Format and valid syntax suit code graders; task following suits a model grader.' },
             { q: 'Why does the model grader ask for strengths, weaknesses and reasoning, not just a score?', a: 'Without that context models tend to give middling scores around 6.' },
             { q: 'How does grade_by_model get parseable JSON back?', a: 'It prefills the assistant turn with "```json" and stops on "```", then runs json.loads on the text.' },
