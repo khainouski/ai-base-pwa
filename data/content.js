@@ -6267,6 +6267,57 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'When are XML tags most useful?', a: 'Large context or data, mixed content types, when boundaries must be extra clear, complex prompts with several interpolated variables.' },
           ],
         },
+        {
+          lesson: 'Providing examples',
+          points: [
+            {
+              t: 'One-shot / multi-shot prompting',
+              d: 'Одна из самых эффективных техник: дать Claude примеры пар «вход → выход», которые направляют его ответы.\nОдин пример — one-shot, несколько — multi-shot.',
+              ref: '4.2',
+            },
+            {
+              t: 'How Examples Work — проблема сарказма',
+              d: 'Задача: определить, позитивный твит или негативный.\nСложность — сарказм: «Yeah, sure, that was the best movie I\'ve seen since \'Plan 9 from Outer Space\'» звучит позитивно, но на деле негатив (Plan 9 — один из худших фильмов в истории).',
+            },
+            {
+              t: 'Adding Examples to Handle Corner Cases — примеры для сложных случаев',
+              d: 'Улучшенный промпт содержит:\n• явный позитив: «Great game tonight!» → «Positive»;\n• сарказм: «Oh yeah, I really needed a flight delay tonight! Excellent!» → «Negative»;\n• пояснение, почему к сарказму нужно относиться внимательно.\nПримеры обёрнуты в <sample_input> и <ideal_output> — ясно, что есть что.',
+              ref: '4.2',
+            },
+            {
+              t: 'When to Use Examples — когда',
+              d: '• поймать corner cases и пограничные сценарии;\n• задать сложный формат вывода (например, конкретную JSON-структуру);\n• показать нужный стиль или тон;\n• показать, как обращаться с неоднозначными входами.',
+              ref: '4.2',
+            },
+            {
+              t: 'One-Shot vs Multi-Shot',
+              d: 'One-shot — один пример задаёт шаблон.\nMulti-shot — несколько примеров под разные сценарии. Его берут, когда нужно покрыть разные edge cases или показать разные виды правильных ответов.',
+            },
+            {
+              t: 'Finding Good Examples from Evaluations — примеры из eval',
+              d: 'В результатах prompt evaluation найди ответы с оценкой 10 (или максимальной из имеющихся) и возьми эти пары «вход → выход» как примеры в промпт.\nТак Claude видит, как выглядит «идеальный» ответ именно для твоей задачи.',
+            },
+            {
+              t: 'Adding Context to Examples — объяснить, почему пример хорош',
+              d: 'Не только пара «вход → выход», но и пояснение после <ideal_output>: например, «This example is well-structured, provides detailed information on food choices and quantities, and aligns with the athlete\'s goals and restrictions.»\nТак Claude понимает логику хорошего ответа, а не только формат.',
+            },
+            {
+              t: 'Best Practices',
+              d: '• всегда оборачивать примеры в XML-теги;\n• прямо говорить, что это: «Here is an example input with an ideal response»;\n• давать примеры на самые частые провалы;\n• объяснять, почему ответ считается идеальным;\n• примеры — по твоей конкретной задаче.',
+            },
+            {
+              t: 'Show, don\'t tell — итог',
+              d: 'Примеры показывают, а не описывают: вместо попытки словами объяснить желаемое — прямая демонстрация.\nПромпт становится надёжнее, а Claude улавливает тонкие требования, которые трудно выразить одними инструкциями.',
+            },
+          ],
+          check: [
+            { q: 'What is the difference between one-shot and multi-shot prompting?', a: 'One-shot gives a single example to set the pattern; multi-shot gives several to cover different scenarios and edge cases.' },
+            { q: 'Your sentiment classifier labels sarcastic tweets as positive. What technique fixes this?', a: 'Add examples of sarcastic input with the correct "Negative" output (corner cases), plus context explaining why sarcasm needs care.' },
+            { q: 'Where can you find good examples for your prompt?', a: 'In your prompt evaluation results: take the highest-scoring (e.g. 10/10) input/output pairs.' },
+            { q: 'Besides the input/output pair, what should you add to an example?', a: 'An explanation of why the output is ideal, so Claude learns the reasoning, not just the format.' },
+            { q: 'How should examples be structured in the prompt?', a: 'Wrapped in XML tags such as <sample_input> and <ideal_output>, explicitly introduced as examples.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt engineering',
