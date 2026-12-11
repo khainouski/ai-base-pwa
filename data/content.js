@@ -6188,6 +6188,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What three things does the improved meal-plan first line tell Claude?', a: 'The action (generate), what to create (a meal plan) and key constraints (one day, for an athlete, meeting dietary restrictions).' },
           ],
         },
+        {
+          lesson: 'Being specific',
+          points: [
+            {
+              t: 'Быть конкретным — зачем',
+              d: 'Не оставлять всё на интерпретацию модели, а дать чёткие указания или шаги.\nПример: «write a short story about a character who discovers a hidden talent» — Claude может пойти куда угодно: 200 или 2000 слов, один персонаж или пять, любой сценарий.\nУказания дают ясную цель и заметно повышают стабильность и качество ответа.',
+            },
+            {
+              t: 'Two Types of Guidelines — два вида указаний',
+              d: '1. Output Quality Guidelines — какими качествами должен обладать ответ;\n2. Process Steps — какие шаги Claude должен пройти.\nВ профессиональных промптах их часто используют вместе.',
+            },
+            {
+              t: 'Output Quality Guidelines — качества ответа',
+              d: 'Управляют длиной, структурой и форматом, обязательными элементами, тоном или стилем.\nПример для рассказа: до 1000 слов, есть явное действие, раскрывающее талант, минимум один второстепенный персонаж.',
+            },
+            {
+              t: 'Process Steps — шаги',
+              d: 'Конкретные шаги, когда нужно, чтобы Claude разобрал задачу системно или рассмотрел несколько точек зрения до финального ответа.\nДля рассказа вместо «сразу пиши»: придумай три таланта с драматическим напряжением → выбери самый интересный → набросай ключевую сцену раскрытия → придумай второстепенных персонажей, усиливающих эффект.',
+            },
+            {
+              t: 'Real-World Impact — 3.92 → 7.86',
+              d: 'В промпте meal plan добавили Guidelines — оценка выросла с 3.92 до 7.86, больше чем вдвое:\n1. точная дневная калорийность; 2. белки, жиры, углеводы; 3. когда есть каждый приём пищи; 4. только продукты, подходящие под ограничения; 5. все порции в граммах; 6. бюджетно, если это упомянуто.',
+            },
+            {
+              t: 'When to Use Each Approach — Output Guidelines всегда',
+              d: 'Указания о качестве ответа стоит включать почти в каждый промпт — это страховка, дающая стабильный и полезный результат.',
+            },
+            {
+              t: 'Process Steps — для сложных задач',
+              d: 'Добавлять шаги, когда: troubleshooting сложных проблем, принятие решений, задачи на критическое мышление, любая ситуация, где нужно рассмотреть несколько сторон.\nПример: почему упали продажи команды — провести Claude через рыночные метрики, изменения в отрасли, личные результаты, оргизменения и отзывы клиентов, а не дать зациклиться на одной причине.',
+            },
+            {
+              t: 'Combining Both Approaches — вместе',
+              d: 'Guidelines контролируют формат и содержание ответа, steps — что Claude продумал задачу до ответа.\nВместе дают и стабильность результата, и уверенность, что учтены все важные факторы.',
+            },
+          ],
+          check: [
+            { q: 'Name the two types of guidelines for being specific.', a: 'Output quality guidelines (qualities the output should have) and process steps (steps Claude should follow).' },
+            { q: 'Which type of guideline should go into almost every prompt?', a: 'Output quality guidelines — length, structure, format, required elements, tone.' },
+            { q: 'When should you add process steps to a prompt?', a: 'For complex problems: troubleshooting, decision-making, critical thinking, or whenever Claude should consider multiple angles.' },
+            { q: 'You ask Claude why a sales team\'s performance dropped and it fixates on one cause. How do you fix the prompt?', a: 'Add process steps: examine market metrics, industry changes, individual performance, organizational changes and customer feedback.' },
+            { q: 'What happened to the meal-plan score after adding guidelines?', a: 'It rose from 3.92 to 7.86 — more than doubled.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt engineering',
