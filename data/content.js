@@ -6232,6 +6232,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What happened to the meal-plan score after adding guidelines?', a: 'It rose from 3.92 to 7.86 — more than doubled.' },
           ],
         },
+        {
+          lesson: 'Structure with XML tags',
+          points: [
+            {
+              t: 'Зачем XML-теги',
+              d: 'Когда в промпте много контента, Claude бывает трудно понять, какие куски текста связаны и что означает каждый раздел.\nXML-теги просто добавляют структуру и ясность — особенно когда в промпт подставляется много данных.',
+            },
+            {
+              t: 'Why Structure Matters — границы данных',
+              d: 'Пример: анализ 20 страниц продаж. Без чётких границ Claude может перепутать твои инструкции с данными для анализа.\nОбернуть записи в <sales_records> … </sales_records> — и появляются явные разделители, по которым видна структура промпта.',
+            },
+            {
+              t: 'Practical Example: Code and Documentation',
+              d: 'Просьба отладить код по документации: если всё смешано (вариант «Not Great»), почти невозможно понять, где код, а где документация.\nВариант «Better» — код в <my_code>, документация в <docs>: границы чёткие.',
+            },
+            {
+              t: 'Custom Tag Names — свои имена тегов',
+              d: 'Официальные теги не нужны — придумывай описательные имена:\n• <sales_records> лучше, чем <data>;\n• <athlete_information> ясно обозначает данные пользователя;\n• <my_code> и <docs> разделяют разные типы контента.\nЧем конкретнее имя, тем лучше Claude понимает назначение раздела.',
+            },
+            {
+              t: 'When to Use XML Tags — когда',
+              d: '• в промпте много контекста или данных;\n• смешаны разные типы контента (код, документация, данные);\n• нужно особенно чётко обозначить границы;\n• сложный промпт с несколькими подставляемыми переменными.\nДаже для короткого контента теги служат разделителями и делают структуру очевиднее.',
+            },
+            {
+              t: 'Real-World Application — пример с атлетом',
+              d: '<athlete_information> с ростом, весом, целью и ограничениями, затем «Generate a meal plan based on the athlete information above.»\nТак ясно, что эти данные связаны и учитываются вместе.\nНа простых промптах эффект может быть небольшим — ценность тегов растёт с объёмом и разнообразием контента.',
+            },
+          ],
+          check: [
+            { q: 'What problem do XML tags solve in prompts with lots of content?', a: 'Claude may confuse instructions with data or not see which text belongs together; tags give clear boundaries.' },
+            { q: 'Which tag name is better for sales data: <data> or <sales_records>? Why?', a: '<sales_records> — specific, descriptive names help Claude understand each section\'s purpose.' },
+            { q: 'You ask Claude to debug code using documentation pasted into the prompt. How should you structure it?', a: 'Wrap the code in <my_code> and the documentation in <docs>.' },
+            { q: 'When are XML tags most useful?', a: 'Large context or data, mixed content types, when boundaries must be extra clear, complex prompts with several interpolated variables.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt engineering',
