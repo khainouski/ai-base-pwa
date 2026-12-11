@@ -5908,6 +5908,53 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Scores are 10, 4 and 9. What is the prompt\'s score?', a: 'The average: (10 + 4 + 9) ÷ 3 ≈ 7.66.' },
           ],
         },
+        {
+          lesson: 'Generating test datasets',
+          points: [
+            {
+              t: 'Setting Up the Goal — что оцениваем',
+              d: 'Свой eval workflow начинается с промпта и тестовых данных к нему.\nПример урока — промпт, который помогает писать код для AWS в трёх форматах: Python, JSON-конфиг, регулярное выражение.\nГлавное требование: чистый результат в одном из форматов, без объяснений, заголовков и «футеров».',
+            },
+            {
+              t: 'Стартовый промпт (version 1)',
+              d: 'Самый простой вариант, от него и будем мерить улучшения:\nprompt = f"""\nPlease provide a solution to the following task:\n{task}\n"""',
+            },
+            {
+              t: 'Creating an Evaluation Dataset — из чего состоит',
+              d: 'Dataset — это входы для промпта. Каждую пару «промпт + вход» прогоняем и анализируем результат.\nФормат: массив JSON-объектов, у каждого свойство "task" — что должен сделать Claude.\nСоздать можно вручную или сгенерировать самим Claude.',
+            },
+            {
+              t: 'Для генерации — быстрая модель',
+              d: 'Генерация тестовых данных — простая задача, поэтому урок советует взять быструю модель вроде Haiku, а не полноценную большую.',
+            },
+            {
+              t: 'Generating Test Data with Code — хелперы',
+              d: 'Те же функции, что в прошлых уроках:\n• add_user_message / add_assistant_message — добавляют сообщение в список messages;\n• chat(messages, system, temperature, stop_sequences) — собирает params, вызывает client.messages.create и возвращает response.content[0].text.',
+            },
+            {
+              t: 'Функция generate_dataset() — промпт',
+              d: 'Промпт просит Claude сгенерировать массив JSON-объектов с задачами на Python, JSON или Regex для AWS и показывает пример формата ([{"task": "..."}]).\nОграничения: задача решается одной функцией, одним JSON-объектом или одним regex, кода немного. «Please generate 3 objects».',
+            },
+            {
+              t: 'Prefilling + stop sequences — чтобы распарсить JSON',
+              d: 'add_assistant_message(messages, "```json") — prefill: ответ Claude начинается сразу внутри блока JSON.\nchat(messages, stop_sequences=["```"]) — генерация останавливается на закрывающих кавычках.\nВ итоге в text чистый JSON, и json.loads(text) его разбирает.',
+            },
+            {
+              t: 'Testing the Dataset Generation — проверка',
+              d: 'dataset = generate_dataset(); print(dataset)\nДолжны получиться три тест-кейса, покрывающие все три формата: Python-функция, JSON-конфиг, регулярное выражение для AWS.',
+            },
+            {
+              t: 'Saving the Dataset — сохранить в файл',
+              d: 'with open(\'dataset.json\', \'w\') as f:\n    json.dump(dataset, f, indent=2)\nФайл dataset.json ложится рядом с ноутбуком — его загрузят на шаге прогона eval.',
+            },
+          ],
+          check: [
+            { q: 'What does each record in the lesson\'s eval dataset contain, and what format is the dataset?', a: 'A JSON array of objects, each with a "task" property describing what Claude should do.' },
+            { q: 'Which model does the lesson suggest for generating test data, and why?', a: 'A faster model like Haiku — generating test data is a simple task.' },
+            { q: 'How does generate_dataset() make sure it gets clean, parseable JSON back?', a: 'It prefills the assistant message with "```json" and sets stop_sequences=["```"], so the text is only the JSON array, then json.loads parses it.' },
+            { q: 'What is the key requirement for the AWS code-helper prompt\'s output?', a: 'Clean output in one format — Python, JSON or regex — with no explanations, headers or footers.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt evaluation',
