@@ -6108,7 +6108,53 @@ def fetch_doc(doc_id: str) -> str:
         'Exercise on prompt evals',
         'Quiz on prompt evaluation',
       ] },
-      { title: 'Prompt engineering techniques', share: '6–9%', lessons: [
+      { title: 'Prompt engineering techniques', share: '6–9%', notes: [
+        {
+          lesson: 'Prompt engineering',
+          points: [
+            {
+              t: 'Что такое prompt engineering',
+              d: 'Взять уже написанный промпт и улучшить его, чтобы ответы стали надёжнее и качественнее.\nЭто итеративный процесс: простой промпт → оценка → применение техник → снова оценка.',
+            },
+            {
+              t: 'The Iterative Improvement Process — цикл улучшения',
+              d: '1. Set a goal — чего должен добиться промпт;\n2. Write an initial prompt — простая первая версия;\n3. Evaluate the prompt — проверить по критериям;\n4. Apply prompt engineering techniques — применить техники;\n5. Re-evaluate — убедиться, что стало лучше.\nШаги 4–5 повторяют, пока не устроит результат; каждая итерация должна давать измеримый рост оценки.',
+            },
+            {
+              t: 'Setting Up Your Evaluation Pipeline — пример и PromptEvaluator',
+              d: 'Пример курса: промпт составляет план питания атлета на один день с учётом роста, веса, цели и диетических ограничений.\nОценку ведёт класс PromptEvaluator (генерация dataset + model grading). evaluator = PromptEvaluator(max_concurrent_tasks=5).\nНачинай с малой параллельности (например, 3), чтобы не упереться в rate limit; при большой квоте — увеличивай.',
+            },
+            {
+              t: 'Generating Test Data — generate_dataset',
+              d: 'evaluator.generate_dataset(task_description="Write a compact, concise 1 day meal plan…", prompt_inputs_spec={height, weight, goal, restrictions с описаниями}, output_file="dataset.json", num_cases=3).\nprompt_inputs_spec — какие входы нужны промпту. Пока разрабатываешь, держи 2–3 кейса для быстрых итераций; для финальной проверки — больше.',
+            },
+            {
+              t: 'Writing Your Initial Prompt — нарочно наивный baseline',
+              d: 'run_prompt(prompt_inputs) подставляет входы в простой промпт:\n«What should this person eat? — Height / Weight / Goal / Dietary restrictions».\nРезультат, скорее всего, будет плохим — но это точка отсчёта для измерения улучшений.',
+            },
+            {
+              t: 'Adding Evaluation Criteria — extra_criteria',
+              d: 'evaluator.run_evaluation(run_prompt_function=run_prompt, dataset_file="dataset.json", extra_criteria=…)\nextra_criteria — дополнительные требования для модели-грейдера: дневная калорийность, разбивка по макронутриентам, приёмы пищи с точными продуктами, порциями и временем.\nТак промпт оценивается именно по тому, что важно в твоей задаче.',
+            },
+            {
+              t: 'Analyzing Results — оценка и HTML-отчёт',
+              d: 'На выходе — число и подробный HTML-отчёт: как прошёл каждый test case и reasoning модели к каждой оценке.\nНизкий старт — норма: 2.3 из 10 для первой попытки типично. Важен стабильный рост.\nОтчёт показывает, где именно промпт проваливается, — по нему и планируй следующую итерацию.',
+            },
+            {
+              t: 'Next Steps — по одной правке за раз',
+              d: 'Дальше на baseline применяют конкретные техники, и каждая должна давать измеримый рост оценки.\nГлавное правило: одно изменение за раз → оценить эффект → строить на том, что сработало. Так понятно, какая техника реально полезна для твоей задачи.',
+            },
+          ],
+          check: [
+            { q: 'List the steps of the iterative prompt improvement process. Which steps repeat?', a: 'Set a goal, write an initial prompt, evaluate it, apply prompt engineering techniques, re-evaluate; the last two repeat until you are satisfied.' },
+            { q: 'Why start PromptEvaluator with a low max_concurrent_tasks value like 3?', a: 'To avoid rate limit errors; raise it if your API quota allows.' },
+            { q: 'How many test cases should you generate during development, and why?', a: '2–3, to keep the iteration cycle fast; increase for final validation.' },
+            { q: 'What is extra_criteria used for in run_evaluation?', a: 'To tell the grading model about extra requirements specific to your use case, e.g. calorie total, macros, exact meals.' },
+            { q: 'Your first prompt scores 2.3/10. What should you do?', a: 'Nothing unusual: it is a typical baseline. Use the report to find failures and apply one technique at a time, re-evaluating each change.' },
+          ],
+        },
+      ],
+        lessons: [
         'Prompt engineering',
         'Being clear and direct',
         'Being specific',
