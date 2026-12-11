@@ -5994,6 +5994,58 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What is still missing from the pipeline at the end of the lesson?', a: 'Real grading: the score is hardcoded to 10 and must be replaced by a grader.' },
           ],
         },
+        {
+          lesson: 'Model based grading',
+          points: [
+            {
+              t: 'Что такое grader',
+              d: 'Grader берёт ответ модели и возвращает измеримую оценку качества — обычно число от 1 до 10 (10 — отлично, 1 — плохо).\nЭто объективный сигнал, по которому видно, стал промпт лучше или хуже.',
+            },
+            {
+              t: 'Types of Graders — три вида',
+              d: '• Code graders — проверка кодом по своей логике;\n• Model graders — ответ оценивает другая модель отдельным вызовом API;\n• Human graders — ответы вручную оценивают люди.',
+            },
+            {
+              t: 'Code Graders — любая программная проверка',
+              d: 'Типичные проверки: длина ответа; есть или нет определённых слов; синтаксис JSON, Python или regex; readability score.\nТребование одно — код должен вернуть пригодный сигнал, обычно число от 1 до 10.',
+            },
+            {
+              t: 'Model Graders — оценивает другая модель',
+              d: 'Ответ отправляется ещё одним вызовом API на оценку. Очень гибко — можно оценить:\nкачество ответа, следование инструкциям, полноту, полезность, безопасность (safety).',
+            },
+            {
+              t: 'Human Graders — люди',
+              d: 'Самые гибкие, но медленные и утомительные. Подходят для оценки общего качества, полноты (comprehensiveness), глубины, краткости и релевантности.',
+            },
+            {
+              t: 'Defining Evaluation Criteria — сначала критерии',
+              d: 'До любого grader-а нужны чёткие критерии. Для промпта, генерирующего код:\n• Format — только Python, JSON или Regex, без объяснений;\n• Valid Syntax — код синтаксически корректен;\n• Task Following — ответ прямо решает задачу пользователя точным кодом.\nFormat и Valid Syntax — для code grader, Task Following — для model grader (нужна гибкость).',
+            },
+            {
+              t: 'Implementing a Model Grader — grade_by_model()',
+              d: 'Промпт: «You are an expert code reviewer…», в него подставлены Task и Solution. Просит JSON с полями strengths (1–3), weaknesses (1–3), reasoning и score (1–10).\nОтвет разбирается тем же приёмом: prefill "```json" + stop_sequences=["```"], затем json.loads.',
+            },
+            {
+              t: 'Главная мысль — просить обоснование вместе с оценкой',
+              d: 'Strengths, weaknesses и reasoning запрашивают не для красоты: без них модель склонна ставить средние оценки — около 6.\nКогда модель сначала разбирает сильные и слабые стороны, оценка получается осмысленнее.',
+            },
+            {
+              t: 'Integrating Grading — встроить в run_test_case',
+              d: 'Вместо заглушки score = 10 вызывается grade_by_model(test_case, output); из результата берутся score и reasoning.\nВозвращается { output, test_case, score, reasoning } — reasoning помогает понять, за что снижена оценка.',
+            },
+            {
+              t: 'Средняя оценка в run_eval',
+              d: 'После цикла: average_score = mean([r["score"] for r in results]) (from statistics import mean) и печать «Average score».\nЭто объективная метрика для итераций над промптом. Model graders бывают капризными, но дают стабильную базу для сравнения улучшений.',
+            },
+          ],
+          check: [
+            { q: 'Name the three types of graders and one strength or weakness of each.', a: 'Code graders (programmatic checks, cheap and exact), model graders (another model call, very flexible), human graders (most flexible but slow and tedious).' },
+            { q: 'For a code-generation prompt, which criteria suit a code grader and which suit a model grader?', a: 'Format and valid syntax suit code graders; task following suits a model grader.' },
+            { q: 'Why does the model grader ask for strengths, weaknesses and reasoning, not just a score?', a: 'Without that context models tend to give middling scores around 6.' },
+            { q: 'How does grade_by_model get parseable JSON back?', a: 'It prefills the assistant turn with "```json" and stops on "```", then runs json.loads on the text.' },
+            { q: 'What single metric does run_eval report after grading?', a: 'The average score across all test cases.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt evaluation',
