@@ -6153,6 +6153,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Your first prompt scores 2.3/10. What should you do?', a: 'Nothing unusual: it is a typical baseline. Use the report to find failures and apply one technique at a time, re-evaluating each change.' },
           ],
         },
+        {
+          lesson: 'Being clear and direct',
+          points: [
+            {
+              t: 'Первая строка промпта — самая важная',
+              d: 'Первая строка задаёт рамку для всего, что идёт дальше. Если сделать её правильно, результат заметно улучшается.',
+            },
+            {
+              t: 'Being Clear and Direct — два принципа',
+              d: 'Для первой строки — ясность (clarity) и прямота (directness): простой язык, который не оставляет двусмысленности в том, что должен сделать Claude.',
+            },
+            {
+              t: 'Clear Communication — ясно',
+              d: '• простой язык, понятный любому;\n• говорить прямо, что нужно, без хождения вокруг да около;\n• начинать с прямой формулировки задачи Claude.\nВместо «I need to know about those things people put on their roofs that use sun…» — «Write three paragraphs about how solar panels work.»',
+            },
+            {
+              t: 'Direct Instructions — прямо',
+              d: '• инструкции, а не вопросы;\n• начинать с глагола действия: «Write», «Create», «Generate».\nВместо «…geothermal energy sounds neat. What countries use it?» — «Identify three countries that use geothermal energy. Include generation stats for each.»',
+            },
+            {
+              t: 'Putting It Into Practice — на примере meal plan',
+              d: 'Было: «What should this person eat?»\nСтало: «Generate a one-day meal plan for an athlete that meets their dietary restrictions.»\nТеперь сразу ясно: действие (generate), что создать (meal plan), ограничения (один день, для атлета, с учётом диетических ограничений).',
+            },
+            {
+              t: 'Results Matter — итог',
+              d: 'Только из-за переписанной первой строки оценка выросла с 2.32 до 3.92.\nГлавное: обращайся с Claude как со способным ассистентом, которому нужно чёткое указание, а не заставляй угадывать. Глагол действия + конкретная задача — и результат лучше сразу.',
+            },
+          ],
+          check: [
+            { q: 'Which part of a prompt does the lesson call the most important?', a: 'The first line — it sets the stage for everything that follows.' },
+            { q: 'What does being "direct" mean in a prompt?', a: 'Use instructions, not questions, and start with an action verb like Write, Create or Generate.' },
+            { q: 'Rewrite "What should this person eat?" in a clear and direct way.', a: 'Generate a one-day meal plan for an athlete that meets their dietary restrictions.' },
+            { q: 'What three things does the improved meal-plan first line tell Claude?', a: 'The action (generate), what to create (a meal plan) and key constraints (one day, for an athlete, meeting dietary restrictions).' },
+          ],
+        },
       ],
         lessons: [
         'Prompt engineering',
