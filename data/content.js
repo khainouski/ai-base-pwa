@@ -6046,6 +6046,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What single metric does run_eval report after grading?', a: 'The average score across all test cases.' },
           ],
         },
+        {
+          lesson: 'Code based grading',
+          points: [
+            {
+              t: 'Зачем code grading',
+              d: 'Для модели, которая пишет код, мало проверить, что ответ осмысленный. Нужно ещё убедиться, что у кода правильный синтаксис и формат.\nЭто и делает code-based grading.',
+            },
+            {
+              t: 'How Code Grading Works — кто что проверяет',
+              d: '• Format — только запрошенный тип кода (Python, JSON или Regex), без объяснений;\n• Valid Syntax — код действительно парсится как нужный язык;\n• Task Following — ответ прямо решает задачу и точен.\nFormat и Valid Syntax — code grader, Task Following — model grader. Вместе — полная оценка.',
+            },
+            {
+              t: 'Syntax Validation Functions — три валидатора',
+              d: 'Каждый пытается распарсить text.strip():\n• validate_json — json.loads, ловит json.JSONDecodeError;\n• validate_python — ast.parse, ловит SyntaxError;\n• validate_regex — re.compile, ловит re.error.\nРаспарсилось — 10, ошибка — 0.',
+            },
+            {
+              t: 'Dataset Format Requirements — поле format',
+              d: 'Чтобы grader знал, какой валидатор звать, в test case нужен ожидаемый формат:\n{ "task": "Create a Python function to validate an AWS IAM username", "format": "python" }\nПоле format добавляют в пример вывода в промпте генерации dataset — тогда Claude проставит его сам.',
+            },
+            {
+              t: 'Improving Prompt Clarity — уточнить промпт',
+              d: 'Чётче сказать про формат ответа:\n* Respond only with Python, JSON, or a plain Regex\n* Do not add any comments or commentary or explanation\nПлюс prefill: add_assistant_message(messages, "```code") и stop_sequences=["```"] — Claude сразу пишет голый код, не нужно заранее указывать, Python это, JSON или Regex.',
+            },
+            {
+              t: 'Combining Scores — grade_syntax и общая оценка',
+              d: 'grade_syntax(output, test_case) выбирает валидатор по test_case["format"]: json, python, иначе regex.\nВ run_test_case: score = (model_score + syntax_score) / 2 — равный вес качеству содержания и технической корректности. Веса можно менять под задачу.',
+            },
+            {
+              t: 'Testing Your Implementation — baseline',
+              d: 'Запусти eval и получи baseline. Сама цифра ни хорошая, ни плохая — важно, растёт ли она после правок промпта.\nТак прогресс prompt engineering измеряется числом, а не субъективным впечатлением.',
+            },
+          ],
+          check: [
+            { q: 'Which evaluation criteria does the code grader handle, and which is left to the model grader?', a: 'Code grader: format and valid syntax. Model grader: task following.' },
+            { q: 'How does validate_python decide the score?', a: 'It runs ast.parse on the stripped text: success returns 10, SyntaxError returns 0.' },
+            { q: 'How does the grader know which validator to use for a test case?', a: 'Each test case has a "format" field (json, python or regex); grade_syntax picks the validator by it.' },
+            { q: 'Why prefill the assistant message with "```code" and stop on "```"?', a: 'Claude starts writing raw code immediately, without explanations, and without the prompt having to name the language in advance.' },
+            { q: 'How does the lesson combine the model score and the syntax score?', a: 'A simple average: (model_score + syntax_score) / 2; weights can be adjusted for the use case.' },
+          ],
+        },
       ],
         lessons: [
         'Prompt evaluation',
