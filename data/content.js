@@ -6338,7 +6338,44 @@ def fetch_doc(doc_id: str) -> str:
         'Exercise on prompting',
         'Quiz on prompt engineering techniques',
       ] },
-      { title: 'Tool use with Claude', share: '6–9%', lessons: [
+      { title: 'Tool use with Claude', share: '6–9%', notes: [
+        {
+          lesson: 'Introducing tool use',
+          points: [
+            {
+              t: 'Что такое tools',
+              d: 'Tools дают Claude доступ к информации из внешнего мира, за пределами того, что он выучил при обучении.\nПо умолчанию Claude знает только обучающие данные: нет текущих событий, real-time данных и внешних систем. Tool use — структурированный способ запросить и получить свежую информацию.',
+            },
+            {
+              t: 'The Problem Without Tools — проблема',
+              d: 'На вопрос «What\'s the weather in San Francisco, California?» Claude может ответить только «I\'m sorry, but I don\'t have access to up-to-date weather information.»\nПользователю досадно: с доступом к свежим данным Claude мог бы помочь.',
+            },
+            {
+              t: 'How Tool Use Works — поток из 4 шагов',
+              d: '1. Initial Request — ты шлёшь вопрос + инструкции, как получить доп. данные из внешних источников;\n2. Tool Request — Claude решает, что нужна информация, и просит конкретные данные;\n3. Data Retrieval — твой сервер выполняет код и достаёт данные из внешних API или БД;\n4. Final Response — ты отправляешь данные обратно, Claude отвечает, опираясь на вопрос и свежие данные.',
+            },
+            {
+              t: 'Weather Example in Practice — на примере погоды',
+              d: 'В промпт добавлены инструкции, как получить погоду. Claude понимает, что нужны текущие данные, и запрашивает погоду для конкретного города.\nТвой сервер вызывает weather API и возвращает данные; Claude объединяет их с вопросом и даёт точный актуальный ответ.\nВажно: инструмент выполняет твой код, а не Claude — Claude только просит.',
+            },
+            {
+              t: 'Key Benefits — что даёт',
+              d: '• Real-time Information — данные, которых не было при обучении;\n• External System Integration — БД, API, другие сервисы;\n• Dynamic Responses — ответы по самой свежей информации;\n• Structured Interaction — Claude точно знает, что ему нужно и как это попросить.',
+            },
+            {
+              t: 'Итог — от статичной базы к динамичному ассистенту',
+              d: 'Tool use превращает Claude из статичной базы знаний в ассистента, работающего с живыми данными: погода, котировки, запросы к базе — любая real-time информация для пользователей.',
+            },
+          ],
+          check: [
+            { q: 'Why can\'t Claude answer "What\'s the weather in San Francisco?" without tools?', a: 'It only knows its training data and has no access to current, real-time data or external systems.' },
+            { q: 'List the four steps of the tool use flow.', a: 'Initial request (question + instructions for getting data), tool request from Claude, data retrieval by your server, final response from Claude using the data.' },
+            { q: 'Who actually runs the code that fetches the weather data: Claude or your application?', a: 'Your application/server; Claude only requests the data it needs.' },
+            { q: 'Name the four key benefits of tool use from the lesson.', a: 'Real-time information, external system integration, dynamic responses, structured interaction.' },
+          ],
+        },
+      ],
+        lessons: [
         'Introducing tool use',
         'Project overview',
         'Tool functions',
