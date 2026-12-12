@@ -6730,6 +6730,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'With fine-grained tool calling, Claude emits "word_count": undefined. What should your code do?', a: 'Catch the ValueError raised while streaming and not run the tool with the incomplete/invalid arguments.' },
           ],
         },
+        {
+          lesson: 'The text edit tool',
+          points: [
+            {
+              t: 'Важное примечание — версии tool',
+              d: 'Строки версий tool для всех моделей — на странице документации: platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.',
+            },
+            {
+              t: 'Встроенный text editor tool',
+              d: 'У Claude есть один встроенный tool, который не нужно создавать с нуля, — text editor. Он даёт Claude работать с файлами и папками, как в обычном текстовом редакторе.',
+            },
+            {
+              t: 'What the Text Editor Tool Can Do — возможности',
+              d: '• смотреть содержимое файла или папки;\n• смотреть диапазон строк файла;\n• заменять текст в файле;\n• создавать файлы;\n• вставлять текст в нужную строку.\nПо сути, Claude сразу может работать как software engineer.',
+            },
+            {
+              t: 'Implementation Requirements — реализация твоя',
+              d: 'Путаница: schema встроена в Claude, но реализацию пишешь ты. Claude знает, как попросить операцию с файлом, а код, который её выполняет, — твой.\nУ обычных tools ты пишешь и schema, и функцию; у text editor schema даёт Claude, а функции для создания файлов, чтения папок, замены текста и т.д. — ты.',
+            },
+            {
+              t: 'Schema Versions — короткая заглушка',
+              d: 'В запрос всё равно передаётся маленький stub schema; он зависит от модели:\n• claude-3*: {"type": "text_editor_20250124", "name": "str_replace_editor"};\n• новые: {"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}.\nClaude сам разворачивает его в полную спецификацию tool.',
+            },
+            {
+              t: 'Practical Example — на примере',
+              d: '«Open the ./main.py file and summarize its contents» → Claude смотрит файл через tool, читает и делает summary.\n«…write out a function to calculate pi to the 5th digit. Then create a ./test.py file…» → смотрит main.py, заменяет содержимое новой реализацией и создаёт test.py с unit-тестами.',
+            },
+            {
+              t: 'Why Use the Text Editor Tool? — зачем',
+              d: 'Полезен, когда:\n• приложению нужно программно редактировать файлы;\n• нет полноценного редактора кода;\n• хочется встроить редактирование файлов в своё приложение на Claude.\nПо сути, повторяет многое из AI-редактора кода внутри твоего приложения — с полным контролем над тем, как Claude работает с файловой системой.',
+            },
+          ],
+          check: [
+            { q: 'The text editor tool is built into Claude. What do you still have to write yourself?', a: 'The implementation — the code that actually views, creates, replaces and inserts in files; Claude only supplies the schema knowledge and the requests.' },
+            { q: 'What do you pass in the tools list to enable the text editor tool?', a: 'A small schema stub with a type (e.g. "text_editor_20250728") and name (e.g. "str_replace_based_edit_tool"); Claude expands it into the full spec. The exact version depends on the model.' },
+            { q: 'Name the operations the text editor tool supports.', a: 'View a file or directory, view a line range, replace text, create a file, insert text at a line.' },
+            { q: 'When is the text editor tool useful compared to an AI code editor?', a: 'When your application must edit files programmatically, there\'s no full code editor, or you want file editing built into your own Claude app.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
