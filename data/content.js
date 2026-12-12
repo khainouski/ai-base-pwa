@@ -6522,6 +6522,43 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How should you append Claude\'s tool-use response to the conversation history, and why?', a: 'Append {"role": "assistant", "content": response.content} — the full content with all blocks, so the context is preserved for the next call.' },
           ],
         },
+        {
+          lesson: 'Sending tool results',
+          points: [
+            {
+              t: 'Отправить результат — завершить цикл',
+              d: 'Claude запросил tool — ты выполняешь функцию и отправляешь результат обратно. Так Claude получает запрошенную информацию, и tool use workflow завершается.',
+            },
+            {
+              t: 'Running the Tool Function — найти блок по type',
+              d: 'tool_use = next(b for b in response.content if b.type == "tool_use")\nИскать блок по типу, а не по позиции: Claude не всегда пишет текст перед tool use, и фиксированный индекс вроде response.content[1] может бросить IndexError.\ntool_use.input — словарь аргументов; функция ждёт keyword-аргументы, поэтому распаковка: get_current_datetime(**tool_use.input).',
+            },
+            {
+              t: 'Tool Result Block — что отправляем',
+              d: 'Результат отправляется блоком tool_result внутри user message. Свойства:\n• tool_use_id — должен совпадать с id блока tool_use, на который это ответ;\n• content — вывод функции, сериализованный в строку;\n• is_error — True, если произошла ошибка.',
+              ref: '2.2',
+            },
+            {
+              t: 'Handling Multiple Tool Calls — несколько вызовов',
+              d: 'Claude может запросить несколько tools в одном ответе: на «What\'s 10 + 10 and what\'s 30 + 30?» — два отдельных блока tool_use.\nУ каждого свой уникальный id, и в ответах их нужно сопоставить — так Claude поймёт, какой результат к какому запросу, даже если они пришли в другом порядке.',
+            },
+            {
+              t: 'Building the Follow-up Request — история + tool_result',
+              d: 'messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": tool_use.id, "content": "15:04:22", "is_error": False}]})\nВ истории теперь три сообщения: исходный user message → assistant с tool_use → user с tool_result.',
+            },
+            {
+              t: 'Making the Final Request — tools снова передать',
+              d: 'В follow-up запросе всё равно передаётся tools=[get_current_datetime_schema], даже если новый вызов не ожидается: без schema Claude не поймёт ссылки на tool в истории.\nClaude отвечает финальным сообщением, встраивая результат в естественный ответ — workflow завершён.',
+            },
+          ],
+          check: [
+            { q: 'Why find the tool_use block by type instead of using response.content[1]?', a: 'Claude doesn\'t always write a text block first, so a fixed index can raise an IndexError.' },
+            { q: 'How do you pass tool_use.input to a Python function that expects keyword arguments?', a: 'Unpack the dict: get_current_datetime(**tool_use.input).' },
+            { q: 'What are the properties of a tool_result block, and in which role\'s message does it go?', a: 'tool_use_id (matches the tool_use id), content (output as a string), is_error; it goes in a user message.' },
+            { q: 'Claude returns two tool_use blocks in one response. How does it know which result answers which call?', a: 'Each tool_result carries the tool_use_id of its call, so order doesn\'t matter.' },
+            { q: 'You don\'t expect another tool call in the follow-up request. Do you still pass tools?', a: 'Yes — Claude needs the schema to understand the tool references in the history.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
