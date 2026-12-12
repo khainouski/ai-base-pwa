@@ -6374,6 +6374,32 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Name the four key benefits of tool use from the lesson.', a: 'Real-time information, external system integration, dynamic responses, structured interaction.' },
           ],
         },
+        {
+          lesson: 'Project overview',
+          points: [
+            {
+              t: 'Проект — напоминания на будущие даты',
+              d: 'Учим Claude ставить напоминания. Звучит просто, но вскрывает несколько интересных проблем, которые решаются своими tools.\nЦель: сказать «Set a reminder for my doctor\'s appointment. It\'s a week from Thursday» и получить «OK, I will remind you.»',
+            },
+            {
+              t: 'Why This Is Challenging — три проблемы',
+              d: '• Limited time awareness — Claude может знать текущую дату, но не точное время;\n• Date calculation issues — Claude не всегда хорошо прибавляет время, особенно на много дней вперёд;\n• No reminder capability — встроенного механизма для напоминаний у Claude нет.\nКаждая проблема — разрыв между тем, что Claude умеет сам, и тем, что нужно. Его закрывают tools.',
+            },
+            {
+              t: 'Tools We Need — три инструмента',
+              d: '• Get the current date time — точные текущие дата и время;\n• Add duration to date time — надёжное сложение даты и длительности;\n• Set a reminder — реально поставить напоминание в системе.\nДелаем по одному, начиная с самого простого, — чтобы сначала понять, как работает tool calling. В итоге Claude сам комбинирует их для запросов вроде «remind me in a week».',
+            },
+            {
+              t: 'Ключевой принцип',
+              d: 'Если у модели есть ограничение — расширяй её возможности инструментами, а не пытайся обойти ограничение формулировками в промпте.',
+            },
+          ],
+          check: [
+            { q: 'What three limitations does the reminder project need to overcome?', a: 'Claude may not know the exact current time, isn\'t reliable at date arithmetic, and has no built-in way to set reminders.' },
+            { q: 'Which three tools does the project build?', a: 'Get the current date time, add duration to date time, set a reminder.' },
+            { q: 'Claude miscalculates "a week from Thursday". Should you fix this with more prompt instructions or with a tool?', a: 'With a tool (add duration to date time): extend the model\'s capabilities with tools rather than working around limitations in the prompt.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
