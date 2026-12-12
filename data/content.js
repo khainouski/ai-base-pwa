@@ -6651,6 +6651,44 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How does run_tool make it easy to add new tools?', a: 'It routes by tool name to the implementation; new tools are added there without touching the conversation loop.' },
           ],
         },
+        {
+          lesson: 'Using multiple tools',
+          points: [
+            {
+              t: 'Новые tools — по простому шаблону',
+              d: 'Когда базовая инфраструктура для tools готова, добавлять новые просто — по одному и тому же шаблону.',
+            },
+            {
+              t: 'The Tools We\'re Adding — три инструмента',
+              d: '• Get current date time — Claude нужно знать текущие дату и время;\n• Add duration to date time — Claude ошибается в сложении дат;\n• Set a reminder — способ поставить напоминание.\nФункции add_duration_to_datetime и set_reminder и их schemas уже даны — большая часть работы сделана.',
+            },
+            {
+              t: 'Adding Tools to the Conversation — список tools',
+              d: 'В run_conversation передать все три schemas:\nresponse = chat(messages, tools=[get_current_datetime_schema, add_duration_to_datetime_schema, set_reminder_schema])\nТак Claude знает обо всех доступных инструментах.',
+            },
+            {
+              t: 'Updating the Tool Router — run_tool',
+              d: 'Для каждого нового tool — свой elif: tool_name == "add_duration_to_datetime" → add_duration_to_datetime(**tool_input), "set_reminder" → set_reminder(**tool_input).\nШаблон: проверить имя, вызвать функцию с input, вернуть результат.',
+            },
+            {
+              t: 'Testing Multiple Tool Usage — проверка',
+              d: 'Запрос: «Set a reminder for my doctors appointment. Its 177 days after Jan 1st, 2050.»\nClaude должен сначала посчитать дату (add_duration_to_datetime), потом поставить напоминание (set_reminder).\nClaude объясняет, что сделает, и вызывает tools по очереди: дата — June 27, 2050, на неё ставится напоминание.',
+            },
+            {
+              t: 'Understanding the Message Flow — история',
+              d: 'В истории: user message с запросом → assistant message с text и tool_use блоками → сообщения с tool results → следующие assistant messages.\nВидно, что в одном сообщении Claude совмещает поясняющий текст и запрос tool.',
+            },
+            {
+              t: 'The Simple Pattern for Adding Tools — 4 шага',
+              d: '1. Написать функцию tool;\n2. Описать schema;\n3. Добавить schema в список tools в run_conversation;\n4. Добавить case в run_tool.\nМодульный подход: возможности растут без перестройки существующего кода.',
+            },
+          ],
+          check: [
+            { q: 'What four steps add a new tool to an existing tool-handling setup?', a: 'Write the function, define its schema, add the schema to the tools list in run_conversation, add a case in run_tool.' },
+            { q: 'For "Set a reminder… 177 days after Jan 1st, 2050", which tools does Claude call and in what order?', a: 'add_duration_to_datetime to compute June 27, 2050, then set_reminder for that date.' },
+            { q: 'Can a single assistant message contain both explanatory text and a tool request?', a: 'Yes — it can hold a text block and tool_use blocks together.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
