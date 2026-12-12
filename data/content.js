@@ -6400,6 +6400,47 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Claude miscalculates "a week from Thursday". Should you fix this with more prompt instructions or with a tool?', a: 'With a tool (add duration to date time): extend the model\'s capabilities with tools rather than working around limitations in the prompt.' },
           ],
         },
+        {
+          lesson: 'Tool functions',
+          points: [
+            {
+              t: 'Tool functions — зачем',
+              d: 'Чтобы дать Claude доступ к real-time информации или возможность выполнять действия, пишут tool functions — Python-функции, которые Claude может вызвать, когда ему нужны данные.\nВ проекте их три: текущие дата и время, сложение длительности с датой, установка напоминания. Начинаем с первой.',
+            },
+            {
+              t: 'What Are Tool Functions? — что это',
+              d: 'Обычная Python-функция, которая выполняется автоматически, когда Claude решил, что ему нужна доп. информация.\nНапример, на «What time is it?» Claude вызовет твой tool для даты и времени.\nВ примере урока — weather tool: проверяет входы и даёт понятные сообщения об ошибках.',
+            },
+            {
+              t: 'Best Practices for Tool Functions',
+              d: '• описательные имена — и у функции, и у параметров;\n• проверять входы — пустые или неверные параметры → raise;\n• понятные сообщения об ошибках — Claude их видит и может повторить вызов с исправленными параметрами.\nПример: ошибка «Location cannot be empty» → Claude вызовет функцию снова, уже с нормальным location.',
+              ref: '2.2',
+            },
+            {
+              t: 'Связь с экзаменом (не из урока, а из Exam Guide 2.2)',
+              d: 'Гайд развивает ту же мысль: ошибка инструмента должна быть структурированной (в MCP — isError, категория ошибки, можно ли повторять), чтобы агент понял, повторить вызов или менять подход.',
+              ref: '2.2',
+            },
+            {
+              t: 'Building Your First Tool Function — get_current_datetime',
+              d: 'def get_current_datetime(date_format="%Y-%m-%d %H:%M:%S"):\n    if not date_format:\n        raise ValueError("date_format cannot be empty")\n    return datetime.now().strftime(date_format)\nПараметр date_format позволяет Claude просить время в разных форматах; по умолчанию год-месяц-день час:минута:секунда.',
+            },
+            {
+              t: 'Проверка с разными форматами',
+              d: 'get_current_datetime() → «2024-01-15 14:30:25»\nget_current_datetime("%H:%M") → «14:30»\nПроверка на пустой date_format вряд ли сработает на практике, но показывает шаблон: валидировать входы и давать полезные ошибки, на которых Claude учится.',
+            },
+            {
+              t: 'Next Steps — дальше JSON schema',
+              d: 'Функция — только первый шаг. Дальше: написать JSON schema, описывающую функцию для Claude, и встроить её в чат.\nПодход с tool functions даёт Claude сильные возможности и держит код организованным.',
+            },
+          ],
+          check: [
+            { q: 'What is a tool function?', a: 'A plain Python function that your app runs automatically when Claude decides it needs extra information or an action.' },
+            { q: 'Why should a tool function raise clear error messages like "Location cannot be empty"?', a: 'Claude sees the error and may retry the call with corrected parameters.' },
+            { q: 'Name three best practices for writing tool functions.', a: 'Descriptive function and parameter names, input validation, meaningful error messages.' },
+            { q: 'After writing the Python function, what must you create so Claude can use it?', a: 'A JSON schema describing the function, then integrate it into the chat.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
