@@ -6559,6 +6559,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'You don\'t expect another tool call in the follow-up request. Do you still pass tools?', a: 'Yes — Claude needs the schema to understand the tool references in the history.' },
           ],
         },
+        {
+          lesson: 'Multi-turn conversations with tools',
+          points: [
+            {
+              t: 'Несколько tools подряд на один вопрос',
+              d: 'Иногда для ответа Claude нужно вызвать несколько tools по очереди. «What day is 103 days from today?» — сначала узнать текущую дату, потом прибавить 103 дня.\nПолучается multi-turn: несколько запросов tools до финального ответа, и приложение должно обрабатывать это автоматически.',
+            },
+            {
+              t: 'The Multi-Turn Tool Pattern — как это выглядит',
+              d: '1. Пользователь: «What day is 103 days from today?»\n2. Claude: tool_use → get_current_datetime;\n3. Сервер вызывает функцию и возвращает результат;\n4. Claude понимает, что нужно ещё, и просит add_duration_to_datetime;\n5. Сервер вызывает и возвращает результат;\n6. Информации хватает — Claude даёт финальный ответ.',
+            },
+            {
+              t: 'Building a Conversation Loop — цикл',
+              d: 'run_conversation(messages): while True → response = chat(messages) → add_assistant_message → если Claude не просит tool — break → иначе tool_result_blocks = run_tools(response) и add_user_message → повтор.\nЦикл крутится, пока Claude запрашивает tools.\n(В уроке условие выхода пока псевдокод; не из урока, а из Exam Guide 1.1: проверяют stop_reason — "tool_use" значит продолжать, "end_turn" — выйти.)',
+              ref: '1.1',
+            },
+            {
+              t: 'Refactoring Helper Functions — подготовка',
+              d: 'До цикла нужно обновить хелперы, чтобы они правильно работали с сообщениями из нескольких блоков.',
+            },
+            {
+              t: 'Updating Message Handlers — add_user/assistant_message',
+              d: 'Раньше они ждали только текст. Теперь:\n"content": message.content if isinstance(message, Message) else message\n(Message из anthropic.types). Можно передать строку, список блоков или целый объект Message.',
+            },
+            {
+              t: 'Updating the Chat Function — tools и полный Message',
+              d: 'chat(messages, system=None, temperature=1.0, stop_sequences=[], tools=None): если tools переданы — params["tools"] = tools.\nВозвращает весь message, а не только текст, — чтобы сохранить все блоки, включая tool_use.',
+            },
+            {
+              t: 'Extracting Text from Messages — text_from_message',
+              d: 'def text_from_message(message):\n    return "\\n".join([block.text for block in message.content if block.type == "text"])\nСобирает все text-блоки сообщения — удобно, чтобы показать пользователю финальный ответ.',
+            },
+            {
+              t: 'Key Improvements — итог',
+              d: '• Flexible message handling — хелперы принимают разные форматы;\n• Tool support in chat — chat принимает и передаёт schemas;\n• Full message returns — целые Message, все блоки сохраняются;\n• Text extraction utility — простой способ достать читаемый текст.\nДальше — сам цикл, который автоматически обрабатывает сколько угодно вызовов tools.',
+            },
+          ],
+          check: [
+            { q: 'Why does "What day is 103 days from today?" need a multi-turn tool conversation?', a: 'Claude must first call get_current_datetime, then add_duration_to_datetime with that result, before answering.' },
+            { q: 'When does the conversation loop stop?', a: 'When Claude\'s response no longer asks for a tool (in the API: stop_reason is "end_turn" rather than "tool_use").' },
+            { q: 'Why should chat() now return the full Message instead of just text?', a: 'To preserve all content blocks, including tool_use blocks, for the history and tool execution.' },
+            { q: 'What does text_from_message do?', a: 'Joins the text of all text-type blocks in a message, for showing the final answer to the user.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
