@@ -6810,6 +6810,18 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How does the lesson suggest rendering citations?', a: 'Inline with the text, showing the source domain, page title, URL and quoted text.' },
           ],
         },
+        {
+          lesson: 'Quiz on tool use with Claude',
+          check: [
+            { q: 'How can you tell if Claude wants to make another tool call in a conversation?', a: 'Look at the stop_reason field for "tool_use".' },
+            { q: 'When Claude uses a tool, what type of message structure does it return?', a: 'Multi-block messages with text and tool use blocks.' },
+            { q: 'What is the main purpose of a JSON schema when working with Claude tools?', a: 'To tell Claude what arguments your function expects and how to use it.' },
+            { q: 'What problem does the batch tool solve?', a: 'It reduces the number of back-and-forth communications when multiple tools are needed. (Урока The batch tool в текущей программе курса нет — вопрос из квиза.)' },
+            { q: 'What is the correct sequence of steps in the tool use workflow?', a: 'Initial Request → Tool Request → Data Retrieval → Final Response.' },
+            { q: 'Claude can only access information from its training data by default. What allows Claude to get current, real-time information?', a: 'Using tools to access external information.' },
+            { q: "What makes Claude's built-in text editor and web search tools different from custom tools?", a: 'Claude provides the schema, but you may still need to implement some functionality (text editor — yes; web search — no, Anthropic runs it).' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
