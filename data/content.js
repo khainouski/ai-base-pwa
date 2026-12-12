@@ -6689,6 +6689,47 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Can a single assistant message contain both explanatory text and a tool request?', a: 'Yes — it can hold a text block and tool_use blocks together.' },
           ],
         },
+        {
+          lesson: 'Fine grained tool calling',
+          points: [
+            {
+              t: 'Tool use + streaming',
+              d: 'Если совместить tool use со streaming, аргументы tool приходят в реальном времени, пока Claude их генерирует. Интерфейс отзывчивее, но есть важные детали того, как это устроено.',
+              off: true,
+            },
+            {
+              t: 'Basic Tool Streaming — InputJsonEvent',
+              d: 'Кроме знакомых событий вроде ContentBlockDelta для tool use приходит InputJsonEvent (chunk.type == "input_json"):\n• partial_json — кусок JSON с частью аргументов;\n• snapshot — аргументы, полученные на данный момент, уже разобранные в Python-словарь.',
+              off: true,
+            },
+            {
+              t: 'How JSON Validation Works — буферизация',
+              d: 'API не шлёт каждый кусок сразу: он буферизует и валидирует.\nЖдёт, пока целиком готова пара ключ–значение верхнего уровня (например, весь "abstract"), проверяет её по schema и отправляет все куски разом; потом то же для "meta".\nПоэтому даже со streaming видны паузы, а потом всплески текста.',
+              off: true,
+            },
+            {
+              t: 'Fine-Grained Tool Calling — что делает',
+              d: 'Одно главное: отключает валидацию JSON на стороне API. Итог:\n• куски приходят, как только Claude их сгенерировал;\n• нет задержек между ключами верхнего уровня;\n• обычное поведение streaming;\n• критично: валидации нет — невалидный JSON обрабатывает твой код.\nВключается на tool: {**save_article_schema, "eager_input_streaming": True}. Например, word_count придёт раньше, не дожидаясь всего объекта meta.',
+              off: true,
+            },
+            {
+              t: 'Handling Invalid JSON — обработать ошибки',
+              d: 'Claude может выдать невалидное, например "word_count": undefined. client.messages.stream разбирает куски на лету и на таком бросает ValueError — весь цикл оборачивают в try/except ValueError и с неполными аргументами tool не запускают.\nБез fine-grained валидация API поймала бы ошибку и, возможно, обернула бы значение в строку — что может не совпасть с твоей schema.',
+              off: true,
+            },
+            {
+              t: 'When to Use — когда включать',
+              d: '• нужно показывать пользователю прогресс генерации аргументов;\n• хочется как можно раньше начать обработку частичных результатов;\n• задержки буферизации портят UX;\n• готов написать надёжную обработку ошибок JSON.\nДля большинства приложений хватает поведения по умолчанию с валидацией.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'What two properties does an InputJsonEvent carry?', a: 'partial_json (a raw JSON chunk of the arguments) and snapshot (the arguments so far, parsed into a dict).' },
+            { q: 'Why do tool arguments arrive in bursts even with streaming enabled?', a: 'The API buffers chunks until a full top-level key-value pair is complete and validated against the schema, then sends them at once.' },
+            { q: 'What does fine-grained tool calling change, and how do you enable it?', a: 'It disables API-side JSON validation so chunks arrive immediately; set "eager_input_streaming": True on the tool.' },
+            { q: 'With fine-grained tool calling, Claude emits "word_count": undefined. What should your code do?', a: 'Catch the ValueError raised while streaming and not run the tool with the incomplete/invalid arguments.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
