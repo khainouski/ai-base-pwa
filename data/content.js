@@ -6603,6 +6603,54 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What does text_from_message do?', a: 'Joins the text of all text-type blocks in a message, for showing the final answer to the user.' },
           ],
         },
+        {
+          lesson: 'Implementing multiple turns',
+          points: [
+            {
+              t: 'Цикл до финального ответа',
+              d: 'Диалог с tools — это цикл, который вызывает Claude, пока тот запрашивает tools. Перестал просить — значит, финальный ответ для пользователя готов.',
+              ref: '1.1',
+            },
+            {
+              t: 'Detecting Tool Requests — stop_reason',
+              d: 'Хочет ли Claude вызвать tool, видно по полю stop_reason ответа: если нужен tool, там "tool_use".\nif response.stop_reason != "tool_use":\n    break  # Claude закончил, tools больше не нужны',
+              ref: '1.1',
+            },
+            {
+              t: 'The Conversation Loop — run_conversation',
+              d: 'while True:\n  response = chat(messages, tools=[get_current_datetime_schema])\n  add_assistant_message(messages, response); print(text_from_message(response))\n  if response.stop_reason != "tool_use": break\n  tool_results = run_tools(response); add_user_message(messages, tool_results)\nКрутится, пока Claude не даст финальный ответ без запроса tools.',
+              ref: '1.1',
+            },
+            {
+              t: 'Handling Multiple Tool Calls — несколько tools в ответе',
+              d: 'В одном ответе может быть несколько tool_use блоков. run_tools отфильтровывает их:\ntool_requests = [block for block in message.content if block.type == "tool_use"]\nи обрабатывает каждый по отдельности.',
+            },
+            {
+              t: 'Tool Result Blocks — по результату на каждый вызов',
+              d: 'На каждый tool_use — свой tool_result, связь через совпадающий id:\n{"type": "tool_result", "tool_use_id": tool_request.id, "content": json.dumps(tool_output), "is_error": False}\nВывод функции сериализуется через json.dumps.',
+            },
+            {
+              t: 'Error Handling — ошибка тоже результат',
+              d: 'Вызов run_tool оборачивают в try/except. При исключении Claude всё равно получает tool_result:\n"content": f"Error: {e}", "is_error": True\nВсе блоки собираются в tool_result_blocks и возвращаются одним списком.',
+              ref: '2.2',
+            },
+            {
+              t: 'Scalable Tool Routing — run_tool',
+              d: 'Роутер по имени: if tool_name == "get_current_datetime": return get_current_datetime(**tool_input), elif … для других tools.\nНовый tool добавляется в роутер, а основная логика диалога не меняется.',
+            },
+            {
+              t: 'Complete Workflow — итог',
+              d: '1. user message + доступные tools → Claude;\n2. Claude отвечает текстом и/или запросами tools;\n3. выполнить все запрошенные tools, собрать result-блоки;\n4. отправить их как user message;\n5. повторять до финального ответа.\nИстория хранит весь контекст, и Claude строит ответ на предыдущих результатах tools.',
+            },
+          ],
+          check: [
+            { q: 'Which response field tells you Claude wants to call a tool, and what value does it have?', a: 'stop_reason, set to "tool_use".' },
+            { q: 'When does run_conversation exit its loop?', a: 'When response.stop_reason is not "tool_use" — Claude has given a final answer.' },
+            { q: 'Claude returns two tool_use blocks in one response. How many tool_result blocks do you send, and how are they linked?', a: 'Two — one per tool_use, each with the matching tool_use_id, sent together in one user message.' },
+            { q: 'A tool raises an exception. What do you send back to Claude?', a: 'Still a tool_result for that tool_use_id, with content like "Error: …" and is_error: True.' },
+            { q: 'How does run_tool make it easy to add new tools?', a: 'It routes by tool name to the implementation; new tools are added there without touching the conversation loop.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
