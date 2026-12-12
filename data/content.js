@@ -6441,6 +6441,48 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'After writing the Python function, what must you create so Claude can use it?', a: 'A JSON schema describing the function, then integrate it into the chat.' },
           ],
         },
+        {
+          lesson: 'Tool schemas',
+          points: [
+            {
+              t: 'Зачем JSON schema',
+              d: 'После функции нужна JSON schema: какие аргументы ждёт функция и как её использовать.\nЭто документация, которую читает Claude, чтобы понять, когда и как вызывать tool.',
+            },
+            {
+              t: 'Understanding JSON Schema — что это',
+              d: 'JSON Schema — не изобретение AI: это давно распространённая спецификация валидации данных. AI-сообщество взяло её как удобный способ описать параметры функции и проверить данные.',
+            },
+            {
+              t: 'Три части спецификации tool',
+              d: '• name — понятное описательное имя (например, "get_weather");\n• description — что делает tool, когда его использовать и что возвращает;\n• input_schema — собственно JSON schema аргументов функции.',
+              ref: '2.1',
+            },
+            {
+              t: 'Writing Effective Descriptions — хорошее описание',
+              d: 'Description — главное, по чему Claude решает, когда вызывать функцию:\n• 3–4 предложения о том, что делает tool;\n• когда Claude стоит его использовать;\n• какие данные он возвращает;\n• подробное описание каждого аргумента.',
+              ref: '2.1',
+            },
+            {
+              t: 'The Easy Way to Generate Schemas — пусть пишет Claude',
+              d: 'Не писать schema с нуля:\n1. скопировать код функции;\n2. попросить Claude написать JSON schema для tool calling;\n3. приложить документацию Anthropic по tool use;\n4. Claude сгенерирует schema по best practices.\nПромпт: «Write a valid JSON schema spec for the purposes of tool calling for this function. Follow the best practices listed in the attached documentation.»',
+            },
+            {
+              t: 'Implementing the Schema in Code — schema в коде',
+              d: 'get_current_datetime_schema = { "name": "get_current_datetime", "description": "Returns the current date and time…", "input_schema": { "type": "object", "properties": { "date_format": { "type": "string", "description": "…strftime format codes.", "default": "%Y-%m-%d %H:%M:%S" } }, "required": [] } }\nШаблон имён: function_name и рядом function_name_schema — легко сопоставить schema с функцией.',
+            },
+            {
+              t: 'Adding Type Safety — ToolParam',
+              d: 'from anthropic.types import ToolParam\nget_current_datetime_schema = ToolParam({ … })\nДля работы не обязательно, но предотвращает ошибки типов при передаче schema в API и делает код надёжнее.',
+            },
+          ],
+          check: [
+            { q: 'What are the three parts of a tool specification?', a: 'name, description and input_schema.' },
+            { q: 'What should a good tool description include?', a: '3–4 sentences: what the tool does, when to use it, what it returns, plus detailed descriptions of each argument.' },
+            { q: 'Claude keeps calling the wrong tool or not calling yours at all. What part of the spec should you improve first?', a: 'The description — Claude relies on it to decide when to use the tool.' },
+            { q: 'What naming pattern does the lesson suggest for schemas?', a: 'function_name for the function and function_name_schema for its schema.' },
+            { q: 'What does wrapping the schema in ToolParam give you?', a: 'Type checking that prevents type errors when passing the schema to the API; not required for functionality.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
