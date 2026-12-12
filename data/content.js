@@ -6483,6 +6483,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What does wrapping the schema in ToolParam give you?', a: 'Type checking that prevents type errors when passing the schema to the API; not required for functionality.' },
           ],
         },
+        {
+          lesson: 'Handling message blocks',
+          points: [
+            {
+              t: 'Новая структура ответа — multi-block',
+              d: 'С tools ответ Claude устроен иначе: вместо одного текстового блока может прийти сообщение из нескольких блоков — текст и информация о вызове tool.',
+            },
+            {
+              t: 'Making Tool-Enabled API Calls — параметр tools',
+              d: 'client.messages.create(model=model, max_tokens=1000, messages=messages, tools=[get_current_datetime_schema])\nВопрос пользователя в примере: «What is the exact time, formatted as HH:MM:SS?»\ntools — список JSON schemas доступных функций, которые Claude может вызвать.',
+            },
+            {
+              t: 'Understanding Multi-Block Messages — из чего состоит',
+              d: 'Решив использовать tool, Claude возвращает assistant message с несколькими блоками в списке content:\n• Text Block — текст для человека: «I can help you find out the current time. Let me find that information for you»;\n• ToolUse Block — инструкции для твоего кода: какой tool вызвать и с какими параметрами.',
+            },
+            {
+              t: 'Что внутри ToolUse Block',
+              d: '• id — для отслеживания вызова;\n• name — имя функции (например, "get_current_datetime");\n• input — параметры в виде словаря;\n• type — "tool_use".',
+            },
+            {
+              t: 'Managing Conversation History — сохранить все блоки',
+              d: 'Claude не хранит историю — её ведёшь ты. С tools нужно сохранять content целиком, со всеми блоками:\nmessages.append({"role": "assistant", "content": response.content})\nТак в истории остаются и текст, и tool_use — это нужно для следующих вызовов API.',
+            },
+            {
+              t: 'The Complete Tool Usage Flow — пять шагов',
+              d: '1. Отправить user message вместе с tool schema;\n2. Получить assistant message с text block и tool use block;\n3. Достать данные о вызове и выполнить настоящую функцию;\n4. Отправить tool result обратно вместе со всей историей;\n5. Получить финальный ответ Claude.\nНа каждом шаге важна правильная структура сообщений, чтобы у Claude был полный контекст.',
+            },
+            {
+              t: 'Updating Helper Functions — обновить хелперы',
+              d: 'add_user_message() и add_assistant_message() пока умеют только один текстовый блок. Их нужно доработать под multi-block content с tool use блоками.\nБез этого не построить надёжное приложение с tools и правильным ходом диалога.',
+            },
+          ],
+          check: [
+            { q: 'How do you make tools available to Claude in an API call?', a: 'Pass a tools parameter: a list of JSON schemas describing the functions.' },
+            { q: 'What blocks does a multi-block assistant message with tool use typically contain?', a: 'A text block (human-readable explanation) and a tool_use block (which tool to call with what input).' },
+            { q: 'What fields does a tool_use block include?', a: 'id, name, input (a dict of parameters) and type "tool_use".' },
+            { q: 'How should you append Claude\'s tool-use response to the conversation history, and why?', a: 'Append {"role": "assistant", "content": response.content} — the full content with all blocks, so the context is preserved for the next call.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
