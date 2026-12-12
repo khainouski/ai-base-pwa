@@ -6769,6 +6769,47 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'When is the text editor tool useful compared to an AI code editor?', a: 'When your application must edit files programmatically, there\'s no full code editor, or you want file editing built into your own Claude app.' },
           ],
         },
+        {
+          lesson: 'The web search tool',
+          points: [
+            {
+              t: 'Важное примечание — включён по умолчанию',
+              d: 'Web search включён для организации, если администратор не отключил его в Claude Console.',
+            },
+            {
+              t: 'Встроенный web search tool — реализация не нужна',
+              d: 'Claude сам ищет в интернете актуальную или специальную информацию для ответа.\nВ отличие от других tools реализацию писать не надо: весь поиск Claude делает автоматически, нужна только простая schema.',
+            },
+            {
+              t: 'Setting Up the Web Search Tool — schema',
+              d: '{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}\ntype и name обязательны, max_uses — нет.\nmax_uses ограничивает число поисков за один ход: Claude может искать повторно по первым результатам, и лимит не даёт делать лишние вызовы. Один поиск возвращает несколько результатов.',
+            },
+            {
+              t: 'How the Response Works — блоки ответа',
+              d: '• Text blocks — пояснения Claude;\n• ServerToolUseBlock — точный поисковый запрос;\n• WebSearchToolResultBlock — результаты поиска;\n• WebSearchResultBlock — отдельный результат: заголовок и URL;\n• Citation blocks — текст, подтверждающий утверждения Claude.\nВидно, что именно Claude искал, какие источники нашёл, и цитаты с URL источников.',
+            },
+            {
+              t: 'Restricting Search Domains — allowed_domains',
+              d: 'Необязательное поле ограничивает поиск доменами: "allowed_domains": ["nih.gov"].\nПолезно, когда нужны надёжные источники: для медицинских советов или упражнений — PubMed (nih.gov), доказательная информация вместо случайных блогов.',
+            },
+            {
+              t: 'Rendering Search Results — как показать в UI',
+              d: '• text blocks — обычный контент;\n• web search results — список источников сверху;\n• citations — inline рядом с текстом: домен, заголовок страницы, URL и цитата.\nПользователь видит, как Claude пришёл к ответу и откуда какая информация, — это прозрачность и доверие.',
+              ref: '5.6',
+            },
+            {
+              t: 'Practical Usage — когда использовать',
+              d: '• текущие события и свежие новости;\n• специальная информация, которой нет в обучающих данных;\n• проверка фактов и поиск авторитетных источников;\n• исследования, где нужны свежие данные.\nДостаточно добавить schema в tools — Claude сам решит, когда поиск поможет.',
+            },
+          ],
+          check: [
+            { q: 'How does the web search tool differ from custom tools and the text editor tool in terms of implementation?', a: 'You write no implementation: Anthropic runs the search; you only add a schema with type and name.' },
+            { q: 'What does max_uses control in the web search schema?', a: 'The maximum number of searches Claude can perform in a single turn, preventing excessive follow-up searches.' },
+            { q: 'You want medical answers only from evidence-based sources. Which schema field do you use?', a: 'allowed_domains, e.g. ["nih.gov"].' },
+            { q: 'Which response block shows the exact query Claude searched for, and which holds the results?', a: 'ServerToolUseBlock shows the query; WebSearchToolResultBlock holds the results (with WebSearchResultBlock items).' },
+            { q: 'How does the lesson suggest rendering citations?', a: 'Inline with the text, showing the source domain, page title, URL and quoted text.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing tool use',
