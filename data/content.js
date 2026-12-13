@@ -6964,6 +6964,64 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which provider does the course recommend for embeddings, and why?', a: 'VoyageAI, because Anthropic doesn\'t currently provide embedding generation.' },
           ],
         },
+        {
+          lesson: 'The full RAG flow',
+          points: [
+            {
+              t: 'Полный RAG pipeline — по шагам',
+              d: 'Как chunking, embeddings и поиск работают вместе: найти релевантную информацию и сгенерировать ответ.',
+            },
+            {
+              t: 'Step 1: Chunk Your Source Text — нарезка',
+              d: 'Документ режется на куски. В примере два раздела:\n• Medical Research — «…strides in our understanding of XDR-47, a \'bug\' we have not seen before.»\n• Software Engineering — «…studying various infection vectors in our distributed systems».',
+            },
+            {
+              t: 'Step 2: Generate Embeddings — воображаемая модель',
+              d: 'Каждый chunk переводится в embedding. Для наглядности — «идеальная» модель из двух чисел с известным смыслом: 1-е — насколько текст про медицину, 2-е — про разработку ПО.\nMedical → [0.97, 0.34] (немного «софта» из-за слова «bug»); Software → [0.30, 0.97] (немного медицины из-за «infection vectors»).',
+              off: true,
+            },
+            {
+              t: 'Normalization — нормализация',
+              d: 'API embeddings обычно нормализует вектор до длины 1.0 — автоматически, математикой заниматься не нужно.\nПолучается [0.944, 0.331] и [0.295, 0.955]; их можно нарисовать точками на единичной окружности.',
+              off: true,
+            },
+            {
+              t: 'Step 3: Store in Vector Database — сохранить',
+              d: 'Embeddings кладут в vector database — базу, оптимизированную для хранения, сравнения и поиска по длинным спискам чисел.\nНа этом пауза: всё до сих пор — preprocessing заранее. Дальше ждём запрос пользователя.',
+              off: true,
+            },
+            {
+              t: 'Step 4: Process User Query — embedding вопроса',
+              d: 'Вопрос «…what did the software engineering dept do this year?» прогоняется через ту же embedding model.\nПолучается [0.1, 0.89] — мало медицины, много разработки; после нормализации [0.112, 0.993].',
+              off: true,
+            },
+            {
+              t: 'Step 5: Find Similar Embeddings — поиск похожих',
+              d: 'Embedding вопроса отправляется в vector database с просьбой найти самые похожие сохранённые embeddings.\nБаза возвращает раздел Software Engineering — он ближе всего к вопросу.',
+              off: true,
+            },
+            {
+              t: 'Cosine Similarity — как меряют похожесть',
+              d: 'Косинус угла между двумя векторами:\n• от −1 до 1;\n• около 1 — очень похожи;\n• около −1 — очень разные;\n• 0 — перпендикулярны (нет связи).\nВ примере: вопрос и Software — 0.983, вопрос и Medical — только 0.398.',
+              off: true,
+            },
+            {
+              t: 'Cosine Distance — расстояние',
+              d: 'В документации vector databases часто «cosine distance» = 1 − cosine similarity.\nОколо 0 — очень похожи, больше — менее похожи. Так числа во многих случаях проще читать.',
+              off: true,
+            },
+            {
+              t: 'Step 6: Create the Final Prompt — финальный промпт',
+              d: 'Вопрос пользователя + самый релевантный chunk → промпт → Claude:\n«Answer the user\'s question about the financial document.» + <user_question>How many bugs did engineers fix this year?</user_question> + <report>## Section 2: Software Engineering …</report>\nPipeline завершён: нужная информация найдена по смысловой близости и дана Claude как контекст.',
+            },
+          ],
+          check: [
+            { q: 'List the six steps of the full RAG flow.', a: 'Chunk the text, generate embeddings, store them in a vector DB, embed the user query, find the most similar embeddings, build the final prompt with the question and retrieved chunks.' },
+            { q: 'Which steps happen ahead of time and which happen per query?', a: 'Chunking, embedding and storing are preprocessing; embedding the query, searching and building the prompt happen per query.' },
+            { q: 'What does a cosine similarity of 0.983 vs 0.398 tell you?', a: 'The first chunk is much more similar to the query (close to 1 = high similarity).' },
+            { q: 'How is cosine distance related to cosine similarity, and what does a small value mean?', a: 'Cosine distance = 1 − cosine similarity; values near 0 mean high similarity.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing Retrieval Augmented Generation',
