@@ -7862,6 +7862,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'A user types "What\'s in the @report.pdf document?". What does the app do?', a: 'Shows resources for autocomplete, lets the user pick one, fetches its content via the MCP client and includes it in the prompt to Claude.' },
           ],
         },
+        {
+          lesson: 'Defining prompts',
+          points: [
+            {
+              t: 'Что такое prompts в MCP',
+              d: 'Готовые качественные инструкции, которые клиенты используют вместо того, чтобы писать промпт с нуля. Тщательно продуманные шаблоны, дающие лучший результат, чем то, что придумает пользователь.',
+            },
+            {
+              t: 'Why Use Prompts? — зачем',
+              d: 'Переформатировать документ в markdown: «convert report.pdf to markdown» сработает. Но проверенный промпт с конкретными инструкциями по форматированию, структуре и требованиям к выводу даст намного лучше.\nПользователь справится и сам, но с промптами от авторов MCP server результат стабильнее и качественнее.',
+            },
+            {
+              t: 'How Prompts Work — как устроены',
+              d: 'Prompt задаёт набор user и assistant сообщений, которые client использует напрямую: по запросу сервер возвращает список сообщений, готовых к отправке Claude.\n• определяется декоратором @mcp.prompt();\n• у каждого — name и description;\n• возвращает список сообщений — полный промпт;\n• должен быть качественным, проверенным и соответствовать назначению сервера.',
+            },
+            {
+              t: 'Building a Format Command — prompt "format"',
+              d: 'from mcp.server.fastmcp.prompts import base\n@mcp.prompt(name="format", description="Rewrites the contents of the document in Markdown format.")\ndef format_document(doc_id: str = Field(description="Id of the document to format")) -> list[base.Message]:\nТекст: переформатировать документ {doc_id} в markdown — заголовки, списки, таблицы; править через tool edit_document; в конце вернуть итоговую версию, не объясняя изменений.\nreturn [base.UserMessage(prompt)]',
+            },
+            {
+              t: 'Testing Your Prompts — в Inspector',
+              d: 'Раздел Prompts → выбрать prompt → заполнить параметры → «Get Prompt». Inspector покажет сгенерированные сообщения, которые уйдут Claude.\nТак до реального приложения проверяется, что переменные подставляются правильно и структура сообщений ожидаемая.',
+            },
+            {
+              t: 'Best Practices',
+              d: '• задачи, центральные для назначения сервера;\n• подробные, конкретные инструкции, а не расплывчатые просьбы;\n• тщательно тестировать на разных входах;\n• понятные descriptions — чтобы пользователь знал, что делает prompt;\n• продумать, как prompt работает с tools и resources сервера.\nPrompts должны давать то, что пользователь сам легко не получит, — твою экспертизу в домене сервера.',
+            },
+          ],
+          check: [
+            { q: 'What is an MCP prompt, and why would a client use one instead of the user\'s own text?', a: 'A pre-built, tested template on the server that returns ready-to-send messages; it gives more consistent, higher-quality results than ad-hoc user prompts.' },
+            { q: 'How do you define a prompt on an MCP server with the Python SDK, and what does it return?', a: 'With @mcp.prompt(name=..., description=...); the function returns a list of messages, e.g. [base.UserMessage(prompt)].' },
+            { q: 'How can you check a prompt\'s output before using it in an app?', a: 'In MCP Inspector: Prompts → select it → fill parameters → Get Prompt, and inspect the generated messages.' },
+            { q: 'Compare MCP tools, resources and prompts in one line each.', a: 'Tools perform actions; resources expose data; prompts provide pre-built message templates for common tasks.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
