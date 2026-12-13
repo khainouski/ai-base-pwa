@@ -8787,6 +8787,40 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What happens when Claude tries to access a file outside the approved roots?', a: 'It gets an error and can tell the user the file isn\'t accessible from the current server configuration.' },
           ],
         },
+        {
+          lesson: 'Roots walkthrough',
+          points: [
+            {
+              t: '1. Defining roots',
+              d: 'В идеале пользователь сам решает, к каким файлам и папкам у MCP-сервера есть доступ. Программа принимает список CLI-аргументов — это пути, к которым пользователь разрешает доступ.\nЭтот список передаётся в MCPClient.',
+            },
+            {
+              t: '2. Creating root objects',
+              d: 'По спецификации MCP у каждого root должен быть URI, начинающийся с file://. Функция берёт список путей от пользователя и превращает их в объекты Root.',
+            },
+            {
+              t: '3. Roots callback',
+              d: 'Клиент не отдаёт roots серверу сразу — сервер может запросить их позже. Поэтому пишут callback, который выполняется, когда сервер просит roots; он возвращает список внутри ListRootsResult.\nCallback передают в ClientSession.',
+            },
+            {
+              t: '4. Using the roots',
+              d: 'Текст шага не видел. По уроку Roots: сервер использует полученные roots, чтобы искать файлы только в разрешённых папках и проверять пути.',
+            },
+            {
+              t: '5. Accessing the roots',
+              d: 'На сервере roots получают вызовом ctx.session.list_roots(). Это отправляет сообщение клиенту, и тот запускает свой callback со списком roots.',
+            },
+            {
+              t: 'Авторизация в каждом tool',
+              d: 'Собрав функцию авторизации вроде is_path_allowed, используй её во всех tools, чтобы проверять, что запрошенный путь доступен.',
+            },
+          ],
+          check: [
+            { q: 'What URI scheme must every root use according to the MCP spec?', a: 'file://' },
+            { q: 'Does the client send roots to the server immediately?', a: 'No — the server requests them later; the client\'s roots callback then returns them in a ListRootsResult.' },
+            { q: 'How does the server access the roots?', a: 'By calling ctx.session.list_roots(), which messages the client and runs its root-listing callback.' },
+          ],
+        },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
       { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
