@@ -12,6 +12,9 @@ import { TOPICS, topicTitle } from '../data/content.js';
 import { domainTitle } from '../data/exam.js';
 
 /** Конспект темы в виде, пригодном для промпта: без разметки, по строкам. */
+// У вопросов из квизов ответ — верный вариант из options; a — только пояснение.
+const checkAnswer = (x) => (x.options ? [x.options[x.correct], x.a].filter(Boolean).join(' — ') : x.a);
+
 export function topicBrief(topicId) {
   const t = TOPICS[topicId];
   if (!t) return '';
@@ -24,7 +27,7 @@ export function topicBrief(topicId) {
   for (const term of t.terms || []) lines.push(`Term: ${term.en} = ${term.ru}${term.note ? ` — ${term.note}` : ''}`);
   for (const c of t.commands || []) lines.push(`Command: ${c.cmd} — ${c.what}`);
   for (const qa of t.qa || []) lines.push(`Known Q&A: ${qa.q} → ${qa.a}`);
-  for (const x of t.check || []) lines.push(`Exam-style check: ${x.q} → ${x.a}`);
+  for (const x of t.check || []) lines.push(`Exam-style check: ${x.q} → ${checkAnswer(x)}`);
   if (t.diagram?.caption) lines.push(`Diagram on the page: ${t.diagram.caption}`);
   for (const c of t.code || []) lines.push(`Code example — ${c.title}:\n${c.body}`);
   for (const x of t.outline || []) lines.push(`Planned, not written yet: ${x}`);
@@ -35,7 +38,7 @@ export function topicBrief(topicId) {
         const tag = p.off ? ' (not on the exam)' : p.ref ? ` (exam ${p.ref})` : '';
         lines.push(`Key point [${where}]${tag}: ${p.t} — ${p.d}`);
       }
-      for (const x of n.check || []) lines.push(`Exam-style check [${where}]: ${x.q} → ${x.a}`);
+      for (const x of n.check || []) lines.push(`Exam-style check [${where}]: ${x.q} → ${checkAnswer(x)}`);
     }
   }
 

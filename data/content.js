@@ -29,6 +29,7 @@
  *   commands — [{ cmd, what }]      команда и что делает (копируется по клику)
  *   qa       — [{ q, a }]           вопрос на самопроверку (в контекст для AI)
  *   check    — [{ q, a }]           проверочные вопросы по-английски, видны на странице
+ *              или { q, options: [...], correct: i, a? } — все варианты квиза, верный помечен
  *   code     — [{ title, body }]
  *   links    — [{ title, href }]
  *   curriculum — [{ title, lessons: ['урок', …], share?, note?, notes? }]  оглавление курса, как на Skilljar
@@ -8428,7 +8429,20 @@ def fetch_doc(doc_id: str) -> str:
         'Workflows vs agents',
         'Quiz on Agents and Workflows',
       ] },
-      { title: 'Final assessment', share: '0%', lessons: [
+      { title: 'Final assessment', share: '0%',
+      notes: [
+        {
+          lesson: 'Final Assessment',
+          check: [
+            { q: "What is a tool function in the context of Claude's tool use system?", options: ['A special API endpoint provided by Anthropic', "A configuration file that defines Claude's behavior", 'A database query that retrieves user preferences', 'A plain function that gets executed when Claude needs additional information or needs to perform an action'], correct: 3 },
+            { q: "You're improving a prompt that isn't working well. What should you do after applying a prompt engineering technique?", options: ['Start over with a completely new prompt', 'Ask someone else to write the prompt', 'Use prompt evaluations to see if it actually improved', 'Move on to the next technique immediately'], correct: 2 },
+            { q: "You're making a math tutoring app. You want Claude to give hints instead of direct answers. What should you use?", options: ['Ask users to say "please" in every question', 'Use smaller fonts to make Claude quiet', 'Send messages only on weekdays', 'A system prompt explaining Claude should act like a tutor'], correct: 3 },
+            { q: 'You want Claude to write very creative, unpredictable stories. What temperature setting should you use?', options: ['0.5 (medium)', '0.0 (very low)', "Temperature doesn't affect creativity", '1.0 (very high)'], correct: 3 },
+            { q: 'You want an AI to write a product description. Which opening is most clear and direct?', options: ['"I was wondering if you could maybe help me with something about products?"', '"Can you tell me about products and descriptions and stuff?"', '"Write a product description for running shoes."', '"What do you think makes a good product description?"'], correct: 2 },
+          ],
+        },
+      ],
+        lessons: [
         'Final Assessment',
       ] },
       { title: 'Wrapping up!', share: '0%', lessons: [
