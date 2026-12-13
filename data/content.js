@@ -8142,7 +8142,47 @@ def fetch_doc(doc_id: str) -> str:
         'Claude Code in action',
         'Enhancements with MCP servers',
       ] },
-      { title: 'Agents and workflows', share: '5–8%', lessons: [
+      { title: 'Agents and workflows', share: '5–8%', notes: [
+        {
+          lesson: 'Agents and workflows',
+          points: [
+            {
+              t: 'Workflows и agents — что это',
+              d: 'Стратегии для задач, которые Claude не решит за один запрос. По ходу курса ты уже делал оба: когда давал tools и Claude сам решал, как выполнить задачу, — это был agent.',
+            },
+            {
+              t: 'When to Use Workflows vs Agents — как выбрать',
+              d: 'Решает то, насколько хорошо ты понимаешь задачу:\n• workflow — когда можешь представить точные шаги, которые Claude должен пройти, или UX приложения ограничивает пользователя набором задач;\n• agent — когда не знаешь точно, какую задачу и с какими параметрами получит Claude.',
+              ref: '1.6',
+            },
+            {
+              t: 'Определения',
+              d: 'Workflow — серия вызовов Claude, решающая конкретную задачу через заранее заданную последовательность шагов.\nAgent — Claude получает цель и набор tools и сам решает, как достичь цели с их помощью.',
+              ref: '1.6',
+            },
+            {
+              t: 'Example: Image to CAD Workflow — пример',
+              d: 'Веб-приложение: пользователь перетаскивает фото металлической детали, а мы делаем из него STEP-файл (стандарт 3D-моделей).\nЧто делать с картинкой — понятно, и это легко записать кодом как заранее заданные шаги, — идеальный кандидат на workflow.\n1. Картинка → Claude описывает объект;\n2. по описанию Claude моделирует объект через библиотеку CadQuery;\n3. создать рендер;\n4. Claude сравнивает рендер с исходной картинкой; есть проблемы — исправить.',
+            },
+            {
+              t: 'The Evaluator-Optimizer Pattern',
+              d: '• Producer — берёт вход и создаёт выход (Claude моделирует деталь через CadQuery и делает рендер);\n• Grader — оценивает выход по критериям;\n• Feedback loop — если grader не принял, обратная связь возвращается producer на доработку;\n• Iteration — цикл повторяется, пока grader не примет результат.',
+              ref: '4.6',
+            },
+            {
+              t: 'Why Learn Workflow Patterns — зачем паттерны',
+              d: 'Паттерны — набор повторяемых рецептов для реализации своих фич. Evaluator-Optimizer хорошо зарекомендовал себя у других инженеров — стоит применять.\nСамо название паттерна ничего не делает — код всё равно пишешь сам, но проверенные паттерны стоит знать и применять.',
+            },
+          ],
+          check: [
+            { q: 'When should you use a workflow instead of an agent?', a: 'When you can picture the exact steps Claude should go through, or the app\'s UX constrains users to a set of tasks.' },
+            { q: 'What is the difference between a workflow and an agent?', a: 'A workflow is a predetermined series of Claude calls; an agent gets a goal and tools and decides itself how to reach the goal.' },
+            { q: 'Describe the evaluator-optimizer pattern.', a: 'A producer creates output, a grader evaluates it against criteria, feedback goes back to the producer if rejected, repeating until the grader accepts.' },
+            { q: 'Why is the image-to-CAD feature a good workflow candidate?', a: 'The steps are known in advance and can be written in code: describe the image, model with CadQuery, render, grade against the original and fix.' },
+          ],
+        },
+      ],
+        lessons: [
         'Agents and workflows',
         'Parallelization workflows',
         'Chaining workflows',
