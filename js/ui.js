@@ -204,7 +204,7 @@ const curriculumBlock = (t, done) => {
     ? `${modules.filter((m) => done.includes(m.title)).length} / ${modules.length}`
     : `${modules.length} · ${lessons}`;
   return `
-  <details class="curriculum${checks ? ' checks' : ''}" open>
+  <details class="curriculum${checks ? ' cur-with-checks' : ''}" open>
     <summary class="section-title">${esc(t.curriculumTitle || 'Curriculum')} <span class="sec-count" data-cur-count>${count}</span></summary>
     ${modules.map((m) => {
     const on = checks && done.includes(m.title);
