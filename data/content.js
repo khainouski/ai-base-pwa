@@ -7476,6 +7476,49 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'You change the system prompt but keep tools the same. What happens with caching?', a: 'A cache read for the tools (if they alone meet the minimum length) and a cache write for the new system prompt.' },
           ],
         },
+        {
+          lesson: 'Code execution and the Files API',
+          points: [
+            {
+              t: 'Две функции, которые работают вместе',
+              d: 'Files API и Code Execution кажутся отдельными, но вместе позволяют поручать Claude сложные задачи.',
+            },
+            {
+              t: 'Files API — загрузить заранее',
+              d: 'Альтернативный способ работы с файлами: вместо base64 в каждом сообщении файл загружается заранее и на него ссылаются.\n1. Загрузить файл (image, PDF, text и т.д.) отдельным вызовом API;\n2. Получить объект метаданных с уникальным file ID;\n3. В следующих сообщениях ссылаться на file ID вместо сырых данных.\nУдобно, когда один файл нужен много раз или файл большой.',
+            },
+            {
+              t: 'Code Execution Tool — серверный tool',
+              d: 'Реализация не нужна: в запрос кладётся готовая schema, и Claude при необходимости выполняет Python-код в изолированном Docker-контейнере.\n• изолированный контейнер;\n• нет доступа к сети (внешние API не вызвать);\n• за один диалог код можно запускать много раз;\n• результаты Claude читает и использует в финальном ответе.',
+            },
+            {
+              t: 'Combining Files API and Code Execution — вместе',
+              d: 'Сети в контейнере нет — значит, Files API главный способ передать данные внутрь и забрать результат.\n1. Загрузить файл данных (например, CSV) через Files API;\n2. В сообщение добавить блок container_upload с file ID;\n3. Попросить Claude проанализировать данные;\n4. Claude пишет и выполняет код;\n5. Claude создаёт результаты (например, графики), которые можно скачать.',
+            },
+            {
+              t: 'Practical Example — анализ оттока',
+              d: 'CSV стримингового сервиса: тарифы, привычки просмотра, ушёл ли пользователь (churn).\nfile_metadata = upload(\'streaming.csv\')\nВ user message: text «Run a detailed analysis to determine major drivers of churn… at least one detailed plot…» + {"type": "container_upload", "file_id": file_metadata.id}\nchat(messages, tools=[{"type": "code_execution_20250825", "name": "code_execution"}])',
+            },
+            {
+              t: 'Understanding the Response — блоки ответа',
+              d: '• Text blocks — анализ и пояснения Claude;\n• Server tool use blocks — код, который Claude решил выполнить;\n• Code execution tool result blocks — вывод выполнения.\nЗа один ответ Claude может запускать код несколько раз, итеративно наращивая анализ: каждый цикл — код + результат.',
+            },
+            {
+              t: 'Downloading Generated Files — скачать результат',
+              d: 'Созданные Claude файлы (графики, отчёты) хранятся в контейнере и скачиваются через Files API.\nИщи в ответе блоки type: "bash_code_execution_output" — в них file ID созданного: download_file("file_id_from_response").\nИтог — полноценный анализ с профессиональными графиками без ручного кода.',
+            },
+            {
+              t: 'Beyond Data Analysis — что ещё',
+              d: '• обработка изображений;\n• разбор и преобразование документов;\n• математические вычисления и моделирование;\n• генерация отчётов со своим форматированием.\nМожно поручать Claude сложные вычисления, контролируя вход и выход через Files API: Claude — ассистент, который реально выполняет код и итерирует решения.',
+            },
+          ],
+          check: [
+            { q: 'What does the Files API let you do instead of base64-encoding files in every message?', a: 'Upload a file once, get a file ID, and reference that ID in later messages.' },
+            { q: 'What are the key properties of the code execution environment?', a: 'Isolated Docker container, no network access, code can run multiple times per conversation, results are interpreted by Claude.' },
+            { q: 'Why is the Files API the main way to get data in and out of code execution?', a: 'The container has no network access; files go in via a container_upload block and generated files come out via file IDs you download.' },
+            { q: 'How do you find and download a plot Claude generated with code execution?', a: 'Look for bash_code_execution_output blocks with file IDs, then download via the Files API (download_file).' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
