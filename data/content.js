@@ -7897,6 +7897,40 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Compare MCP tools, resources and prompts in one line each.', a: 'Tools perform actions; resources expose data; prompts provide pre-built message templates for common tasks.' },
           ],
         },
+        {
+          lesson: 'Prompts in the client',
+          points: [
+            {
+              t: 'Prompts со стороны client',
+              d: 'Prompts в MCP — набор user и assistant сообщений для client. Они должны быть качественными, проверенными и соответствовать назначению MCP server.',
+            },
+            {
+              t: 'Implementing List Prompts — list_prompts()',
+              d: 'async def list_prompts(self) -> list[types.Prompt]:\n    result = await self.session().list_prompts()\n    return result.prompts\nПолучает с сервера все доступные prompts.',
+            },
+            {
+              t: 'Getting Individual Prompts — get_prompt()',
+              d: 'async def get_prompt(self, prompt_name, args: dict[str, str]):\n    result = await self.session().get_prompt(prompt_name, args)\n    return result.messages\nПолучает конкретный prompt с подставленными аргументами; messages — готовый диалог, который можно сразу отдать Claude.',
+            },
+            {
+              t: 'How Prompt Arguments Work — аргументы',
+              d: 'Функция prompt на сервере принимает параметры, например format_document(doc_id: str) — doc_id подставляется в шаблон.\nВ словаре args у client должны быть ожидаемые ключи: MCP server передаёт их в функцию как keyword-аргументы, и в шаблон вставляется динамическое содержимое.',
+            },
+            {
+              t: 'Testing Prompts in the CLI — проверка',
+              d: 'Набрать «/» — доступные prompts появятся как команды. Выделить prompt стрелками и нажать пробел (не Enter), чтобы увидеть варианты (например, ID документов). Enter до выбора варианта роняет приложение — сначала выдели вариант, потом Enter.\n1. Пользователь выбирает prompt («format»);\n2. система спрашивает аргументы (какой документ);\n3. prompt с подставленными значениями уходит Claude;\n4. Claude использует tools, чтобы получить данные и выполнить задачу.',
+            },
+            {
+              t: 'Prompt Best Practices',
+              d: '• соответствуют назначению сервера;\n• тщательно протестированы до деплоя;\n• ясные, конкретные инструкции;\n• хорошо работают с доступными tools;\n• продумано, какие аргументы будет вводить пользователь.\nPrompts дают Claude структурированную отправную точку для сложных задач, а параметры сохраняют гибкость.',
+            },
+          ],
+          check: [
+            { q: 'Which two client methods work with prompts, and what does each return?', a: 'list_prompts() returns the available prompts; get_prompt(name, args) returns the prompt\'s messages with arguments interpolated.' },
+            { q: 'How do the args passed to get_prompt reach the server\'s prompt function?', a: 'The server passes the dict entries as keyword arguments to the prompt function (e.g. doc_id), which interpolates them into the template.' },
+            { q: 'After the client sends the "format" prompt to Claude, how does Claude get the document content?', a: 'It uses the server\'s tools (e.g. read/edit_document) to fetch and edit the document.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
