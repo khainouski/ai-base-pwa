@@ -7378,6 +7378,58 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Give two good use cases for prompt caching.', a: 'Many questions about the same large document; iterative editing where the base content stays the same.' },
           ],
         },
+        {
+          lesson: 'Rules of prompt caching',
+          points: [
+            {
+              t: 'Суть и время жизни кэша',
+              d: 'Кэш хранит вычисления над сообщениями для повторных запросов — быстрее и дешевле, но только при отправке идентичного контента.\nПервый запрос пишет в кэш, следующие читают. По умолчанию кэш живёт 5 минут — полезно, если тот же контент шлётся в этот промежуток (во многих приложениях так и есть). Есть и 1 час — запись в кэш дороже.',
+              off: true,
+            },
+            {
+              t: 'Cache Breakpoints — вручную',
+              d: '• автоматически ничего не кэшируется;\n• нужно вручную поставить cache breakpoint на блок;\n• кэшируется всё до breakpoint;\n• кэш используется, только если контент до breakpoint включительно идентичен.\nНужна полная (longhand) форма text-блока — в короткой нет места для поля: {"type": "text", "text": "…", "cache_control": {"type": "ephemeral"}}.',
+              off: true,
+            },
+            {
+              t: 'How Cache Breakpoints Work — до точки',
+              d: 'Кэшируется вся работа до breakpoint включительно; всё после — обрабатывается обычно.\nДля попадания в кэш контент до breakpoint должен совпадать полностью: даже добавленное слово «please» инвалидирует кэш, и всё обрабатывается заново.',
+              off: true,
+            },
+            {
+              t: 'Cross-Message Caching — через сообщения',
+              d: 'Breakpoint может охватывать несколько сообщений разных типов: если поставить его в позднем сообщении, все предыдущие (user, assistant и т.д.) войдут в кэш.\nУдобно, чтобы закэшировать весь контекст диалога до определённой точки.',
+              off: true,
+            },
+            {
+              t: 'System Prompts and Tools — что ещё можно кэшировать',
+              d: 'Breakpoint ставится не только на text-блоки, но и на: system prompt, определения tools, image-блоки, tool use и tool result блоки.\nSystem prompt и tools меняются редко — отличные кандидаты, обычно здесь наибольшая выгода.',
+              off: true,
+            },
+            {
+              t: 'Cache Ordering — порядок',
+              d: 'Claude обрабатывает части запроса в порядке: tools → system prompt → messages. Это важно для расстановки breakpoints.\nВсего до четырёх breakpoints: например, один после tools, другой где-то в истории диалога — гибкость, когда меняются разные части запроса.',
+              off: true,
+            },
+            {
+              t: 'Minimum Content Length — минимум',
+              d: 'Минимальная длина зависит от модели: для Claude Haiku 4.5 — от 4096 токенов. Считается сумма всех кэшируемых сообщений и блоков, а не отдельный блок.\n«Hi there!» — слишком коротко. Меньше минимума — просто обрабатывается без кэша, без ошибки. Проверить: в usage ответа cache_creation_input_tokens и cache_read_input_tokens оба 0.',
+              off: true,
+            },
+            {
+              t: 'Итог',
+              d: 'Найти части запроса, которые не меняются между вызовами, и расставить breakpoints так, чтобы максимум переиспользовать и минимум инвалидировать.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'How do you mark content for caching, and what gets cached?', a: 'Add "cache_control": {"type": "ephemeral"} to a block (longhand form); everything up to and including that block is cached.' },
+            { q: 'You add "please" to a message before the breakpoint. What happens to the cache?', a: 'It\'s invalidated — content up to the breakpoint must be identical, so everything is reprocessed.' },
+            { q: 'In what order does Claude process request parts for caching, and how many breakpoints can you use?', a: 'Tools → system prompt → messages; up to four breakpoints.' },
+            { q: 'Your content is below the model\'s minimum cacheable length. What happens, and how can you tell?', a: 'It\'s processed without caching and no error is returned; usage shows cache_creation_input_tokens and cache_read_input_tokens both 0.' },
+            { q: 'Which parts of a request are usually the best caching candidates?', a: 'System prompts and tool definitions — they rarely change between requests.' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
