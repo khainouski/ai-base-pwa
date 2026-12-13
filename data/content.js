@@ -7264,6 +7264,32 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What are the size limits for images?', a: 'Up to 10MB each after base64; max 8000px per side for one image, 2000px when sending multiple; up to 600 images per request (100 for 200k-context models).' },
           ],
         },
+        {
+          lesson: 'PDF support',
+          points: [
+            {
+              t: 'Claude читает PDF напрямую',
+              d: 'Claude может читать и анализировать PDF-файлы — мощный инструмент для обработки документов. Работает почти как с изображениями, но с несколькими отличиями в коде.',
+            },
+            {
+              t: 'Setting Up PDF Processing — document block',
+              d: 'file_bytes = base64.standard_b64encode(f.read()).decode("utf-8")  # earth.pdf\nВ user message: {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": file_bytes}} + {"type": "text", "text": "Summarize the document in one sentence"}, затем chat(messages).',
+            },
+            {
+              t: 'Key Changes from Image Processing — что поменять',
+              d: '• расширение .png → .pdf;\n• переменная image_bytes → file_bytes (для ясности);\n• type "image" → "document";\n• media_type "image/png" → "application/pdf".',
+            },
+            {
+              t: 'What Claude Can Extract from PDFs — что извлекает',
+              d: 'Не только текст:\n• текст по всему документу;\n• изображения и графики внутри PDF;\n• таблицы и связи данных в них;\n• структуру и форматирование документа.\nПо сути — универсальный способ достать из PDF любую информацию: summary, анализ данных, извлечение конкретного содержимого.\nВ примере — статья Wikipedia про Землю в PDF, Claude сводит её в одно предложение.',
+            },
+          ],
+          check: [
+            { q: 'Which block type and media_type do you use to send a PDF?', a: 'A "document" block with source type base64 and media_type "application/pdf".' },
+            { q: 'What changes when you adapt image-sending code for PDFs?', a: 'File extension .pdf, variable file_bytes, type "document" instead of "image", media_type "application/pdf".' },
+            { q: 'Besides plain text, what can Claude understand in a PDF?', a: 'Embedded images and charts, tables and their data relationships, document structure and formatting.' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
