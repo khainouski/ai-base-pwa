@@ -7110,6 +7110,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'For which kinds of queries is BM25 especially strong?', a: 'Technical terms, IDs and specific phrases — exact lookups.' },
           ],
         },
+        {
+          lesson: 'A Multi-Index RAG pipeline',
+          points: [
+            {
+              t: 'Объединить semantic и lexical поиск',
+              d: 'Есть два поиска: semantic (vector embeddings) и lexical (BM25). Теперь собираем их в один pipeline, который использует сильные стороны обоих.',
+            },
+            {
+              t: 'The Multi-Index Architecture — Retriever',
+              d: 'У VectorIndex и BM25Index почти одинаковый API: add_document() и search(). Поэтому их легко обернуть в класс Retriever.\nRetriever — координатор: отправляет запрос в оба индекса, собирает результаты и объединяет их через reciprocal rank fusion (RRF).',
+            },
+            {
+              t: 'Understanding Reciprocal Rank Fusion — зачем',
+              d: 'Просто склеить списки нельзя: у методов разные системы оценок. Нужен способ честно объединить именно ранги.\nПример для «INC-2023-Q4-011»:\n• VectorIndex: Section 2 (1), Section 7 (2), Section 6 (3);\n• BM25Index: Section 6 (1), Section 2 (2), Section 7 (3).',
+            },
+            {
+              t: 'Формула RRF и расчёт',
+              d: 'RRF_score(d) = Σ 1 / (k + rank_i(d)); k — константа (часто 60, в примере 1 для наглядности), rank_i(d) — место документа в i-м рейтинге.\n• Section 2: 1/(1+1) + 1/(1+2) = 0.833;\n• Section 7: 1/(1+2) + 1/(1+3) = 0.583;\n• Section 6: 1/(1+3) + 1/(1+1) = 0.75.\nИтог: Section 2 → 6 → 7. Section 2 хорош в обоих индексах — он и наверху.',
+            },
+            {
+              t: 'Implementation Details — класс Retriever',
+              d: '__init__(*indexes: SearchIndex) — без индексов ValueError("At least one index must be provided");\nadd_document — добавляет документ во все индексы;\nsearch(query_text, k=1, k_rrf=60) — собирает результаты всех индексов, отслеживает ранги документов, считает RRF, возвращает объединённый отсортированный список.\nГлавное: единый API у разных поисков → их легко объединить без жёсткой связанности.',
+            },
+            {
+              t: 'Testing the Hybrid Approach — результат',
+              d: 'Раньше vector-only на «what happened with INC-2023-Q4-011?» ставил вторым финансовый анализ (Section 3) вместо разработки.\nГибридный retriever: 1) Section 10: Cybersecurity Analysis; 2) Section 2: Software Engineering — Project Phoenix; 3) Section 5: Legal Developments.\nСочетание поисков снимает ограничения каждого по отдельности.',
+            },
+            {
+              t: 'Extensibility — расширяемость',
+              d: 'Все индексы реализуют один протокол SearchIndex (add_document() и search()), поэтому новый метод добавить легко: keyword-индекс, поиск по графу, доменный индекс — реализуй тот же интерфейс, и Retriever сам включит его в fusion.\nКаждая реализация остаётся сфокусированной и тестируемой.',
+            },
+          ],
+          check: [
+            { q: 'Why can\'t you simply concatenate results from a vector index and a BM25 index?', a: 'They use different scoring systems; you need to combine rankings fairly, e.g. with reciprocal rank fusion.' },
+            { q: 'Write the RRF formula.', a: 'RRF_score(d) = Σ 1 / (k + rank_i(d)), summed over all rankings; k is a constant, often 60.' },
+            { q: 'With k = 1, a document ranks 1st in one index and 2nd in another. What is its RRF score?', a: '1/(1+1) + 1/(1+2) = 0.5 + 0.333 = 0.833.' },
+            { q: 'What makes the Retriever architecture extensible?', a: 'All indexes implement the same SearchIndex interface (add_document, search), so new search methods plug in without changing the Retriever.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing Retrieval Augmented Generation',
