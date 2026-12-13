@@ -8405,6 +8405,18 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Your users submit unpredictable, varied requests that need creative tool combinations. Workflow or agent?', a: 'An agent — the steps can\'t be predetermined.' },
           ],
         },
+        {
+          lesson: 'Quiz on Agents and Workflows',
+          check: [
+            { q: "You're building an agent with tools. Which approach will give Claude the most flexibility to handle unexpected requests?", a: 'Provide abstract tools like "read_file", "write_file", and "run_command".' },
+            { q: "You want Claude to write a report, then check if it's good enough, and improve it if needed. What pattern are you using?", a: 'Evaluator-Optimizer pattern.' },
+            { q: 'Your app generates different types of social media content. Programming topics need educational scripts, while sports topics need entertainment-focused content. What pattern should you use?', a: 'Route requests to specialized processing pipelines (routing workflow).' },
+            { q: 'Claude keeps ignoring some of your rules when you give it a long prompt with many requirements. What workflow approach would help?', a: 'Chain the task into focused sequential steps.' },
+            { q: "You need Claude to recommend the best material for a part by considering metal, plastic, ceramic, and wood options. Each material has different criteria. What's the best approach?", a: 'Send separate requests for each material type in parallel (parallelization workflow).' },
+            { q: 'You need to choose between a workflow and an agent for your app. Reliability and predictable results are most important to you. Which should you pick?', a: "Use a workflow since it's more reliable and testable." },
+            { q: "You're building an app where users upload photos of damaged car parts and always get repair cost estimates. You know exactly what steps are needed each time. What should you use?", a: 'A workflow with predetermined steps.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
