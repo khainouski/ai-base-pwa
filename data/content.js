@@ -8181,6 +8181,43 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why is the image-to-CAD feature a good workflow candidate?', a: 'The steps are known in advance and can be written in code: describe the image, model with CadQuery, render, grade against the original and fix.' },
           ],
         },
+        {
+          lesson: 'Parallelization workflows',
+          points: [
+            {
+              t: 'Parallelization — разбить сложное на части',
+              d: 'Задачи, простые на вид, оказываются сложными при реализации. Parallelization workflow разбивает сложную задачу на сфокусированные управляемые части.',
+              ref: '1.6',
+            },
+            {
+              t: 'The Problem with Complex Single Prompts — один большой промпт',
+              d: 'Приложение-подборщик материала: пользователь загружает фото детали, нужно выбрать лучший материал — metal, polymer, ceramic, composite, elastomer или wood.\nОдин простой промпт может сработать, но на Claude много работы за раз, а без критериев по каждому материалу результат ненадёжен.\nЗапихнуть подробные критерии всех материалов в один огромный промпт — новая проблема: Claude жонглирует всеми соображениями сразу, путается, результат хуже.',
+            },
+            {
+              t: 'A Better Approach: Parallelization — решение',
+              d: '• одно и то же изображение отправляется Claude несколько раз одновременно;\n• в каждом запросе — специализированные критерии одного материала (metal, polymer, ceramic…);\n• Claude оценивает пригодность детали для каждого материала независимо;\n• все результаты собираются и подаются на финальный шаг агрегации: Claude сравнивает их и даёт итоговую рекомендацию.',
+            },
+            {
+              t: 'How Parallelization Workflows Work — структура',
+              d: '1. Разбить задачу на под-задачи — сфокусированные специализированные оценки;\n2. запустить под-задачи параллельно — быстрее;\n3. агрегировать результаты в финальное решение.\nПод-задачи не обязаны быть одинаковыми: у каждой может быть свой промпт, набор tools или критерии.',
+            },
+            {
+              t: 'Benefits — плюсы',
+              d: '• Focused attention — Claude сосредоточен на одном аспекте, анализ тщательнее и точнее;\n• Easier optimization — промпт каждого материала улучшается и тестируется отдельно, не задевая остальные;\n• Better scalability — новый материал = ещё один параллельный запрос, без переписывания существующих;\n• Improved reliability — меньше нагрузка на модель, результаты стабильнее.',
+            },
+            {
+              t: 'When to Use Parallelization — когда',
+              d: 'Когда сложное решение можно разложить на независимые оценки: много критериев, сравнение нескольких вариантов, решения из разных областей экспертизы.\nГлавное — задачи действительно разделимы: каждая параллельная под-задача работает независимо и даёт свой отдельный вклад в итог.',
+            },
+          ],
+          check: [
+            { q: 'Why is one giant prompt with criteria for all materials a poor solution?', a: 'Claude must juggle all considerations at once, leading to confusion and suboptimal results.' },
+            { q: 'What are the steps of a parallelization workflow?', a: 'Split the task into sub-tasks, run them in parallel, aggregate the results into a final decision.' },
+            { q: 'Must the parallel sub-tasks be identical?', a: 'No — each can have its own specialized prompt, tools or criteria.' },
+            { q: 'Name the four benefits of parallelization from the lesson.', a: 'Focused attention, easier optimization, better scalability, improved reliability.' },
+            { q: 'When is parallelization a good fit?', a: 'When a complex decision splits into independent evaluations, each contributing a distinct piece to the final result.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
