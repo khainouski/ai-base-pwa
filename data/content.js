@@ -6878,6 +6878,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What trade-off does RAG make?', a: 'It trades simplicity for scalability and efficiency.' },
           ],
         },
+        {
+          lesson: 'Text chunking strategies',
+          points: [
+            {
+              t: 'Почему chunking так важен',
+              d: 'Нарезка текста — один из самых критичных шагов RAG: от неё зависит качество всей системы. Плохая нарезка → в промпт попадает нерелевантный контекст → совершенно неверные ответы.\nПример: документ с разделами про медицинские исследования и про разработку. На «How many bugs did engineers fix this year?» может прийти кусок про медицину — там тоже встречалось слово «bug», но в другом смысле.',
+            },
+            {
+              t: 'Size-Based Chunking — по размеру',
+              d: 'Самый простой способ: текст режется на строки равной длины. Документ из 325 символов → три куска примерно по 108.\nПросто и работает с любыми документами, но:\n• слова и предложения обрываются посередине;\n• куски теряют контекст соседнего текста;\n• заголовок раздела может оторваться от содержимого.',
+            },
+            {
+              t: 'Overlap — перекрытие кусков',
+              d: 'Чтобы смягчить проблемы, куски делают с перекрытием: каждый включает немного символов соседних. Больше контекста, целые слова и предложения.\nchunk_by_char(text, chunk_size=150, chunk_overlap=20): берёт text[start:end], следующий старт = end − chunk_overlap, пока не дойдёт до конца.',
+            },
+            {
+              t: 'Structure-Based Chunking — по структуре',
+              d: 'Режет по естественной структуре: заголовки, абзацы, разделы. Отлично для хорошо оформленных документов вроде Markdown:\nre.split(r"\\n## ", document_text)\nСамые чистые и осмысленные куски — каждый целый раздел. Но работает, только если структура гарантирована; многие реальные документы — plain text или PDF без явной разметки.',
+            },
+            {
+              t: 'Semantic-Based Chunking — по смыслу',
+              d: 'Самый продвинутый: текст делится на предложения, NLP определяет, насколько связаны соседние предложения, и куски собираются из групп связанных.\nДорого по вычислениям и сложнее в реализации, зато самые релевантные куски.',
+            },
+            {
+              t: 'Sentence-Based Chunking — по предложениям',
+              d: 'Практичная золотая середина: делим на предложения регуляркой re.split(r"(?<=[.!?])\\s+", text) и группируем их, с перекрытием по желанию.\nchunk_by_sentence(text, max_sentences_per_chunk=5, overlap_sentences=1): шаг = max_sentences_per_chunk − overlap_sentences.',
+            },
+            {
+              t: 'Choosing Your Strategy — как выбрать',
+              d: '• Structure-based — лучший результат, если формат документов под твоим контролем (например, внутренние отчёты компании);\n• Sentence-based — хорошая середина для большинства текстов;\n• Size-based — самый надёжный запасной вариант для любого контента, включая код.\nВ проде часто берут size-based с overlap: просто, надёжно, для любых документов — не идеально, но стабильно и не ломает pipeline.\nЕдиной «лучшей» стратегии нет — компромисс между сложностью реализации и качеством кусков.',
+            },
+          ],
+          check: [
+            { q: 'Why can poor chunking make a RAG system give completely wrong answers?', a: 'Irrelevant chunks get retrieved into the prompt, e.g. a medical section with the word "bug" for a software-bugs question.' },
+            { q: 'What are the downsides of size-based chunking, and how does overlap help?', a: 'Words/sentences get cut, context is lost, headers separate from content; overlap includes neighboring text so chunks keep context and complete sentences.' },
+            { q: 'When does structure-based chunking work best, and when can\'t you use it?', a: 'With guaranteed structure (e.g. Markdown you control); not for plain text or PDFs without structural markers.' },
+            { q: 'Which strategy is the most sophisticated but computationally expensive?', a: 'Semantic-based chunking — grouping related sentences using NLP.' },
+            { q: 'Which strategy is the common production default, and why?', a: 'Size-based with overlap — simple, reliable, works with any content including code.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing Retrieval Augmented Generation',
