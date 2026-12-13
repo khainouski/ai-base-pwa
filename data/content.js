@@ -8045,6 +8045,54 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How do you start Claude Code and log in the first time?', a: 'Run claude in the terminal; it prompts you to log in to your Anthropic account.' },
           ],
         },
+        {
+          lesson: 'Claude Code in action',
+          points: [
+            {
+              t: 'Партнёр на всех этапах проекта',
+              d: 'Claude Code — не только инструмент для написания кода. Он работает рядом с тобой на каждом этапе проекта — как ещё один инженер в команде: от начальной настройки до деплоя и поддержки.',
+            },
+            {
+              t: 'The /init Command — CLAUDE.md',
+              d: 'Первое, что стоит сделать в проекте, — /init: Claude сканирует весь код и разбирается в структуре, зависимостях, стиле и архитектуре.\nВсё узнанное записывается в специальный файл CLAUDE.md, который автоматически включается в контекст всех будущих диалогов.\nПри /init можно дать особые указания, на чём сосредоточиться. В файле — команды сборки, правила кода, паттерны проекта.',
+              ref: '3.1',
+            },
+            {
+              t: 'Три уровня CLAUDE.md',
+              d: '• Project — общий для всех инженеров проекта;\n• Local — личные заметки, не попадают в git;\n• User — для всех твоих проектов.\nДобавить заметку: попросить Claude — «Add "Always use descriptive variable names" to CLAUDE.md». Или /memory — открыть файл самому.',
+              ref: '3.1',
+            },
+            {
+              t: 'Common Workflows — множитель усилий',
+              d: 'Claude лучше всего работает как effort multiplier: чем больше контекста и структуры даёшь, тем лучше результат.\nШаг 1. Feed Context — найти файлы, относящиеся к фиче, и попросить Claude их прочитать и проанализировать: он увидит твои паттерны и существующую функциональность.',
+            },
+            {
+              t: 'Шаги 2–3 — Plan, потом Implement',
+              d: 'Шаг 2. Plan — вместо немедленной реализации попросить продумать задачу и составить план; прямо сказать: код пока не писать, только подход и шаги.\nШаг 3. Implement — когда план хороший, попросить реализовать: Claude пишет код с опорой на собранный контекст и план.',
+              ref: '3.4',
+            },
+            {
+              t: 'Test-Driven Development Workflow — через тесты',
+              d: '1. Дать контекст — показать нужные файлы;\n2. попросить придумать test cases для новой фичи;\n3. выбрать самые нужные и попросить написать эти тесты;\n4. попросить написать код, который их проходит, — Claude итерирует, пока все тесты не пройдут.\nКод обычно надёжнее: у Claude есть чёткие критерии успеха.',
+              ref: '3.5',
+            },
+            {
+              t: 'Practical Example — document_path_to_markdown',
+              d: '1. «Read the math.py and document.py files»;\n2. «Plan to implement document_path_to_markdown tool»: функция принимает путь, проверяет, что файл есть, определяет тип по расширению, читает байты, использует существующую binary_document_to_markdown, возвращает markdown; документация; регистрация tool в MCP server; тесты;\n3. «Implement the plan».\nClaude создаёт функцию, обновляет файлы, пишет тесты и сам запускает их для проверки.',
+            },
+            {
+              t: 'Additional Commands — команды',
+              d: '• /clear — очищает историю диалога и сбрасывает контекст;\n• /init — сканирует код и создаёт CLAUDE.md;\n• /memory — открывает файлы CLAUDE.md для правки.\nClaude берёт и рутину: stage и commit в git, запуск тестов, управление зависимостями — без переключений между редактором и терминалом.\nГлавное: Claude Code — партнёр, а не просто генератор кода; больше контекста и структуры — лучше помощь.',
+            },
+          ],
+          check: [
+            { q: 'What does /init do, and where does the result go?', a: 'Claude scans the codebase (structure, dependencies, style, architecture) and writes a summary to CLAUDE.md, which is included as context in future conversations.' },
+            { q: 'Name the three CLAUDE.md scopes and who each is for.', a: 'Project — shared with all engineers; Local — personal, not checked into git; User — across all your projects.' },
+            { q: 'Describe the three-step common workflow for building a feature with Claude Code.', a: 'Feed context (read relevant files), ask for a plan without writing code, then ask to implement the plan.' },
+            { q: 'What are the four steps of the test-driven workflow, and why does it give more robust code?', a: 'Feed context, brainstorm test cases, implement selected tests, write code until they pass — Claude has clear success criteria.' },
+            { q: 'Which commands clear the context and open CLAUDE.md for editing?', a: '/clear clears history and context; /memory opens CLAUDE.md files.' },
+          ],
+        },
       ],
         lessons: [
         'Anthropic apps',
