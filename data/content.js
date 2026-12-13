@@ -8722,6 +8722,32 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Are logging and progress notifications required?', a: 'No — they are optional UX enhancements; the client may ignore them or show only some.' },
           ],
         },
+        {
+          lesson: 'Notifications walkthrough',
+          points: [
+            {
+              t: '1. Tool function receives Context argument',
+              d: 'Tool-функции автоматически получают Context последним аргументом. У этого объекта есть методы для логирования и отчёта о прогрессе клиенту.',
+            },
+            {
+              t: '2. Create logs and progress with context',
+              d: 'По ходу tool-функции вызывают info(), warning(), debug() или error() — разные типы лог-сообщений для клиента. И report_progress() — оценить, сколько работы осталось.',
+            },
+            {
+              t: '3. Define callbacks on the client',
+              d: 'Клиент определяет logging и progress callbacks — они вызываются автоматически, когда сервер шлёт лог или прогресс. Их задача — показать эти данные пользователю.',
+            },
+            {
+              t: '4. Pass callbacks to appropriate functions',
+              d: 'Logging callback передают в ClientSession, а progress callback — в функцию call_tool().',
+            },
+          ],
+          check: [
+            { q: 'How does a tool function get access to logging and progress methods?', a: 'It automatically receives a Context object as its last argument.' },
+            { q: 'Which Context methods log messages of different levels?', a: 'info(), warning(), debug() and error(); report_progress() estimates remaining work.' },
+            { q: 'Where do you pass the logging callback and the progress callback?', a: 'Logging callback — to ClientSession; progress callback — to call_tool().' },
+          ],
+        },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
       { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
