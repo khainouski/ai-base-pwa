@@ -7622,6 +7622,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Who actually calls the GitHub API in the MCP flow?', a: 'The MCP server, after receiving a CallToolRequest from the MCP client.' },
           ],
         },
+        {
+          lesson: 'Project setup',
+          points: [
+            {
+              t: 'Проект — CLI-чатбот с MCP',
+              d: 'Строим CLI-чатбот, чтобы на практике понять, как работают вместе MCP client и server — обе стороны архитектуры.\nПосле настройки нужно уметь: сказать, что делает client, а что server, и отличить ответ через tool от ответа модели напрямую.',
+            },
+            {
+              t: 'What We\'re Building — что строим',
+              d: 'Чатбот для работы с набором документов через командную строку:\n• MCP client — обрабатывает взаимодействие с пользователем;\n• свой MCP server — управляет операциями с документами.\nУ server два tools: чтение содержимого документа и его обновление. Документы хранятся в памяти — без базы данных.',
+            },
+            {
+              t: 'Important Architecture Note — обычно что-то одно',
+              d: 'В реальных проектах обычно пишут либо MCP client, либо MCP server, а не оба:\n• MCP server — чтобы открыть свой сервис другим разработчикам;\n• MCP client — чтобы подключаться к существующим MCP servers.\nЗдесь делаем оба только в учебных целях — чтобы увидеть, как они общаются.',
+            },
+            {
+              t: 'Project Setup — настройка',
+              d: 'Скачать cli_project.zip, распаковать, открыть папку в редакторе. По README:\n1. Добавить Anthropic API key в .env;\n2. Установить зависимости через UV (рекомендуется) или pip;\n3. Запустить стартовое приложение и проверить, что работает.',
+            },
+            {
+              t: 'Running the Application — запуск',
+              d: 'В папке проекта — main.py, mcp_client.py, mcp_server.py.\nЗапуск: uv run main.py (UV) или python main.py. При успехе появляется приглашение чата.',
+            },
+            {
+              t: 'Проверить baseline',
+              d: 'Спроси то, что проверишь на глаз: «what\'s 1+1?» — и убедись, что ответ действительно 2, а не просто что ответ пришёл. Верный ответ доказывает: API key, зависимости и цикл чата работают.\nВторой вопрос: «what do the documents say?». Что бы ни пришло — это не из document tools, их ещё нет: модель отвечает сама. Потом эту работу возьмут server (операции с документами) и client (твоя сторона диалога).\nПривычка: тщательность проверки соразмерна цене ошибки — сломанная настройка стоит всех следующих уроков, проверка — двух вопросов.',
+            },
+            {
+              t: 'A check worth keeping — привычка на будущее',
+              d: 'Каждый раз, добавляя в API-проект новый слой (tool, источник данных, MCP server), задай работающей системе вопрос с заранее известным ответом — и только потом строй следующий слой.\nОтлаживать можно только относительно проверенного baseline.',
+            },
+          ],
+          check: [
+            { q: 'In this project, what does the MCP client do and what does the MCP server do?', a: 'The client handles user interaction (your side of the conversation); the server manages document operations via read and update tools.' },
+            { q: 'In real projects, do you usually build both an MCP client and an MCP server?', a: 'No — usually one: a server to expose your service, or a client to connect to existing servers. Both here is only for learning.' },
+            { q: 'Before building the document tools, you ask "what do the documents say?" and get an answer. Where did it come from?', a: 'From the model answering on its own — the document tools don\'t exist yet.' },
+            { q: 'What verification habit does the lesson recommend when adding a new layer to an API project?', a: 'Ask the running system a question whose answer you already know before building the next layer, so you have a verified baseline to debug against.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
