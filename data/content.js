@@ -7075,6 +7075,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What change made generate_embedding more efficient in this lesson?', a: 'It accepts a list of strings, so all chunks are embedded in one batch call.' },
           ],
         },
+        {
+          lesson: 'BM25 lexical search',
+          points: [
+            {
+              t: 'Одного semantic search мало',
+              d: 'Semantic search не всегда даёт лучший результат: иногда нужно точное совпадение термина, которое он пропускает.\nРешение — дополнить его lexical search по алгоритму BM25.',
+            },
+            {
+              t: 'The Problem with Semantic Search Alone — проблема',
+              d: 'Ищем конкретный ID инцидента «INC-2023-Q4-011». Semantic search вернул раздел про кибербезопасность (там ID есть), но и раздел финансового анализа, где инцидент вообще не упоминается.\nПричина: semantic search смотрит на смысловую близость, а не на точное совпадение терминов.',
+            },
+            {
+              t: 'Hybrid Search Strategy — гибридный поиск',
+              d: 'Запускаем semantic и lexical поиск параллельно и объединяем результаты:\n• semantic — находит близкое по смыслу через embeddings;\n• lexical — находит точные совпадения терминов классическим текстовым поиском;\n• merged — сочетание даёт лучшую точность.',
+            },
+            {
+              t: 'How BM25 Works — 4 шага',
+              d: 'BM25 (Best Match 25) — популярный алгоритм lexical search в RAG:\n1. Tokenize — разбить запрос на термины: «a INC-2023-Q4-011» → ["a", "INC-2023-Q4-011"];\n2. Term frequency — как часто термин встречается во всех документах: «a» — 5 раз, ID — 1 раз;\n3. Вес по важности — чем реже термин, тем он важнее: «a» — низкий вес, ID — высокий;\n4. Best matches — вернуть документы, где больше терминов с высоким весом.',
+            },
+            {
+              t: 'Implementing BM25 Search — код',
+              d: 'chunks = chunk_by_section(text)\nstore = BM25Index(); for chunk in chunks: store.add_document({"content": chunk})\nresults = store.search("What happened with INC-2023-Q4-011?", 3)\nРезультаты заметно лучше: на первых местах Software Engineering и Cybersecurity — оба реально содержат этот ID.',
+            },
+            {
+              t: 'Why This Works Better — почему лучше',
+              d: '• высокий вес у редких конкретных терминов;\n• игнорирует частые слова без поисковой ценности;\n• опирается на частоту терминов, а не на смысл;\n• особенно хорош для технических терминов, ID и конкретных фраз.\nSemantic понимает смысл, lexical не пропускает точные совпадения — вместе надёжнее. Дальше — как объединить результаты.',
+            },
+          ],
+          check: [
+            { q: 'Why might semantic search fail to find an exact incident ID like "INC-2023-Q4-011"?', a: 'It ranks by conceptual similarity, not exact term matches, so it can return related sections that don\'t contain the ID.' },
+            { q: 'What is hybrid search?', a: 'Running semantic (embeddings) and lexical (e.g. BM25) search in parallel and merging the results.' },
+            { q: 'How does BM25 weight terms?', a: 'Rarer terms across the documents get higher importance; common words like "a" get low weight.' },
+            { q: 'For which kinds of queries is BM25 especially strong?', a: 'Technical terms, IDs and specific phrases — exact lookups.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing Retrieval Augmented Generation',
