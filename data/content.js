@@ -8290,6 +8290,40 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'The topic "Python functions" is entered. What does the router do?', a: 'Asks Claude to categorize it (→ Educational) and then generates the script with the educational prompt template.' },
           ],
         },
+        {
+          lesson: 'Agents and tools',
+          points: [
+            {
+              t: 'Agents — цель и tools вместо жёстких шагов',
+              d: 'Workflows хороши, когда точные шаги известны. Agents — когда шаги неизвестны: Claude получает цель и набор tools и сам решает, как их комбинировать.\nГибкость удобна для разных, непредсказуемых задач: сделал agent один раз, добился нормальной работы — и он решает широкий круг проблем. Но за гибкость платишь надёжностью и стоимостью (об этом позже).',
+              ref: '1.6',
+            },
+            {
+              t: 'How Tools Make the Agent — сила в комбинации',
+              d: 'Простые datetime tools: get_current_datetime, add_duration_to_datetime, set_reminder.\n• «What\'s the time?» → только get_current_datetime;\n• «What day of the week is it in 11 days?» → get_current_datetime, затем add_duration_to_datetime;\n• напоминание о спортзале в следующую среду → все три по очереди.',
+            },
+            {
+              t: 'Claude понимает, когда не хватает данных',
+              d: '«When does my 90-day warranty expire?» — Claude сначала спросит, когда куплен товар, и только потом посчитает дату окончания.',
+            },
+            {
+              t: 'Tools Should Be Abstract — абстрактные tools',
+              d: 'Ключ к эффективному agent — достаточно абстрактные tools, а не узкоспециализированные. Пример — Claude Code:\nbash (любая команда), read (любой файл), write (создать файл), edit (изменить), glob (найти файлы), grep (поиск по содержимому).\nНет специальных «refactor code» или «install dependencies» — Claude сам собирает их из базовых tools. Поэтому он справляется с бесчисленными сценариями, которые разработчики не планировали.',
+              ref: '2.1',
+            },
+            {
+              t: 'Best Practice: Combinable Tools — комбинируемые tools',
+              d: 'Agent для видео в соцсети: bash (FFMPEG для обработки видео), generate_image, text_to_speech, post_media.\nЭтот набор позволяет и простой поток (сделать и опубликовать видео), и интерактивный: сначала пример картинки, одобрение пользователя, потом видео.\nAgent подстраивает подход под отзывы и предпочтения пользователя — в жёстком workflow так сложно.',
+              ref: '2.1',
+            },
+          ],
+          check: [
+            { q: 'When should you build an agent rather than a workflow, and what is the trade-off?', a: 'When you don\'t know the exact steps in advance; the flexibility costs reliability and money.' },
+            { q: 'How does Claude answer "What day of the week is it in 11 days?" with datetime tools?', a: 'It chains get_current_datetime and then add_duration_to_datetime.' },
+            { q: 'Why does Claude Code have bash/read/write/edit/glob/grep instead of tools like "refactor code"?', a: 'Abstract, combinable tools let Claude handle countless tasks the developers never planned for.' },
+            { q: 'A user asks "When does my 90-day warranty expire?". What should a good agent do?', a: 'Ask when the item was purchased before calculating the expiry date.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
