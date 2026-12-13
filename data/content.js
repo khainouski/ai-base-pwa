@@ -8748,6 +8748,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Where do you pass the logging callback and the progress callback?', a: 'Logging callback — to ClientSession; progress callback — to call_tool().' },
           ],
         },
+        {
+          lesson: 'Roots',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: roots устарели',
+              d: 'Ревизия спецификации MCP 2026-07-28 объявляет roots устаревшими. На версии 1 MCP Python SDK, которую использует курс, они по-прежнему работают.',
+            },
+            {
+              t: 'Что такое roots',
+              d: 'Способ дать MCP-серверу доступ к конкретным файлам и папкам на локальной машине. Это как система разрешений: «сервер, вот эти файлы тебе можно» — но roots делают больше, чем просто разрешают.',
+            },
+            {
+              t: 'The Problem Roots Solve — какую проблему решают',
+              d: 'Пример: tool конвертирует MP4 в MOV по пути к файлу. Пользователь говорит «convert biking.mp4 to mov format», и Claude вызывает tool с одним именем файла — искать его по всей файловой системе он не может.\nПользователь знает, что файл в Movies, а Claude — нет. Требовать всегда полный путь можно, но это неудобно: никто не хочет каждый раз его набирать.',
+            },
+            {
+              t: 'Roots in Action — как меняется поток',
+              d: '1. Пользователь просит сконвертировать видео.\n2. Claude вызывает list_roots — какие папки ему доступны.\n3. Claude вызывает read_dir по доступным папкам и находит файл.\n4. Claude вызывает tool конвертации с полным путём.\nВсё автоматически — пользователь по-прежнему пишет просто «convert biking.mp4».',
+            },
+            {
+              t: 'Security and Boundaries — границы',
+              d: 'Roots говорят серверу, в каких папках оставаться, а соблюдать это сервер должен сам. Если доступ дан только к Desktop, сервер, проверяющий roots, откажет в файлах из Documents или Downloads.\nПри попытке выйти за roots Claude получает ошибку и может сказать пользователю, что файл недоступен в текущей конфигурации сервера.',
+            },
+            {
+              t: 'Implementation Details — is_path_allowed()',
+              d: 'MCP SDK сам ограничения roots не применяет — это реализуешь ты. Типичный приём — helper is_path_allowed(): берёт запрошенный путь, получает список approved roots, проверяет, лежит ли путь внутри одного из них, и возвращает true/false.\nЕго вызывают в каждом tool, работающем с файлами или папками, до самой операции.',
+            },
+            {
+              t: 'Key Benefits — плюсы',
+              d: '• User-friendly — полные пути не нужны;\n• Focused search — Claude ищет только в разрешённых папках, поэтому быстрее;\n• Security — нет случайного доступа к чувствительным файлам вне разрешённых зон;\n• Flexibility — roots можно отдавать через tools или вставлять прямо в prompts.\nИтог: сервер и мощнее, и безопаснее — у Claude есть контекст, чтобы найти файлы, и чёткие границы доступа.',
+            },
+          ],
+          check: [
+            { q: 'What problem do roots solve?', a: 'Claude can\'t search the whole file system for a bare filename; roots tell it which directories it may look in, so users needn\'t type full paths.' },
+            { q: 'Describe the workflow with roots when a user says "convert biking.mp4".', a: 'Claude calls list_roots, then read_dir on accessible directories to find the file, then calls the conversion tool with the full path.' },
+            { q: 'Does the MCP SDK enforce root restrictions automatically?', a: 'No — the server must enforce them itself, e.g. with an is_path_allowed() helper called in every file-accessing tool before the operation.' },
+            { q: 'What happens when Claude tries to access a file outside the approved roots?', a: 'It gets an error and can tell the user the file isn\'t accessible from the current server configuration.' },
+          ],
+        },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
       { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
