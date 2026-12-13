@@ -6838,7 +6838,48 @@ def fetch_doc(doc_id: str) -> str:
         'The web search tool',
         'Quiz on tool use with Claude',
       ] },
-      { title: 'RAG and Agentic Search', share: '0–1%', note: 'embeddings и векторные базы вне экзамена', lessons: [
+      { title: 'RAG and Agentic Search', share: '0–1%', note: 'embeddings и векторные базы вне экзамена', notes: [
+        {
+          lesson: 'Introducing Retrieval Augmented Generation',
+          points: [
+            {
+              t: 'Что такое RAG',
+              d: 'Retrieval Augmented Generation — техника для документов, которые не влезают в один промпт.\nВместо того чтобы впихнуть всё в огромный промпт, документ режут на chunks и в промпт кладут только самые релевантные куски.',
+            },
+            {
+              t: 'The Problem with Large Documents — проблема',
+              d: 'Есть 800-страничный финансовый документ и вопрос «What risk factors does this company have?».\nНужную информацию надо как-то доставить Claude, но объём текста в промпте ограничен.',
+            },
+            {
+              t: 'Option 1: Include Everything in the Prompt — всё в промпт',
+              d: 'Весь текст в <financial_document>, вопрос в <user_question>. Минусы:\n• жёсткий лимит длины промпта — документ может не влезть;\n• на очень длинных промптах Claude работает хуже;\n• больше промпт — дороже;\n• больше промпт — дольше.',
+            },
+            {
+              t: 'Option 2: Break Documents into Chunks — RAG',
+              d: 'Заранее (preprocessing) документ режется на небольшие chunks. На вопрос пользователя ищутся самые релевантные chunks, и в промпт идут только они.\nВопрос «What risks does this company face?» → нашли раздел «Risk Factors» → в промпт попал только он.',
+            },
+            {
+              t: 'Benefits of RAG — плюсы',
+              d: '• Claude сосредоточен только на релевантном;\n• масштабируется на очень большие документы;\n• работает с несколькими документами;\n• промпты меньше — дешевле и быстрее.',
+            },
+            {
+              t: 'Challenges with RAG — минусы',
+              d: '• нужен шаг preprocessing — нарезка документов;\n• нужен механизм поиска «релевантных» chunks;\n• в выбранных chunks может не оказаться всего нужного контекста;\n• резать можно по-разному — какой способ лучше?\nНапример, равными частями или по структуре (заголовки, разделы) — у каждого подхода свои компромиссы.',
+            },
+            {
+              t: 'When to Use RAG — когда',
+              d: 'RAG — много технических решений и больше работы, чем «всё в промпт». Надо оценить, стоят ли плюсы сложности.\nОсобенно полезен для очень больших документов, нескольких документов, оптимизации цены и скорости.\nГлавное: RAG меняет простоту на масштабируемость и эффективность.',
+            },
+          ],
+          check: [
+            { q: 'Name the four drawbacks of putting an entire large document into the prompt.', a: 'Hard prompt length limit, Claude is less effective with very long prompts, higher cost, slower processing.' },
+            { q: 'What are the two stages of RAG?', a: 'Preprocessing: split documents into chunks. Per question: find the most relevant chunks and include only those in the prompt.' },
+            { q: 'What are the main challenges of RAG?', a: 'A preprocessing/chunking step, a search mechanism for relevant chunks, chunks may lack needed context, and choosing a chunking strategy.' },
+            { q: 'What trade-off does RAG make?', a: 'It trades simplicity for scalability and efficiency.' },
+          ],
+        },
+      ],
+        lessons: [
         'Introducing Retrieval Augmented Generation',
         'Text chunking strategies',
         'Text embeddings',
