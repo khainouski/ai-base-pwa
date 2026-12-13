@@ -8823,7 +8823,44 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
-      { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
+      { title: 'Transports and communication', notes: [
+        {
+          lesson: 'JSON message types',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: серверы больше не инициируют запросы',
+              d: 'Урок описывает сообщения MCP до ревизии спецификации 2026-07-28. В ней серверы больше не начинают собственных запросов. Серверы и клиенты на версии 1 MCP Python SDK, которую использует курс, работают так, как описано здесь.',
+            },
+            {
+              t: 'Message Format — всё на JSON',
+              d: 'Всё общение клиента и сервера в MCP идёт JSON-сообщениями; у каждого типа своя цель — вызвать tool, получить список resources, уведомить о событии.\nПример: Claude нужно вызвать tool — клиент шлёт "Call Tool Request", сервер запускает tool и отвечает "Call Tool Result" с выводом.',
+            },
+            {
+              t: 'MCP Specification — где описаны типы',
+              d: 'Полный список типов сообщений — в официальном репозитории спецификации MCP на GitHub. Он отдельный от SDK-репозиториев (Python, TypeScript) и является авторитетным источником того, как MCP должен работать.\nТипы записаны на TypeScript для удобства — не как исполняемый код, а потому что TypeScript ясно описывает структуры данных.',
+            },
+            {
+              t: 'Message Categories — две категории',
+              d: '• Request-Result — всегда парой: отправил запрос, ждёшь результат. Call Tool, List Prompts, Read Resource, Initialize — Request → Result.\n• Notification — односторонние, сообщают о событии без ответа: Progress, Logging Message, Tool List Changed, Resource Updated.',
+            },
+            {
+              t: 'Client vs Server Messages — кто отправляет',
+              d: 'Спецификация группирует сообщения по отправителю. Client messages — запросы клиента серверу (например, вызовы tools) и уведомления клиента. Server messages — запросы сервера клиенту и уведомления, которые рассылает сервер.',
+            },
+            {
+              t: 'Why This Matters — двунаправленный протокол',
+              d: 'Важно, что сервер тоже может слать сообщения клиенту: у некоторых транспортов, например streamable HTTP, есть ограничения, какие сообщения в какую сторону могут идти.\nГлавное: MCP задуман как двунаправленный протокол — общение могут начинать обе стороны. Это решает при выборе транспорта.',
+            },
+          ],
+          check: [
+            { q: 'What are the two main categories of MCP messages?', a: 'Request-Result messages (always in pairs, e.g. Call Tool Request → Call Tool Result) and Notification messages (one-way, no response).' },
+            { q: 'Give two examples of notification messages.', a: 'Progress Notification, Logging Message Notification, Tool List Changed Notification, Resource Updated Notification.' },
+            { q: 'Where is the authoritative list of MCP message types, and why is it written in TypeScript?', a: 'In the official MCP specification repository on GitHub (separate from the SDKs); TypeScript is used only as a clear way to describe data structures.' },
+            { q: 'Why does it matter that servers can send messages to clients?', a: 'MCP is bidirectional, and some transports (like streamable HTTP) limit which messages can flow in which direction — this affects transport choice.' },
+          ],
+        },
+      ],
+        lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
       { title: 'Assessment and next steps', lessons: ['Assessment on MCP concepts'] },
       { title: 'Wrapping up', lessons: ['About this course'] },
     ],
