@@ -7519,6 +7519,18 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How do you find and download a plot Claude generated with code execution?', a: 'Look for bash_code_execution_output blocks with file IDs, then download via the Files API (download_file).' },
           ],
         },
+        {
+          lesson: 'Quiz on features of Claude',
+          check: [
+            { q: 'What is the Files API used for?', a: 'Uploading files ahead of time and referencing them later instead of encoding them directly in messages.' },
+            { q: "You're making many requests with the same large system prompt. What feature would make your requests faster and cheaper?", a: 'Prompt caching.' },
+            { q: 'What is the primary purpose of citations in Claude?', a: "To create a clear trail from Claude's response back to specific parts of source documents." },
+            { q: 'When Claude uses extended thinking, what two parts do you get in the response?', a: 'Reasoning process and final answer.' },
+            { q: "You want Claude to analyze a PDF document. What's the main difference from sending an image?", a: 'Change the type to "document" and media_type to "application/pdf".' },
+            { q: "What is a key limitation of Claude's Code Execution tool?", a: 'It has no network access and runs in an isolated Docker container.' },
+            { q: "You want to cache your system prompt. What's the minimum requirement for caching to work?", a: 'The content must be at least 4,096 tokens long (for Claude Haiku 4.5, the course model; the minimum depends on the model).' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
