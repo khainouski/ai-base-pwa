@@ -8254,6 +8254,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Name the advantages of chaining listed in the lesson.', a: 'Splits large non-parallelizable tasks into smaller ones, allows non-LLM processing between steps, keeps Claude focused on one aspect.' },
           ],
         },
+        {
+          lesson: 'Routing workflows',
+          points: [
+            {
+              t: 'Routing — разные запросы, разная обработка',
+              d: 'Разные типы запросов требуют разных подходов. Вместо одного промпта на всё запрос классифицируется и направляется в специализированный pipeline.',
+              ref: '1.6',
+            },
+            {
+              t: 'The Problem with Generic Prompts — проблема',
+              d: 'Инструмент генерирует сценарии видео по теме. «Programming» требует образовательного контента с понятными объяснениями и определениями, «surfing» — развлекательного, с азартом и визуальной привлекательностью.\nОдин общий промпт хорошо с обоими не справится.',
+            },
+            {
+              t: 'Setting Up Content Categories — категории',
+              d: '• Entertainment — энергичный, актуальный контент с трендовым языком;\n• Educational — ясные объяснения с понятными примерами;\n• Comedy — острый, неожиданный, с меткими наблюдениями и таймингом;\n• Personal vlog — искренний, личный, разговорный сторителлинг;\n• Reviews — решительный, на опыте, сильные и слабые стороны;\n• Storytelling — погружение, яркие детали, эмоциональная связь.\nУ каждой категории — свой шаблон промпта (например, educational: «develop a clear, engaging script that transforms complex information into digestible insights…»).',
+            },
+            {
+              t: 'How Routing Works in Practice — два шага',
+              d: '1. Categorization — тема отправляется Claude с просьбой отнести её к одной из заданных категорий;\n2. Specialized Processing — по категории выбирается шаблон промпта и генерируется контент.\n«Python functions» → промпт «Categorize the topic… <topic>…</topic> <categories>…</categories>» → Claude: «Educational» → сценарий по educational-шаблону.',
+            },
+            {
+              t: 'Routing Workflow Architecture — архитектура',
+              d: '• вход пользователя сначала идёт в router;\n• router классифицирует запрос первым вызовом Claude;\n• по категории вход уходит в один конкретный pipeline;\n• у каждого pipeline свой workflow, промпты или tools, заточенные под категорию.\nГлавное: вход идёт только в один специализированный pipeline, а не во все — поэтому каждый можно сильно оптимизировать.',
+            },
+            {
+              t: 'When to Use Routing — когда',
+              d: '• приложение обрабатывает разные типы запросов, которым нужны разные подходы;\n• можно чётко определить категории, покрывающие сценарии;\n• Claude надёжно справляется с классификацией;\n• выигрыш от специализированной обработки больше накладных расходов на шаг routing.\nОсобенно полезно для customer service ботов, генерации контента — везде, где правильный ответ зависит от типа запроса.',
+            },
+          ],
+          check: [
+            { q: 'What are the two steps of a routing workflow?', a: 'Categorize the input with an initial Claude call, then send it to the specialized pipeline/prompt for that category.' },
+            { q: 'How does routing differ from parallelization in where the input goes?', a: 'Routing sends input to only one specialized pipeline; parallelization sends it to all sub-tasks at once.' },
+            { q: 'When is routing worth its overhead?', a: 'When requests are diverse and need different handling, categories are clear, Claude classifies reliably, and specialized processing pays off.' },
+            { q: 'The topic "Python functions" is entered. What does the router do?', a: 'Asks Claude to categorize it (→ Educational) and then generates the script with the educational prompt template.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
