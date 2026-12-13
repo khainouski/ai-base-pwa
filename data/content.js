@@ -7290,6 +7290,49 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Besides plain text, what can Claude understand in a PDF?', a: 'Embedded images and charts, tables and their data relationships, document structure and formatting.' },
           ],
         },
+        {
+          lesson: 'Citations',
+          points: [
+            {
+              t: 'Что такое citations',
+              d: 'Когда Claude отвечает по твоим документам, пользователь может подумать, что ответ из обучающих данных.\nCitations дают Claude ссылаться на конкретные места исходных документов и показывать, откуда взят каждый кусок информации.',
+              ref: '5.6',
+            },
+            {
+              t: 'Why Citations Matter — прозрачность',
+              d: 'Пример: подробный ответ о том, как сформировалась атмосфера Земли. Без citations пользователь не может проверить информацию и не видит, что Claude опирается на твой документ.\nCitations создают чёткий след от ответа к исходному материалу.',
+              ref: '5.6',
+            },
+            {
+              t: 'Enabling Citations — два поля',
+              d: 'В document-блок добавить:\n"title": "earth.pdf" — читаемое имя документа;\n"citations": {"enabled": True} — Claude отслеживает, где нашёл информацию.',
+            },
+            {
+              t: 'Understanding Citation Structure — что в цитате',
+              d: 'Ответ становится структурированным: у утверждений есть citation-данные:\n• cited_text — точный текст документа, подтверждающий утверждение;\n• document_index — какой документ (если их несколько);\n• document_title — заданный тобой title;\n• start_page_number / end_page_number — где начинается и заканчивается цитата.',
+              ref: '5.6',
+            },
+            {
+              t: 'Building User Interfaces with Citations — UI',
+              d: 'Главная сила — в интерфейсе: маркеры цитат, при наведении видно, откуда информация.\nПользователь видит, что ответ опирается на реальный источник, может проверить по оригиналу и понять контекст каждой цитаты.',
+            },
+            {
+              t: 'Citations with Plain Text — для текста',
+              d: 'Работает не только с PDF: source {"type": "text", "media_type": "text/plain", "data": article_text}, "title": "earth_article", "citations": {"enabled": True}.\nДля plain text вместо номеров страниц — позиции символов, точно указывающие место в тексте.',
+            },
+            {
+              t: 'When to Use Citations — когда',
+              d: '• пользователю нужно проверить точность;\n• авторитетные документы, на которые пользователь должен ссылаться;\n• прозрачность источников критична;\n• пользователь захочет изучить контекст вокруг фактов.\nCitations превращают Claude из «чёрного ящика» в прозрачного research-ассистента, который показывает ход работы, — это доверие.',
+              ref: '5.6',
+            },
+          ],
+          check: [
+            { q: 'How do you enable citations on a document block?', a: 'Add "citations": {"enabled": true} (and a "title" for a readable name).' },
+            { q: 'What fields does a citation for a PDF contain?', a: 'cited_text, document_index, document_title, start_page_number, end_page_number.' },
+            { q: 'With a plain-text source, what replaces page numbers in citations?', a: 'Character positions in the text.' },
+            { q: 'Users must be able to verify which part of an authoritative document each claim comes from. What feature fits?', a: 'Citations — they link each statement to the exact cited text in the source.' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
