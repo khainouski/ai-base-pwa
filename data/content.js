@@ -7706,6 +7706,40 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What happens when Claude asks for a document ID that doesn\'t exist?', a: 'The tool raises ValueError with a descriptive message ("Doc with id … not found") that Claude can understand and act on.' },
           ],
         },
+        {
+          lesson: 'The server inspector',
+          points: [
+            {
+              t: 'MCP Inspector — зачем',
+              d: 'Функции MCP server нужно проверять, не подключая полное приложение. В Python MCP SDK есть встроенный inspector в браузере — отлаживать и тестировать сервер в реальном времени.',
+            },
+            {
+              t: 'Starting the Inspector — запуск',
+              d: 'Активировать Python-окружение (команда — в README), затем:\n• uv: mcp dev mcp_server.py\n• pip без uv: npx @modelcontextprotocol/inspector mcp run mcp_server.py\nПоднимается dev-сервер на порту 6274 с локальным URL — открыть в браузере, загрузится дашборд MCP Inspector.',
+            },
+            {
+              t: 'Important Note About the Interface — версии',
+              d: 'Шаги и картинки урока — для inspector версии 2 (нужен Node.js 22.19+).\nВ видео — версия 1: там «Connect» вместо переключателя, «List Tools» чтобы увидеть tools и «Run Tool» вместо «Execute Tool».',
+            },
+            {
+              t: 'Connecting and Testing Tools — проверка tools',
+              d: 'Включить переключатель на карточке сервера — MCP server запускается, появляется навигация: Tools, Prompts, Resources и др.\n1. Открыть раздел Tools — список всех tools;\n2. Выбрать tool — откроется форма проверки;\n3. Заполнить параметры;\n4. Нажать «Execute Tool» и посмотреть результат.',
+            },
+            {
+              t: 'Testing Document Operations — пример',
+              d: 'Для read_doc_contents ввести ID документа (например, "deposition.md") и запустить — inspector покажет результат: содержимое или сообщение об успехе.\nОперации можно сцеплять: после edit_document сразу снова запустить чтение и убедиться, что правка применилась.',
+            },
+            {
+              t: 'Development Workflow — цикл разработки',
+              d: '1. Изменить код MCP server;\n2. Проверить отдельные tools в inspector;\n3. Убедиться в результате без полного приложения;\n4. Отлаживать проблемы изолированно.\nНе нужно подключать сервер к Claude или другому приложению ради проверки базовой функциональности — разработка быстрее и сфокусированнее.',
+            },
+          ],
+          check: [
+            { q: 'How do you start the MCP Inspector for mcp_server.py with uv?', a: 'mcp dev mcp_server.py (it serves the inspector on port 6274).' },
+            { q: 'What is the MCP Inspector for?', a: 'Testing and debugging an MCP server\'s tools, prompts and resources in the browser without wiring it to Claude or a full app.' },
+            { q: 'How do you verify that edit_document actually changed a document in the inspector?', a: 'Run edit_document, then immediately run read_doc_contents for the same ID and check the content.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
