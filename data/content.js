@@ -8653,6 +8653,40 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What should a client do before connecting its sampling callback to a server it doesn\'t control?', a: 'Let the user review and deny requests, and limit how often the server can ask — otherwise every request is billed to your API key.' },
           ],
         },
+        {
+          lesson: 'Sampling walkthrough',
+          points: [
+            {
+              t: '1. Initiating sampling',
+              d: 'На сервере во время вызова tool запускают метод create_message() и передают в него сообщения, которые хотят отправить языковой модели.',
+            },
+            {
+              t: '2. Sampling callbacks',
+              d: 'На клиенте пишут sampling_callback(context, params) — функцию, которую MCP вызывает на каждый sampling request сервера. Внутри она и обращается к Claude.\n(Шаги 2–6 написаны по названиям шагов и коду урока Sampling — текст шагов не видел.)',
+            },
+            {
+              t: '3. Message formats',
+              d: 'Сервер шлёт сообщения в формате MCP (SamplingMessage с TextContent). Перед вызовом Claude через Anthropic SDK их приводят к формату Messages API.',
+            },
+            {
+              t: '4. Returning generated text',
+              d: 'Callback возвращает ответ модели в формате MCP: CreateMessageResult с role="assistant", model и TextContent с текстом.',
+            },
+            {
+              t: '5. Connecting the callback',
+              d: 'Callback передают при создании сессии: ClientSession(read, write, sampling_callback=sampling_callback). Без этого клиент не принимает sampling requests.',
+            },
+            {
+              t: '6. Getting the result',
+              d: 'Сервер получает результат из create_message(): если result.content.type == "text" — возвращает result.content.text как ответ tool, иначе ValueError("Sampling failed").',
+            },
+          ],
+          check: [
+            { q: 'Where is create_message() called, and where is the sampling callback defined?', a: 'create_message() — on the server, inside a tool call; sampling_callback — on the client.' },
+            { q: 'How does the client register its sampling callback?', a: 'Pass it when creating the session: ClientSession(read, write, sampling_callback=sampling_callback).' },
+            { q: 'What does the sampling callback return to the server?', a: 'A CreateMessageResult with role="assistant", the model name and TextContent holding the generated text.' },
+          ],
+        },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
       { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
