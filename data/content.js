@@ -7823,6 +7823,45 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What is the mime_type parameter of @mcp.resource for, and do you need to serialize JSON yourself?', a: 'It hints the data format to the client (e.g. application/json, text/plain); no — the SDK serializes return values automatically.' },
           ],
         },
+        {
+          lesson: 'Accessing resources',
+          points: [
+            {
+              t: 'Resources — данные прямо в промпт',
+              d: 'Resources позволяют серверу отдавать данные, которые кладутся прямо в промпт, а не достаются через вызовы tools. Это более эффективный способ дать Claude контекст.',
+              ref: '2.4',
+            },
+            {
+              t: 'Understanding Resource Requests — роль client',
+              d: 'Client — мост между приложением и MCP server: берёт на себя общение и разбор данных.\nПользователь пишет «@report.pdf» → приложение через MCP client запрашивает resource у server → его содержимое вставляется прямо в промпт для Claude.',
+            },
+            {
+              t: 'Implementing Resource Reading — read_resource()',
+              d: 'async def read_resource(self, uri: str) -> Any:\n    result = await self.session().read_resource(AnyUrl(uri))\n    resource = result.contents[0]\nВ ответе сервера — список contents; обычно нужен первый элемент: сами данные плюс метаданные вроде MIME type.',
+            },
+            {
+              t: 'Handling Different Content Types — разбор по MIME type',
+              d: 'if isinstance(resource, types.TextResourceContents):\n    if resource.mimeType == "application/json": return json.loads(resource.text)\n    return resource.text\nJSON превращается в Python-объекты, plain text возвращается строкой. MIME type — подсказка, как разбирать.',
+            },
+            {
+              t: 'Required Imports — импорты',
+              d: 'import json — разбор JSON-ответов;\nfrom pydantic import AnyUrl — правильный тип для параметра URI.',
+            },
+            {
+              t: 'Testing Resource Access — проверка',
+              d: 'В CLI: «What\'s in the @report.pdf document?» Система должна:\n1. показать доступные resources в автодополнении;\n2. дать выбрать resource;\n3. автоматически получить его содержимое;\n4. вставить его в промпт для Claude.\nГлавный плюс: Claude получает документ прямо в промпте — без tool calls, быстрее и эффективнее.',
+            },
+            {
+              t: 'Integration with Your Application — разделение ответственности',
+              d: 'Код MCP client используют другие части приложения: read_resource — строительный блок, чтобы получать документы, перечислять resources, встраивать данные в промпты.\nClient отвечает за общение с сервером, логика приложения — за то, как использовать данные.',
+            },
+          ],
+          check: [
+            { q: 'How do resources differ from tools in how Claude gets the data?', a: 'Resource content is fetched by the app and put directly into the prompt; with tools Claude has to request a tool call to get it.' },
+            { q: 'What does read_resource return from the server\'s response, and how does it parse it?', a: 'It takes result.contents[0]; if the MIME type is application/json it returns json.loads(text), otherwise the text string.' },
+            { q: 'A user types "What\'s in the @report.pdf document?". What does the app do?', a: 'Shows resources for autocomplete, lets the user pick one, fetches its content via the MCP client and includes it in the prompt to Claude.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
