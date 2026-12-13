@@ -8324,6 +8324,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'A user asks "When does my 90-day warranty expire?". What should a good agent do?', a: 'Ask when the item was purchased before calculating the expiry date.' },
           ],
         },
+        {
+          lesson: 'Environment inspection',
+          points: [
+            {
+              t: 'Environment inspection — Claude действует вслепую',
+              d: 'Часто упускаемая идея при создании agents: Claude должен видеть и понимать результаты своих действий, иначе он работает вслепую.',
+            },
+            {
+              t: 'Why Environment Inspection Matters — пример computer use',
+              d: 'В computer use после каждого действия (ввод текста, клик) Claude сразу получает скриншот. Это не удобство, а необходимость.\nКлик может открыть новую страницу, меню или вызвать что угодно — без результата Claude не знает, удалось ли действие и каково теперь состояние среды.',
+              off: true,
+            },
+            {
+              t: 'Reading Before Writing — сначала прочитать',
+              d: 'Тот же принцип для файлов: прежде чем менять файл, Claude должен понять его текущее содержимое. Кажется очевидным, но этому паттерну стоит следовать всегда.\nПример: добавить новый route в Python-файл — Claude сначала читает код, разбирается в структуре и только потом безопасно правит, не ломая существующее.',
+            },
+            {
+              t: 'System Prompts for Environment Inspection — через system prompt',
+              d: 'Направить Claude проверять среду можно в system prompt — особенно для сложных задач. Agent для видео должен: сгенерировать видео через FFmpeg, проверить расстановку диалога, проверить визуальные элементы.\nИнструкции, например:\n• bash → whisper.cpp, сделать субтитры с таймкодами и проверить, где звучит диалог;\n• FFmpeg → извлечь скриншоты через равные интервалы и визуально проверить результат;\n• сравнить результат с исходными требованиями.',
+            },
+            {
+              t: 'Benefits of Environment Inspection — что даёт',
+              d: '• Better progress tracking — Claude понимает, насколько близок к завершению;\n• Error handling — неожиданные результаты обнаруживаются и исправляются;\n• Quality assurance — результат проверяется до того, как задача считается выполненной;\n• Adaptive behavior — Claude меняет подход по тому, что видит.',
+            },
+            {
+              t: 'Practical Implementation — главный вопрос',
+              d: 'Всегда спрашивай: «Как Claude узнает, что действие сработало?» Для файлов, API, интерфейсов — дай tools и инструкции, чтобы видеть результат:\n• читать файл перед изменением;\n• скриншот после действий в UI;\n• проверять ответ API на ожидаемые данные;\n• сверять созданное с требованиями.\nТак Claude из слепого исполнителя команд становится agent, который понимает среду и подстраивается.',
+            },
+          ],
+          check: [
+            { q: 'Why does computer use send Claude a screenshot after every action?', a: 'Claude can\'t otherwise know whether the action worked or what the new state is — it would be acting blindly.' },
+            { q: 'Claude is asked to add a route to a Python file. What should it do first, and why?', a: 'Read the existing file to understand its structure, so it can change it without breaking existing functionality.' },
+            { q: 'How can a video-generation agent verify its own output?', a: 'Use whisper.cpp captions with timestamps to check dialogue placement, extract FFmpeg screenshots at intervals to inspect visuals, compare against requirements.' },
+            { q: 'What question should you ask about every action when designing an agent?', a: '"How will Claude know if this action worked?" — and give it tools/instructions to observe the result.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
