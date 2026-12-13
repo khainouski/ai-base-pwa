@@ -8360,6 +8360,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What question should you ask about every action when designing an agent?', a: '"How will Claude know if this action worked?" — and give it tools/instructions to observe the result.' },
           ],
         },
+        {
+          lesson: 'Workflows vs agents',
+          points: [
+            {
+              t: 'Два архитектурных подхода',
+              d: 'При создании AI-приложений часто приходится выбирать между workflows и agents. У каждого свои плюсы и компромиссы под разные сценарии.',
+              ref: '1.6',
+            },
+            {
+              t: 'What Are Workflows? — что такое',
+              d: 'Заранее заданная серия вызовов Claude для известной задачи или набора задач. Используют, когда поток шагов можно представить заранее.\nБольшая задача разбивается на маленькие конкретные под-задачи; каждый шаг сосредоточен на одной области — Claude работает точнее.',
+            },
+            {
+              t: 'What Are Agents? — что такое',
+              d: 'Claude получает набор базовых tools и сам составляет план, как с их помощью выполнить задачу. Какие задачи придут — заранее неизвестно, поэтому система должна быть адаптивной.\nAgent творчески справляется с разными задачами, комбинируя tools неожиданными способами.',
+            },
+            {
+              t: 'Benefits of Workflows — плюсы',
+              d: '• Claude сосредоточен на одной под-задаче — обычно выше точность;\n• гораздо проще оценивать и тестировать — каждый шаг известен;\n• предсказуемее и надёжнее;\n• лучше для конкретных, чётко определённых задач.',
+            },
+            {
+              t: 'Benefits of Agents — плюсы',
+              d: '• более гибкий UX;\n• гораздо гибче в выполнении задач — Claude комбинирует tools неожиданными способами;\n• справляется с ситуациями, которые не предусмотрели при разработке;\n• может спросить у пользователя дополнительные данные.',
+            },
+            {
+              t: 'Downsides of Workflows — минусы',
+              d: '• гораздо менее гибкие — заточены под конкретные типы задач;\n• обычно более ограниченный UX — нужно знать точные входы потока;\n• больше предварительного планирования и проектирования.',
+            },
+            {
+              t: 'Downsides of Agents — минусы',
+              d: '• ниже доля успешно выполненных задач, чем у workflows;\n• сложнее инструментировать, тестировать и оценивать — часто неизвестно, какие шаги agent выполнит;\n• менее предсказуемое поведение.',
+            },
+            {
+              t: 'When to Use Each Approach — что выбрать',
+              d: 'Главная цель инженера — решать задачи надёжно. Пользователю всё равно, что у тебя «модный agent», — ему нужен продукт, который стабильно работает.\nРекомендация: везде, где можно, делать workflows, а к agents прибегать, только когда они действительно нужны.\nWorkflows — для чётко определённых процессов; agents — для непредсказуемых, разнообразных запросов, где нужно творческое решение.',
+              ref: '1.6',
+            },
+          ],
+          check: [
+            { q: 'What is the general recommendation: workflows or agents?', a: 'Use workflows wherever possible; resort to agents only when they are truly required.' },
+            { q: 'Name two benefits of workflows over agents.', a: 'Higher accuracy (one subtask at a time), much easier to evaluate and test, more predictable and reliable.' },
+            { q: 'Name the downsides of agents.', a: 'Lower task completion rate, harder to instrument/test/evaluate, less predictable behavior.' },
+            { q: 'Your users submit unpredictable, varied requests that need creative tool combinations. Workflow or agent?', a: 'An agent — the steps can\'t be predetermined.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
