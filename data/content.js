@@ -7022,6 +7022,59 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How is cosine distance related to cosine similarity, and what does a small value mean?', a: 'Cosine distance = 1 − cosine similarity; values near 0 mean high similarity.' },
           ],
         },
+        {
+          lesson: 'Implementing the RAG flow',
+          points: [
+            {
+              t: 'The Five-Step RAG Implementation — пять шагов',
+              d: '1. Нарезать текст по разделам;\n2. Сгенерировать embedding для каждого chunk;\n3. Создать vector store и добавить в него embeddings;\n4. Сгенерировать embedding вопроса пользователя;\n5. Найти в store самые релевантные chunks.',
+              off: true,
+            },
+            {
+              t: 'Step 1: Chunking the Text',
+              d: 'with open("./report.md", "r") as f: text = f.read()\nchunks = chunk_by_section(text)\nchunks[2] — проверка: оглавление. Функция chunk_by_section та же, что раньше.',
+            },
+            {
+              t: 'Step 2: Generate Embeddings — сразу для всех',
+              d: 'embeddings = generate_embedding(chunks)\nФункцию доработали: принимает и одну строку, и список строк — пакетом эффективнее.',
+              off: true,
+            },
+            {
+              t: 'Step 3: Store in Vector Database — VectorIndex',
+              d: 'store = VectorIndex()\nfor embedding, chunk in zip(embeddings, chunks):\n    store.add_vector(embedding, {"content": chunk})\nСохраняются и embedding, и исходный текст.',
+              off: true,
+            },
+            {
+              t: 'Why Store the Original Text? — зачем текст',
+              d: 'Из поиска сами числа embedding бесполезны — нужен текст, из которого они получены. Поэтому рядом с каждым embedding хранят исходный chunk (или хотя бы ссылку на него).',
+              off: true,
+            },
+            {
+              t: 'Step 4: Process User Queries — embedding вопроса',
+              d: 'user_embedding = generate_embedding("What did the software engineering dept do last year?")',
+              off: true,
+            },
+            {
+              t: 'Step 5: Find Relevant Content — поиск',
+              d: 'results = store.search(user_embedding, 2)\nfor doc, distance in results: print(distance, doc["content"][0:200])\nВозвращает два самых релевантных chunk вместе с cosine distance.',
+              off: true,
+            },
+            {
+              t: 'Understanding the Results — результат',
+              d: '• Section 2: Software Engineering — distance 0.71 (ближе всего);\n• Methodology — 0.72 (второй).\nЧем меньше distance, тем выше сходство — Section 2 самый релевантный.',
+              off: true,
+            },
+            {
+              t: 'What\'s Next? — итог',
+              d: 'Для простых случаев работает, но бывают ситуации, где результат не тот, — дальше улучшения для надёжности и точности.\nГлавное: RAG = перевести текст в числа (embeddings), эффективно их хранить и находить релевантное по математической близости.',
+            },
+          ],
+          check: [
+            { q: 'Why do you store the original chunk text alongside each embedding in the vector store?', a: 'Search returns stored entries; the embedding numbers alone are useless — you need the actual text (or a reference) to put in the prompt.' },
+            { q: 'Two results come back with distances 0.71 and 0.72. Which is more relevant?', a: '0.71 — lower cosine distance means higher similarity.' },
+            { q: 'What change made generate_embedding more efficient in this lesson?', a: 'It accepts a list of strings, so all chunks are embedded in one batch call.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing Retrieval Augmented Generation',
