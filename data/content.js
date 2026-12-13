@@ -7740,6 +7740,44 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How do you verify that edit_document actually changed a document in the inspector?', a: 'Run edit_document, then immediately run read_doc_contents for the same ID and check the content.' },
           ],
         },
+        {
+          lesson: 'Implementing a client',
+          points: [
+            {
+              t: 'Клиентская сторона',
+              d: 'MCP server работает — теперь client: через него приложение общается с MCP server и получает доступ к его функциям.\nНапоминание: в реальных проектах обычно делают либо client, либо server; оба здесь — только чтобы увидеть, как они работают вместе.',
+            },
+            {
+              t: 'Understanding the Client Architecture — два компонента',
+              d: '• MCP Client — наш собственный класс, чтобы с session было проще работать;\n• Client Session — собственно соединение с сервером (часть MCP Python SDK).\nSession требует корректного освобождения ресурсов по завершении — поэтому её оборачивают в свой класс MCP Client, который делает cleanup автоматически.',
+            },
+            {
+              t: 'How the Client Fits Into Our Application — что нужно приложению',
+              d: 'CLI-коду от MCP server нужны две вещи:\n1. получить список доступных tools, чтобы отправить их Claude;\n2. выполнять tools, когда Claude их запрашивает.\nClient даёт это простыми вызовами методов.',
+            },
+            {
+              t: 'List Tools Method — list_tools()',
+              d: 'async def list_tools(self) -> list[types.Tool]:\n    result = await self.session().list_tools()\n    return result.tools\nБерём session, вызываем встроенный list_tools(), возвращаем tools из результата.',
+            },
+            {
+              t: 'Call Tool Method — call_tool()',
+              d: 'async def call_tool(self, tool_name: str, tool_input: dict) -> types.CallToolResult | None:\n    return await self.session().call_tool(tool_name, tool_input)\nИмя tool и входные параметры (их даёт Claude) передаются серверу, результат возвращается.',
+            },
+            {
+              t: 'Testing the Client — проверка',
+              d: 'Внизу файла — простой тестовый блок:\nasync with MCPClient(command="uv", args=["run", "mcp_server.py"]) as client:\n    result = await client.list_tools(); print(result)\nДолжны напечататься определения tools, включая read_doc_contents и edit_document.',
+            },
+            {
+              t: 'Putting It All Together — полный поток',
+              d: '1. Код через client получает доступные tools;\n2. tools уходят Claude вместе с вопросом;\n3. Claude решает использовать read_doc_contents;\n4. код через client выполняет tool;\n5. результат возвращается Claude, он отвечает пользователю.\n«What is the contents of the report.pdf document?» → Claude читает документ и рассказывает про 20m condenser tower.\nClient — мост между логикой приложения и MCP server, детали соединения скрыты.',
+            },
+          ],
+          check: [
+            { q: 'What are the two parts of the client side, and why wrap ClientSession in a custom MCPClient class?', a: 'A custom MCPClient class and the SDK\'s ClientSession (the connection); the wrapper handles resource cleanup automatically.' },
+            { q: 'Which two client methods does the application need, and what do they call?', a: 'list_tools() → session.list_tools() to get tools for Claude; call_tool(name, input) → session.call_tool() to run a tool Claude requested.' },
+            { q: 'The user asks "What is the contents of the report.pdf document?". Walk through what happens.', a: 'The app gets tools via the client, sends them with the question to Claude, Claude requests read_doc_contents, the app runs it via the client, sends the result back, Claude answers.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
