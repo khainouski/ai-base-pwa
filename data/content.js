@@ -7543,7 +7543,52 @@ def fetch_doc(doc_id: str) -> str:
         'Code execution and the Files API',
         'Quiz on features of Claude',
       ] },
-      { title: 'Model Context Protocol', share: '5–10%', note: 'то же, что курс Introduction to MCP', lessons: [
+      { title: 'Model Context Protocol', share: '5–10%', note: 'то же, что курс Introduction to MCP', notes: [
+        {
+          lesson: 'Introducing MCP',
+          points: [
+            {
+              t: 'Что такое MCP',
+              d: 'Model Context Protocol — слой связи, который даёт Claude контекст и tools без кучи рутинного интеграционного кода.\nОн переносит определение и выполнение tools с твоего сервера на специализированные MCP servers.',
+            },
+            {
+              t: 'Базовая архитектура',
+              d: 'MCP Client (твой сервер) подключается к MCP Servers, в которых есть tools, prompts и resources.\nКаждый MCP server — интерфейс к какому-то внешнему сервису.',
+            },
+            {
+              t: 'Understanding MCP Through a Real Example — GitHub',
+              d: 'Чат, где пользователь спрашивает Claude о своих данных в GitHub: «What open pull requests are there across all my repositories?». Для ответа Claude нужны tools к API GitHub.\nБез MCP все эти интеграционные tools пишешь сам: schema и функцию на каждую нужную возможность.',
+            },
+            {
+              t: 'The Tool Function Problem — слишком много tools',
+              d: 'У GitHub огромный функционал: репозитории, pull requests, issues, projects и многое другое. Для полноценного чат-бота нужно невероятное количество tools.\nКаждому — schema и реализация: много кода, который ты пишешь, тестируешь и поддерживаешь.',
+            },
+            {
+              t: 'How MCP Solves This — решение',
+              d: 'Определение и выполнение tools переезжает в MCP server: GitHub-tools написаны и выполняются внутри отдельного MCP server — обёртки над функционалом GitHub.\nMCP servers дают доступ к данным и функциям внешних сервисов и упаковывают сложные интеграции в переиспользуемые компоненты, к которым может подключиться любое приложение.',
+            },
+            {
+              t: 'Who Authors MCP Servers? — кто пишет',
+              d: 'Кто угодно. Часто сами провайдеры сервисов выпускают официальные MCP-реализации — например, AWS может выпустить официальный MCP server с tools для своих сервисов.',
+            },
+            {
+              t: 'MCP vs Direct API Calls — отличие от прямого API',
+              d: 'MCP server даёт уже готовые tool schemas и функции. При прямом вызове API определения tools пишешь сам. MCP экономит эту работу.',
+            },
+            {
+              t: 'Isn\'t MCP Just Tool Use? — не то же самое',
+              d: 'Частое заблуждение. MCP и tool use дополняют друг друга, но это разные вещи.\nMCP — о том, кто делает работу по созданию и поддержке tools: кто-то уже написал функции и schemas и упаковал их в MCP server.\nГлавное: MCP servers дают готовые tool schemas и функции — не нужно строить и поддерживать сложные интеграции.',
+            },
+          ],
+          check: [
+            { q: 'What problem does MCP solve for a developer building a GitHub chatbot?', a: 'You don\'t have to write and maintain schemas and functions for a huge number of GitHub tools — an MCP server provides them ready-made.' },
+            { q: 'Name the three things an MCP server can provide.', a: 'Tools, prompts and resources.' },
+            { q: 'Is MCP just tool use? Explain.', a: 'No — they\'re complementary. Tool use is how Claude calls tools; MCP is about who authors, executes and maintains them (the MCP server, not you).' },
+            { q: 'Who can author MCP servers?', a: 'Anyone; often service providers publish official ones (e.g. AWS).' },
+          ],
+        },
+      ],
+        lessons: [
         'Introducing MCP',
         'MCP clients',
         'Project setup',
