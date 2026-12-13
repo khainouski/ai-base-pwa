@@ -7986,7 +7986,40 @@ def fetch_doc(doc_id: str) -> str:
         'MCP review',
         'Quiz on Model Context Protocol',
       ] },
-      { title: 'Anthropic apps - Claude Code and computer use', note: 'пересекается с Claude Code in Action; computer use вне экзамена', lessons: [
+      { title: 'Anthropic apps - Claude Code and computer use', note: 'пересекается с Claude Code in Action; computer use вне экзамена', notes: [
+        {
+          lesson: 'Anthropic apps',
+          points: [
+            {
+              t: 'Модуль — Claude Code и Computer Use',
+              d: 'Два приложения Anthropic: Claude Code и Computer Use. Они полезны сами по себе и при этом — отличные примеры AI-агентов в действии: основа, чтобы потом строить своих агентов.',
+            },
+            {
+              t: 'Our Plan — план модуля',
+              d: '1. Claude Code — агентный coding-ассистент в терминале;\n2. Computer Use — набор tools, через которые Claude работает с десктопными приложениями;\n3. Agents — что делает эти приложения успешными агентами.',
+            },
+            {
+              t: 'Claude Code — ассистент в терминале',
+              d: 'Coding-ассистент в командной строке:\n• правит файлы и исправляет баги;\n• отвечает на вопросы по коду;\n• помогает с процессами разработки.\nДальше — полная настройка и работа с Claude Code на небольшом учебном проекте.',
+            },
+            {
+              t: 'Computer Use — работа с компьютером',
+              d: 'Набор tools, с которыми Claude работает в полноценной десктопной среде:\n• открывает сайты и ходит по интернету;\n• взаимодействует с десктопными приложениями;\n• выполняет задачи, где нужна навигация по визуальному интерфейсу.\nВозможностей намного больше, чем в чисто текстовом общении.',
+              off: true,
+            },
+            {
+              t: 'Why These Matter for Agents — чем полезны',
+              d: 'Оба приложения — хорошие кейсы агентов. Они показывают ключевые принципы:\n• интеграция и использование tools;\n• выполнение задач в несколько шагов;\n• взаимодействие со средой;\n• автономное решение проблем.\nРазбор этих реализаций даёт понимание для разработки своих агентов.',
+            },
+          ],
+          check: [
+            { q: 'What is Claude Code, and what can it do?', a: 'A terminal-based agentic coding assistant: edits files, fixes bugs, answers coding questions, helps with development workflows.' },
+            { q: 'What is Computer Use?', a: 'A set of tools that lets Claude interact with a full desktop environment: browse websites, use desktop apps, navigate visual interfaces.' },
+            { q: 'Which agent principles do Claude Code and Computer Use demonstrate?', a: 'Tool integration and usage, multi-step task execution, environmental interaction, autonomous problem-solving.' },
+          ],
+        },
+      ],
+        lessons: [
         'Anthropic apps',
         'Claude Code setup',
         'Claude Code in action',
