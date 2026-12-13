@@ -7931,6 +7931,35 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'After the client sends the "format" prompt to Claude, how does Claude get the document content?', a: 'It uses the server\'s tools (e.g. read/edit_document) to fetch and edit the document.' },
           ],
         },
+        {
+          lesson: 'MCP review',
+          points: [
+            {
+              t: 'MCP Server Primitives — три примитива',
+              d: 'У MCP server три примитива — tools, resources, prompts. Различаются тем, кто решает, когда их использовать, и кто использует результат.',
+            },
+            {
+              t: 'Tools — Model-controlled',
+              d: 'Claude решает, когда их вызывать. Результаты использует Claude.\nДля чего: дать Claude дополнительные возможности.',
+              ref: '2.1',
+            },
+            {
+              t: 'Resources — App-controlled',
+              d: 'Наше приложение решает, когда их вызывать. Результаты использует в первую очередь приложение.\nДля чего: получить данные в приложение; добавить контекст в сообщения.',
+              ref: '2.4',
+            },
+            {
+              t: 'Prompts — User-controlled',
+              d: 'Пользователь решает, когда их использовать.\nДля чего: workflows, запускаемые по действию пользователя, — slash-команда, нажатие кнопки, пункт меню.',
+            },
+          ],
+          check: [
+            { q: 'Who controls each MCP primitive: tools, resources, prompts?', a: 'Tools — model-controlled (Claude); resources — app-controlled (your app); prompts — user-controlled (the user).' },
+            { q: 'You want to inject a document\'s content into the message when the user @-mentions it. Which primitive fits?', a: 'A resource — app-controlled, used to get data into the app and add context to messages.' },
+            { q: 'You want a "/format" slash command that runs a tested workflow. Which primitive fits?', a: 'A prompt — user-controlled, triggered by slash commands, buttons or menu options.' },
+            { q: 'You want Claude to decide on its own when to look up data during a conversation. Which primitive fits?', a: 'A tool — model-controlled; Claude decides when to call it and uses the result.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
