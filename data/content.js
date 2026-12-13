@@ -8687,6 +8687,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What does the sampling callback return to the server?', a: 'A CreateMessageResult with role="assistant", the model name and TextContent holding the generated text.' },
           ],
         },
+        {
+          lesson: 'Log and progress notifications',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: logging устарел',
+              d: 'Ревизия спецификации MCP 2026-07-28 объявляет logging устаревшим. На версии 1 MCP Python SDK, которую использует курс, он по-прежнему работает.',
+            },
+            {
+              t: 'Зачем logging и progress',
+              d: 'Реализуются просто, но сильно улучшают UX. Когда tool работает долго (исследует тему, обрабатывает данные), пользователь обычно ничего не видит до конца и не понимает — работает или зависло.\nС уведомлениями он видит в реальном времени progress bars, статусы и подробные логи.',
+            },
+            {
+              t: 'How It Works — через Context',
+              d: 'В Python SDK уведомления идут через аргумент Context, который автоматически передаётся в tool-функцию. Пример research: context.info("About to do research..."), context.report_progress(20, 100), потом "Writing report..." и report_progress(70, 100).\n• context.info() — отправить клиенту лог-сообщение;\n• context.report_progress() — обновить прогресс (текущее и total).',
+            },
+            {
+              t: 'Client-Side Implementation — колбэки',
+              d: 'Сервер только шлёт уведомления; как их показать — решает клиент. Нужны два callback: logging_callback(params) печатает params.data; print_progress_callback(progress, total, message) считает процент, если total известен.\nlogging_callback передают при создании ClientSession, а progress_callback — в каждый session.call_tool(...). Так разные типы уведомлений обрабатываются по-разному.',
+            },
+            {
+              t: 'Presentation Options — как показывать',
+              d: '• CLI — просто печатать в терминал;\n• Web — WebSockets, server-sent events или polling, чтобы доставить обновления в браузер;\n• Desktop — progress bars и статусы в UI.',
+            },
+            {
+              t: 'Это необязательно',
+              d: 'Уведомления можно полностью игнорировать, показывать только часть или подавать как удобно приложению. Это чистое улучшение UX для долгих операций.',
+            },
+          ],
+          check: [
+            { q: 'Which Context methods does a tool use to send logs and progress?', a: 'context.info() for log messages and context.report_progress(current, total) for progress.' },
+            { q: 'Where does the client pass the logging callback and the progress callback?', a: 'logging_callback — when creating the ClientSession; progress_callback — on each call_tool() call.' },
+            { q: 'Who decides how notifications are presented to the user?', a: 'The client application — the server only emits them (print in CLI, push via WebSockets/SSE/polling in web, progress bars in desktop).' },
+            { q: 'Are logging and progress notifications required?', a: 'No — they are optional UX enhancements; the client may ignore them or show only some.' },
+          ],
+        },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
       { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
