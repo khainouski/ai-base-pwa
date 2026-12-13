@@ -64,6 +64,12 @@ export const SECTIONS = [
         subtitle: 'Конспект по каждому курсу',
         topics: ['cx-ai-fluency', 'cx-claude-101', 'cx-api', 'cx-vertex', 'cx-mcp', 'cx-cc-action'],
       },
+      {
+        id: 'optional',
+        title: 'Materials (optional)',
+        subtitle: 'Дополнительные курсы вне основного плана',
+        topics: ['cx-mcp-adv'],
+      },
     ],
   },
 
@@ -8593,6 +8599,65 @@ def fetch_doc(doc_id: str) -> str:
       { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector', 'Course satisfaction survey'] },
       { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review', 'About this course'] },
+    ],
+  }),
+  'cx-mcp-adv': stub('Model Context Protocol: Advanced Topics', 'Конспект курса Partner Academy.', {
+    curriculum: [
+      { title: 'Course Overview', lessons: ['Introduction', "Let's get started!"] },
+      { title: 'Core MCP features', notes: [
+        {
+          lesson: 'Sampling',
+          points: [
+            {
+              t: 'Курс про MCP до ревизии 2026-07-28',
+              d: 'Курс учит MCP в том виде, как он работал до ревизии спецификации 2026-07-28. Она объявляет устаревшими sampling, logging и roots, а также убирает initialize handshake и session ID, о которых говорят уроки про транспорт.\nВсё из курса по-прежнему работает на версии 1 MCP Python SDK — её и ставят проекты walkthrough.',
+            },
+            {
+              t: 'Что такое sampling',
+              d: 'Sampling позволяет серверу получить доступ к языковой модели (например, Claude) через подключённый MCP client. Сервер не вызывает Claude сам, а просит клиента сделать вызов за него.\nТак ответственность и стоимость генерации текста переходят с сервера на клиента.',
+            },
+            {
+              t: 'The Problem Sampling Solves — какую проблему решает',
+              d: 'Пример: у сервера есть research tool, который тянет данные из Wikipedia, а потом всё это надо свести в отчёт.\n• Option 1 — дать серверу прямой доступ к Claude: свой API key, аутентификация, учёт расходов, весь код интеграции. Работает, но сильно усложняет сервер.\n• Option 2 — sampling: сервер готовит prompt и просит клиента «вызови Claude за меня». У клиента связь с Claude уже есть — он вызывает и возвращает результат.',
+            },
+            {
+              t: 'How Sampling Works — поток',
+              d: '1. Сервер делает свою работу (например, получает статьи из Wikipedia).\n2. Сервер составляет prompt для генерации текста.\n3. Сервер шлёт клиенту sampling request.\n4. Клиент вызывает Claude с этим prompt.\n5. Клиент возвращает сгенерированный текст серверу.\n6. Сервер использует текст в своём ответе.',
+            },
+            {
+              t: 'Benefits of Sampling — плюсы',
+              d: '• Reduces server complexity — серверу не нужна интеграция с моделями;\n• Shifts cost burden — за токены платит клиент, а не сервер;\n• No API keys needed — серверу не нужны credentials для Claude;\n• Perfect for public servers — публичный сервер не набирает AI-расходы за каждого пользователя.',
+            },
+            {
+              t: 'Server Side — create_message',
+              d: 'Нужен код с обеих сторон. На сервере внутри tool-функции вызывают ctx.session.create_message(...): messages (SamplingMessage с role="user" и TextContent с prompt), max_tokens, system_prompt.\nЕсли result.content.type == "text" — вернуть result.content.text, иначе бросить ValueError("Sampling failed").',
+            },
+            {
+              t: 'Client Side — sampling_callback',
+              d: 'На клиенте пишут sampling_callback(context, params): он вызывает Claude через Anthropic SDK с params.messages и возвращает CreateMessageResult (role="assistant", model, TextContent с текстом).\nCallback передают при создании сессии: ClientSession(read, write, sampling_callback=sampling_callback), затем session.initialize().',
+            },
+            {
+              t: 'Осторожно: callback принимает всё',
+              d: 'Такой callback принимает каждый запрос, и каждый оплачивается с твоего API key.\nПрежде чем подключаться к серверу, который ты не контролируешь, дай пользователю просматривать и отклонять запросы и ограничь, как часто сервер может просить.',
+            },
+            {
+              t: 'When to Use Sampling — когда применять',
+              d: 'Sampling ценнее всего для публично доступных MCP-серверов: не хочется, чтобы случайные пользователи генерировали неограниченный текст за твой счёт. Каждый клиент платит за свой AI, но пользуется функциями сервера.\nПо сути, сложность AI-интеграции переезжает с сервера на клиента, у которого связи и credentials обычно уже есть.',
+            },
+          ],
+          check: [
+            { q: 'What is sampling in MCP?', a: 'A server asks the connected client to call the language model (e.g. Claude) on its behalf, instead of calling it directly.' },
+            { q: 'Who pays for the tokens when a server uses sampling?', a: 'The client — the cost of text generation shifts from the server to the client.' },
+            { q: 'Which function does the server call to request text generation, and what does the client implement?', a: 'Server: ctx.session.create_message(...). Client: a sampling_callback passed to ClientSession that calls Claude and returns CreateMessageResult.' },
+            { q: 'Why is sampling especially useful for public MCP servers?', a: 'Random users can\'t generate unlimited text at the server owner\'s expense — each client pays for its own AI usage, and the server needs no API key.' },
+            { q: 'What should a client do before connecting its sampling callback to a server it doesn\'t control?', a: 'Let the user review and deny requests, and limit how often the server can ask — otherwise every request is billed to your API key.' },
+          ],
+        },
+      ],
+        lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
+      { title: 'Transports and communication', lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
+      { title: 'Assessment and next steps', lessons: ['Assessment on MCP concepts'] },
+      { title: 'Wrapping up', lessons: ['About this course'] },
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
