@@ -6918,6 +6918,52 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which strategy is the common production default, and why?', a: 'Size-based with overlap — simple, reliable, works with any content including code.' },
           ],
         },
+        {
+          lesson: 'Text embeddings',
+          points: [
+            {
+              t: 'Следующий шаг RAG — поиск релевантных chunks',
+              d: 'После нарезки нужно найти, какие chunks относятся к вопросу пользователя. По сути это задача поиска по всем кускам текста.',
+              off: true,
+            },
+            {
+              t: 'Semantic Search — поиск по смыслу',
+              d: 'Самый распространённый способ. В отличие от keyword-поиска, который ищет точные совпадения слов, semantic search через text embeddings понимает смысл и контекст и вопроса, и каждого chunk.',
+              off: true,
+            },
+            {
+              t: 'Text Embeddings — что это',
+              d: 'Числовое представление смысла текста — перевод слов и предложений в форму, с которой компьютер работает математически.\nТекст подаётся в embedding model → на выходе длинный список чисел (embedding) → каждое число от −1 до +1 → числа описывают разные качества текста.',
+              off: true,
+            },
+            {
+              t: 'Understanding the Numbers — смысл чисел',
+              d: 'Каждое число — как «оценка» какого-то качества текста. Но что именно означает каждое число, точно неизвестно.\n«Насколько текст радостный» или «насколько он про океан» — только условные примеры. Смысл измерений модель выучивает при обучении, человеку он напрямую не понятен.',
+              off: true,
+            },
+            {
+              t: 'VoyageAI for Embeddings — провайдер',
+              d: 'Anthropic пока не генерирует embeddings — рекомендуемый провайдер VoyageAI.\nНужно: отдельный аккаунт VoyageAI, API key (начать можно бесплатно), ключ в переменные окружения — в .env: VOYAGE_API_KEY="your_key_here".',
+              off: true,
+            },
+            {
+              t: 'Implementation — generate_embedding',
+              d: '%pip install voyageai; load_dotenv(); client = voyageai.Client()\ndef generate_embedding(text, model="voyage-3-large", input_type="query"):\n    result = client.embed([text], model=model, input_type=input_type)\n    return result.embeddings[0]\nНа выходе — список float. Получить embedding просто; сложнее — правильно использовать его в RAG.',
+              off: true,
+            },
+            {
+              t: 'Дальше — сравнение embeddings',
+              d: 'Следующий шаг: научиться сравнивать embeddings, чтобы найти chunks, ближе всего похожие на вопрос пользователя, — это ядро semantic search.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'How does semantic search differ from keyword search?', a: 'Keyword search matches exact words; semantic search compares embeddings to match meaning and context.' },
+            { q: 'What is a text embedding?', a: 'A long list of numbers (each from −1 to +1) produced by an embedding model, representing the meaning of the text.' },
+            { q: 'Can you tell what each number in an embedding means?', a: 'No — the dimensions are learned during training and aren\'t directly interpretable; "happiness" or "oceans" are only illustrations.' },
+            { q: 'Which provider does the course recommend for embeddings, and why?', a: 'VoyageAI, because Anthropic doesn\'t currently provide embedding generation.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing Retrieval Augmented Generation',
