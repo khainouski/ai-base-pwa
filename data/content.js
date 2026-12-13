@@ -8093,6 +8093,48 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which commands clear the context and open CLAUDE.md for editing?', a: '/clear clears history and context; /memory opens CLAUDE.md files.' },
           ],
         },
+        {
+          lesson: 'Enhancements with MCP servers',
+          points: [
+            {
+              t: 'В Claude Code встроен MCP client',
+              d: 'Поэтому к нему можно подключать MCP servers и сильно расширять то, что умеет Claude, — настраивая процесс разработки под себя.',
+              ref: '2.4',
+            },
+            {
+              t: 'How MCP Extends Claude — что даёт MCP',
+              d: 'Через MCP servers Claude Code подключается к внешним сервисам и tools — не ограничен встроенными возможностями.\nКаждый server может дать три вида функциональности: Tools — действия, Prompts — шаблоны, Resources — доступ к данным.',
+            },
+            {
+              t: 'Setting Up an MCP Server — claude mcp add',
+              d: 'claude mcp add [server-name] -- [command-to-start-server]\n«--» отмечает, где начинается команда сервера. Без него команда вроде npx -y не сработает: Claude Code примет -y за свою опцию.\nПример: claude mcp add documents -- uv run main.py\nПосле регистрации Claude Code сам подключается к серверу при запуске.',
+              ref: '2.4',
+            },
+            {
+              t: 'Где хранится конфиг (не из урока, а из Exam Guide 2.4)',
+              d: 'Гайд спрашивает про области: .mcp.json в проекте — общий для команды, ~/.claude.json — личный; секреты подставляются через переменные окружения ${ENV}, а не пишутся в файл.',
+              ref: '2.4',
+            },
+            {
+              t: 'Example: Document Processing — пример',
+              d: 'MCP server с tool document_path_to_markdown позволяет Claude читать PDF и Word.\n«Convert the tests/fixtures/mcp_docs.docx file to markdown» → Claude сам использует твой tool, читает документ и возвращает markdown.',
+            },
+            {
+              t: 'Popular MCP Integrations — популярные servers',
+              d: '• sentry-mcp — находить и чинить баги из Sentry;\n• playwright-mcp — автоматизация браузера для тестов и отладки;\n• figma-context-mcp — дизайны Figma;\n• mcp-atlassian — Confluence и Jira;\n• firecrawl-mcp-server — веб-скрапинг;\n• slack-mcp — сообщения и ответы в треды Slack.\nЭто названия проектов: пакет с тем же именем может быть чужим — ставь только командой со страницы автора.',
+            },
+            {
+              t: 'Building Your Development Workflow — свой набор',
+              d: 'Сила — в комбинации servers под твой процесс: Sentry — детали ошибок в проде; Jira — требования тикета; Slack — уведомить команду о готовности; свои servers — для внутренних tools и API.\nClaude работает со всеми инструментами, которыми ты уже пользуешься, — ассистент под твой workflow.',
+            },
+          ],
+          check: [
+            { q: 'How do you register an MCP server with Claude Code that starts with "uv run main.py"?', a: 'claude mcp add documents -- uv run main.py' },
+            { q: 'Why is the "--" needed in claude mcp add?', a: 'It marks where the server\'s command starts; otherwise flags like -y in "npx -y" would be read as Claude Code\'s own options.' },
+            { q: 'Which three kinds of functionality can an MCP server expose to Claude Code?', a: 'Tools (actions), prompts (templates), resources (data).' },
+            { q: 'A popular MCP server name appears on npm. What should you check before installing it?', a: 'That the package is the real project — install only with the command from its maker\'s own page, since a same-named package may be someone else\'s.' },
+          ],
+        },
       ],
         lessons: [
         'Anthropic apps',
