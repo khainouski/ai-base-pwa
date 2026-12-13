@@ -7430,6 +7430,52 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which parts of a request are usually the best caching candidates?', a: 'System prompts and tool definitions — they rarely change between requests.' },
           ],
         },
+        {
+          lesson: 'Prompt caching in action',
+          points: [
+            {
+              t: 'Prompt caching — практическая реализация',
+              d: 'Кэш делает запросы быстрее и дешевле при повторной отправке одного и того же контента. Урок — как встроить его в приложение.',
+              off: true,
+            },
+            {
+              t: 'How Prompt Caching Works — что кэшировать',
+              d: 'Первый запрос пишет в кэш (по умолчанию 5 минут, каждое использование бесплатно продлевает; 1 час — за доплату), следующие читают из него.\nОсобенно выгодно для: больших system prompts (например, 6K токенов для coding-ассистента), сложных tool schemas, повторяющегося контента сообщений.\nПомогает только при идентичном контенте — но во многих приложениях это происходит очень часто.',
+              off: true,
+            },
+            {
+              t: 'Setting Up Tool Schema Caching — кэш tools',
+              d: 'cache_control ставится на последний tool в списке — через копии, не меняя исходные определения:\ntools_clone = tools.copy(); last_tool = tools_clone[-1].copy(); last_tool["cache_control"] = {"type": "ephemeral"}; tools_clone[-1] = last_tool; params["tools"] = tools_clone\nМожно и напрямую tools[-1]["cache_control"], но копии спасают, если позже поменяешь порядок tools.',
+              off: true,
+            },
+            {
+              t: 'System Prompt Caching — кэш system',
+              d: 'System prompt превращается из строки в список с text-блоком:\nparams["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]',
+              off: true,
+            },
+            {
+              t: 'Understanding Cache Behavior — как видно в usage',
+              d: '• первый запрос: cache_creation_input_tokens — сколько токенов записано;\n• следующие: cache_read_input_tokens — столько же прочитано из кэша;\n• изменённый контент — снова появляются cache creation tokens.\nКэш очень чувствителен: один изменённый символ в tools или system prompt инвалидирует кэш этого компонента целиком.',
+              off: true,
+            },
+            {
+              t: 'Cache Ordering and Breakpoints — частичное попадание',
+              d: 'Можно несколько breakpoints; порядок: tools → system prompt → messages.\nПоменял system prompt, tools те же → частичное чтение (tools) + запись (новый system). Частичное чтение будет, только если tools сами по себе дотягивают до минимальной длины: breakpoint с контентом меньше минимума ничего не пишет.\nПлатишь за обработку только изменившихся частей.',
+              off: true,
+            },
+            {
+              t: 'Practical Considerations — когда эффективен',
+              d: '• стабильные tool schemas между запросами;\n• стабильные system prompts;\n• много запросов с похожим контекстом.\nКэш живёт 5 минут (обновляется при использовании), 1 час — за доплату: он для приложений с частыми вызовами API, а не для долгого хранения.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'Where do you put cache_control to cache all tool schemas?', a: 'On the last tool in the tools list (cache covers everything up to it).' },
+            { q: 'How must the system prompt be passed to enable caching on it?', a: 'As a list with a text block: [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}].' },
+            { q: 'Which usage fields show cache writes and cache reads?', a: 'cache_creation_input_tokens (written) and cache_read_input_tokens (read).' },
+            { q: 'You change the system prompt but keep tools the same. What happens with caching?', a: 'A cache read for the tools (if they alone meet the minimum length) and a cache write for the new system prompt.' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
