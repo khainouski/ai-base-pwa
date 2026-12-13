@@ -7208,6 +7208,62 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What are the rules for budget_tokens and max_tokens?', a: 'budget_tokens is at least 1024, and max_tokens must be greater than budget_tokens.' },
           ],
         },
+        {
+          lesson: 'Image support',
+          points: [
+            {
+              t: 'Vision — что умеет',
+              d: 'В сообщения можно включать изображения и просить Claude их анализировать: описать содержимое, сравнить несколько картинок, посчитать объекты, сделать сложный визуальный анализ.',
+              off: true,
+            },
+            {
+              t: 'Image Handling Basics — ограничения',
+              d: '• до 600 изображений на запрос по всем сообщениям (100 для моделей с контекстом 200k);\n• до 10MB на изображение — после base64;\n• одно изображение — до 8000px по стороне; несколько — до 2000px;\n• передаётся как base64 или URL;\n• токены по размеру: ⌈width / 28⌉ × ⌈height / 28⌉.',
+              off: true,
+            },
+            {
+              t: 'Image block — как отправить',
+              d: 'В user message рядом с text-блоком кладётся image-блок:\n{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": image_bytes}} + {"type": "text", "text": "What do you see in this image?"}\nimage_bytes = base64.standard_b64encode(f.read()).decode("utf-8").',
+              off: true,
+            },
+            {
+              t: 'Message Flow — как в обычном диалоге',
+              d: 'Сервер отправляет user message с image и text блоками, Claude отвечает text-блоком с анализом — всё как в текстовом диалоге.',
+              off: true,
+            },
+            {
+              t: 'Prompting Techniques — те же техники',
+              d: 'Для картинок работают те же приёмы prompt engineering. Простые промпты дают плохой результат: «How many marbles are in this image?» может вернуть неверное число.\nТочность резко растёт, если: дать подробные указания и шаги анализа; добавить one-shot/multi-shot примеры; разбить сложную задачу на шаги.',
+              off: true,
+            },
+            {
+              t: 'Step-by-Step Analysis — методика',
+              d: 'Вместо простого вопроса — методика: 1) находить каждый шарик по одному и нумеровать; 2) проверить другим способом — с нижнего левого угла, ряд за рядом слева направо. «What is the exact, verified number of marbles in this image?»',
+              off: true,
+            },
+            {
+              t: 'One-Shot Examples — пример с ответом',
+              d: 'В сообщение кладут картинку с известным числом и правильный ответ, затем спрашивают про целевую картинку. У Claude появляется точка отсчёта для нужного анализа.',
+              off: true,
+            },
+            {
+              t: 'Real-World Example: Fire Risk Assessment',
+              d: 'Страховщик оценивает пожарный риск дома по спутниковому снимку вместо выезда инспектора: густые деревья рядом с домом, трудный подъезд для спасателей, ветки над крышей.\nВместо «provide a fire risk score» — промпт из шагов: 1) найти основной дом; 2) нависающие деревья и % крыши под ними; 3) оценка пожарной уязвимости; 4) defensible space и fuel ladders; 5) рейтинг 1–4 с критериями. По предложению на каждый пункт, в конце — число.',
+              off: true,
+            },
+            {
+              t: 'Итог',
+              d: 'Те же техники, что для текста, работают и для изображений. Для надёжного результата вкладывайся в подробный структурированный промпт, а не в простой вопрос.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'How do you send an image to Claude in a message?', a: 'Add an image block (source type base64 with media_type and data, or a URL) to the user message alongside a text block.' },
+            { q: 'How many tokens does an image cost?', a: '⌈width / 28⌉ × ⌈height / 28⌉ — based on its dimensions.' },
+            { q: 'Claude miscounts marbles in an image. How do you improve accuracy?', a: 'Apply prompt engineering: give a step-by-step methodology with a verification pass, add one-shot examples with known counts, break the task down.' },
+            { q: 'What are the size limits for images?', a: 'Up to 10MB each after base64; max 8000px per side for one image, 2000px when sending multiple; up to 600 images per request (100 for 200k-context models).' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
