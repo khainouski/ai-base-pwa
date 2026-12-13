@@ -7333,6 +7333,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Users must be able to verify which part of an authoritative document each claim comes from. What feature fits?', a: 'Citations — they link each statement to the exact cited text in the source.' },
           ],
         },
+        {
+          lesson: 'Prompt caching',
+          points: [
+            {
+              t: 'Что такое prompt caching',
+              d: 'Функция, которая ускоряет ответы и снижает стоимость, переиспользуя вычисления прошлых запросов. Вместо того чтобы выбрасывать проделанную работу, Claude сохраняет её и использует снова, когда ты присылаешь тот же контент.\n(Exam Guide: про prompt caching достаточно знать, что он есть; детали — вне экзамена.)',
+            },
+            {
+              t: 'How Claude Normally Processes Requests — без кэша',
+              d: 'Перед генерацией Claude делает большую предобработку входа:\n• разбивает промпт на токены;\n• создаёт embeddings для каждого токена;\n• добавляет контекст по окружающему тексту;\n• и только потом генерирует ответ.\nПосле ответа вся эта работа выбрасывается.',
+              off: true,
+            },
+            {
+              t: 'The Problem with Discarding Work — проблема',
+              d: 'Неэффективно, когда следующие запросы содержат тот же контент: например, просишь доработать summary того же длинного текста.\nClaude повторяет всю ту же предобработку контента, который только что разобрал: «я только что это обработал и всё выбросил — мог бы переиспользовать!»',
+              off: true,
+            },
+            {
+              t: 'How Prompt Caching Solves This — решение',
+              d: 'Первый запрос: обычная предобработка, но результат сохраняется в cache, а не выбрасывается.\nCache — как таблица поиска: «если снова увижу это сообщение, переиспользую уже сделанную работу».',
+              off: true,
+            },
+            {
+              t: 'Key Benefits — плюсы',
+              d: '• Faster responses — запросы с кэшированным контентом выполняются быстрее;\n• Lower costs — за кэшированную часть платишь меньше;\n• Automatic optimization — первый запрос пишет в кэш, следующие читают из него.',
+              off: true,
+            },
+            {
+              t: 'Limitations — ограничения',
+              d: '• Cache duration: по умолчанию кэш живёт 5 минут, каждое использование бесплатно обновляет таймер; можно продлить до 1 часа — запись в кэш тогда дороже;\n• полезен только при повторной отправке того же контента;\n• эффективнее всего, когда один и тот же контент встречается очень часто.',
+              off: true,
+            },
+            {
+              t: 'Где лучше всего работает',
+              d: '• анализ документов — много вопросов к одному большому документу;\n• итеративное редактирование — базовый контент не меняется, правишь отдельные аспекты.',
+              off: true,
+            },
+          ],
+          check: [
+            { q: 'What does prompt caching reuse, and what are its two main benefits?', a: 'The preprocessing work on repeated prompt content; faster responses and lower cost for cached portions.' },
+            { q: 'How long does cached content live by default, and can it be extended?', a: '5 minutes, refreshed on each reuse at no extra cost; optionally 1 hour, with a higher cache-write price.' },
+            { q: 'When is prompt caching NOT useful?', a: 'When the same content isn\'t sent repeatedly — it pays off only with frequent reuse of identical content.' },
+            { q: 'Give two good use cases for prompt caching.', a: 'Many questions about the same large document; iterative editing where the base content stays the same.' },
+          ],
+        },
       ],
         lessons: [
         'Extended thinking',
