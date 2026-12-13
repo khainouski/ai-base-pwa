@@ -8859,6 +8859,49 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why does it matter that servers can send messages to clients?', a: 'MCP is bidirectional, and some transports (like streamable HTTP) limit which messages can flow in which direction — this affects transport choice.' },
           ],
         },
+        {
+          lesson: 'The STDIO transport',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: без initialize handshake',
+              d: 'Ревизия спецификации MCP 2026-07-28 убирает initialize handshake, описанный в уроке. Клиенты и серверы на версии 1 MCP Python SDK, которую использует курс, по-прежнему начинают каждое соединение с handshake.',
+            },
+            {
+              t: 'Что такое transport',
+              d: 'Клиент и сервер обмениваются JSON-сообщениями, а канал, по которому они передаются, называется transport. Вариантов много — от HTTP-запросов до WebSockets и даже JSON на открытке (для прода не советуют).',
+            },
+            {
+              t: 'The Stdio Transport — как работает',
+              d: 'Самый частый транспорт при разработке. Клиент запускает MCP-сервер как subprocess и общается через стандартные потоки:\n• клиент пишет серверу в его stdin;\n• сервер отвечает, записывая в stdout;\n• любая сторона может отправить сообщение в любой момент;\n• работает, только если клиент и сервер на одной машине.',
+            },
+            {
+              t: 'Seeing Stdio in Action — тест из терминала',
+              d: 'Сервер можно проверить прямо из терминала без отдельного клиента: uv run server.py слушает stdin и пишет ответы в stdout. Вставляешь JSON-сообщения в терминал и сразу видишь ответы — весь обмен, включая инициализацию и вызовы tools.',
+            },
+            {
+              t: 'MCP Connection Sequence — handshake из трёх сообщений',
+              d: '1. Initialize Request — клиент шлёт первым;\n2. Initialize Result — сервер отвечает своими capabilities;\n3. Initialized Notification — клиент подтверждает (ответа не ждёт).\nТолько после handshake можно слать другие запросы — вызовы tools, списки prompts.',
+            },
+            {
+              t: 'Message Types and Flow — сообщения в обе стороны',
+              d: 'Одни сообщения требуют ответа (request → result), другие нет (notifications). И клиент, и сервер могут начать общение в любой момент.',
+            },
+            {
+              t: 'Four Communication Scenarios — четыре сценария',
+              d: 'Любой транспорт должен поддерживать четыре паттерна:\n• Client → Server request — клиент пишет в stdin;\n• Server → Client response — сервер пишет в stdout;\n• Server → Client request — сервер пишет в stdout;\n• Client → Server response — клиент пишет в stdin.\nВ stdio всё просто: любая сторона начинает когда угодно по двум каналам.',
+            },
+            {
+              t: 'Why This Matters — stdio как эталон',
+              d: 'Stdio — «идеальный» случай, где двунаправленное общение бесшовно. В HTTP появятся ограничения: сервер не всегда может сам начать запрос к клиенту. Stdio — точка отсчёта, как выглядит полное MCP-общение.\nДля разработки и тестов stdio идеален; для прода, где клиент и сервер на разных машинах, нужны другие транспорты со своими компромиссами.',
+            },
+          ],
+          check: [
+            { q: 'How does the stdio transport work?', a: 'The client launches the server as a subprocess; the client writes to the server\'s stdin, the server writes to stdout. Both sides can send at any time; same machine only.' },
+            { q: 'What three messages make up the MCP connection handshake?', a: 'Initialize Request (client), Initialize Result (server, with capabilities), Initialized Notification (client, no response).' },
+            { q: 'Name the four communication scenarios every transport must handle.', a: 'Client→Server request, Server→Client response, Server→Client request, Client→Server response.' },
+            { q: 'Why is stdio considered the baseline transport, and when is it not enough?', a: 'Bidirectional communication is seamless; it is not enough in production when client and server run on different machines.' },
+          ],
+        },
       ],
         lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
       { title: 'Assessment and next steps', lessons: ['Assessment on MCP concepts'] },
