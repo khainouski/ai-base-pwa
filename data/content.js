@@ -8218,6 +8218,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'When is parallelization a good fit?', a: 'When a complex decision splits into independent evaluations, each contributing a distinct piece to the final result.' },
           ],
         },
+        {
+          lesson: 'Chaining workflows',
+          points: [
+            {
+              t: 'Chaining — один из самых полезных паттернов',
+              d: 'Выглядит очевидно, но очень полезен — особенно для сложных задач и длинных промптов, которые Claude выполняет нестабильно.',
+              ref: '1.6',
+            },
+            {
+              t: 'What is Workflow Chaining? — цепочка шагов',
+              d: 'Большая сложная задача разбивается на маленькие последовательные под-задачи: каждый шаг строится на предыдущем.\nПример — инструмент маркетинга, который сам делает и публикует видео:\n1. найти трендовые темы в Twitter;\n2. выбрать самую интересную (Claude);\n3. исследовать тему (Claude);\n4. написать сценарий короткого видео (Claude);\n5. сделать видео с AI-аватаром и text-to-speech;\n6. опубликовать в соцсетях.',
+              ref: '1.6',
+            },
+            {
+              t: 'Why Chain Instead of One Big Prompt? — почему не один промпт',
+              d: 'Главное — фокус: одна конкретная задача за раз, и Claude делает её хорошо, а не жонглирует требованиями.\n• разбить большую задачу на маленькие под-задачи, которые нельзя распараллелить;\n• между шагами можно делать обработку без LLM;\n• Claude сосредоточен на одном аспекте общей задачи.',
+            },
+            {
+              t: 'The Long Prompt Problem — проблема длинного промпта',
+              d: 'Просим техническую статью с ограничениями: не упоминать, что писал AI; без emoji; без клише и слишком casual языка; профессиональный технический тон.\nДаже при чётко прописанных правилах Claude может нарушить часть: emoji, упоминание AI, непрофессиональный тон.',
+            },
+            {
+              t: 'The Chaining Solution — два шага',
+              d: 'Шаг 1: отправить исходный промпт и принять, что первый результат может быть неидеальным.\nШаг 2: follow-up только на исправление: дать написанную статью и точечные инструкции — «Revise the article… 1. найти и убрать места, где автор назван AI; 2. убрать все emoji; 3. заменить cringey-текст на текст технического писателя».\nРаботает, потому что Claude целиком сосредоточен на правке, а не балансирует создание текста и соблюдение ограничений.',
+            },
+            {
+              t: 'When to Use Chaining — когда',
+              d: '• сложные задачи с множеством требований;\n• Claude стабильно игнорирует часть ограничений в длинном промпте;\n• между шагами нужно обработать или проверить вывод;\n• каждое взаимодействие должно быть сфокусированным и управляемым.\nКажется лишней работой, но часто даёт лучше, чем всё в одном промпте.',
+            },
+          ],
+          check: [
+            { q: 'What is a chaining workflow, and how does it differ from parallelization?', a: 'It splits a task into sequential subtasks, each building on the previous one; parallelization runs independent subtasks at the same time.' },
+            { q: 'Claude keeps violating some constraints (emojis, AI mentions) in a long article prompt. What does the lesson recommend?', a: 'Chain: accept the first draft, then send a focused follow-up asking Claude to revise it with targeted steps for each constraint.' },
+            { q: 'Name the advantages of chaining listed in the lesson.', a: 'Splits large non-parallelizable tasks into smaller ones, allows non-LLM processing between steps, keeps Claude focused on one aspect.' },
+          ],
+        },
       ],
         lessons: [
         'Agents and workflows',
