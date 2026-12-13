@@ -8018,6 +8018,33 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which agent principles do Claude Code and Computer Use demonstrate?', a: 'Tool integration and usage, multi-step task execution, environmental interaction, autonomous problem-solving.' },
           ],
         },
+        {
+          lesson: 'Claude Code setup',
+          points: [
+            {
+              t: 'Claude Code — Claude в терминале',
+              d: 'Coding-ассистент, который работает прямо в командной строке: Claude под рукой в терминале для любой задачи по коду.',
+            },
+            {
+              t: 'What Claude Code Can Do — набор tools',
+              d: '• File operations — искать, читать и править файлы проекта;\n• Terminal access — запускать команды прямо из диалога;\n• Web access — искать документацию, получать примеры кода и т.д.;\n• MCP Server support — добавлять tools, подключая MCP servers.\nMCP особенно мощно: можно расширить Claude Code специализированными tools для баз данных, API и любых сервисов.\nРаботает на macOS, Windows (нативно или в WSL) и Linux.',
+              ref: '2.5',
+            },
+            {
+              t: 'Installation — два шага',
+              d: '1. Установить Claude Code по Step 1 из Claude Code quickstart;\n2. Запустить claude в терминале и залогиниться.\nПри первом запуске claude попросит войти в аккаунт Anthropic. Полная инструкция — на docs.anthropic.com.',
+            },
+            {
+              t: 'Без терминала — desktop app',
+              d: 'Claude Code есть и в Claude desktop app, во вкладке Code, на планах Pro, Max, Ultra, Team или Enterprise.\nНо дальше в курсе используется команда claude — поставь его в терминал, чтобы повторять уроки.',
+            },
+          ],
+          check: [
+            { q: 'Name the four groups of capabilities Claude Code comes with.', a: 'File operations, terminal access, web access, MCP server support.' },
+            { q: 'How do you extend Claude Code with tools for your database or internal APIs?', a: 'Connect MCP servers that provide those tools.' },
+            { q: 'How do you start Claude Code and log in the first time?', a: 'Run claude in the terminal; it prompts you to log in to your Anthropic account.' },
+          ],
+        },
       ],
         lessons: [
         'Anthropic apps',
