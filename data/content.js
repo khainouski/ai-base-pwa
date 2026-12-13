@@ -7960,6 +7960,17 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'You want Claude to decide on its own when to look up data during a conversation. Which primitive fits?', a: 'A tool — model-controlled; Claude decides when to call it and uses the result.' },
           ],
         },
+        {
+          lesson: 'Quiz on Model Context Protocol',
+          check: [
+            { q: "You've created an MCP server and want to test your tools before connecting them to Claude. What's the best way to do this?", a: 'Use the MCP Inspector in your browser.' },
+            { q: "You're building a document system where users can type @document_name to reference files. What MCP feature is best for exposing the document contents?", a: 'Resources.' },
+            { q: "Your MCP server and client need to communicate. What's the most common way they connect during development?", a: 'Through standard input/output on the same machine.' },
+            { q: "You're building a chatbot that needs to access GitHub data. What is the main benefit of using MCP instead of writing your own GitHub integration?", a: 'MCP handles the tool definitions and execution for you.' },
+            { q: "You want to create a tool for your MCP server that reads document contents. Using the Python SDK, what's the easiest way to define this tool?", a: 'Use the @mcp.tool decorator on a function.' },
+            { q: 'You want to provide users with a high-quality, pre-tested instruction for formatting documents. What MCP feature should you use?', a: 'Prompts.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
