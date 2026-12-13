@@ -7778,6 +7778,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'The user asks "What is the contents of the report.pdf document?". Walk through what happens.', a: 'The app gets tools via the client, sends them with the question to Claude, Claude requests read_doc_contents, the app runs it via the client, sends the result back, Claude answers.' },
           ],
         },
+        {
+          lesson: 'Defining resources',
+          points: [
+            {
+              t: 'Что такое resources',
+              d: 'Resources в MCP server открывают клиентам данные — как GET-обработчики в обычном HTTP-сервере.\nПодходят, когда нужно получить информацию, а не выполнить действие.',
+              ref: '2.4',
+            },
+            {
+              t: 'Пример — упоминание документа через @',
+              d: 'Фича: пользователь пишет @document_name, чтобы сослаться на файл. Нужны две операции:\n• список всех документов — для автодополнения, когда пользователь набрал @;\n• содержимое конкретного документа — при отправке сообщения его содержимое автоматически вставляется в промпт для Claude.',
+            },
+            {
+              t: 'How Resources Work — запрос по URI',
+              d: 'Схема запрос–ответ: client шлёт ReadResourceRequest с URI, MCP server отвечает данными.\nURI — это адрес нужного resource.',
+            },
+            {
+              t: 'Types of Resources — два типа',
+              d: '• Direct Resources — статичные URI, не меняются: docs://documents;\n• Templated Resources — URI с параметрами: docs://documents/{doc_id}.\nДля templated Python SDK сам разбирает параметры из URI и передаёт их в функцию как keyword-аргументы.',
+            },
+            {
+              t: 'Implementing Resources — @mcp.resource()',
+              d: 'Direct — список документов:\n@mcp.resource("docs://documents", mime_type="application/json")\ndef list_docs() -> list[str]: return list(docs.keys())\nTemplated — один документ:\n@mcp.resource("docs://documents/{doc_id}", mime_type="text/plain")\ndef fetch_doc(doc_id: str) -> str: …ValueError, если нет; иначе docs[doc_id]',
+            },
+            {
+              t: 'MIME Types — тип данных',
+              d: 'Resource может вернуть что угодно: строки, JSON, бинарные данные. mime_type подсказывает клиенту формат:\n• application/json — структурированный JSON;\n• text/plain — простой текст;\n• любой другой корректный MIME type.\nSDK сам сериализует возвращаемое значение — вручную в JSON-строку переводить не нужно.',
+            },
+            {
+              t: 'Testing Resources — в Inspector',
+              d: 'uv run mcp dev mcp_server.py (или npx @modelcontextprotocol/inspector mcp run mcp_server.py), подключиться, открыть раздел Resources:\n• URIs — direct/статичные resources;\n• Templates — templated resources с параметрами.\nКлик по resource — видна точная структура ответа, которую получит client.',
+            },
+            {
+              t: 'Key Points — итог',
+              d: '• resources открывают данные, tools выполняют действия;\n• direct — для статичных данных, templated — для запросов с параметрами;\n• MIME types помогают клиенту понять формат;\n• SDK сериализует автоматически;\n• имена параметров в templated URI становятся аргументами функции.\nПрименения: упоминания документов, просмотр файлов — любые сценарии получения данных с сервера.',
+              ref: '2.4',
+            },
+          ],
+          check: [
+            { q: 'What is the difference between MCP resources and tools?', a: 'Resources expose data (like GET handlers); tools perform actions.' },
+            { q: 'What are direct and templated resources? Give an example URI of each.', a: 'Direct: static URI, e.g. docs://documents. Templated: URI with parameters, e.g. docs://documents/{doc_id}, whose parameters become function arguments.' },
+            { q: 'Which message does a client send to read a resource?', a: 'A ReadResourceRequest with the resource URI.' },
+            { q: 'What is the mime_type parameter of @mcp.resource for, and do you need to serialize JSON yourself?', a: 'It hints the data format to the client (e.g. application/json, text/plain); no — the SDK serializes return values automatically.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
