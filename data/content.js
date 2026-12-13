@@ -7661,6 +7661,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What verification habit does the lesson recommend when adding a new layer to an API project?', a: 'Ask the running system a question whose answer you already know before building the next layer, so you have a verified baseline to debug against.' },
           ],
         },
+        {
+          lesson: 'Defining tools with MCP',
+          points: [
+            {
+              t: 'MCP server на Python SDK',
+              d: 'С официальным Python SDK сервер пишется гораздо проще: вместо ручных JSON schemas для tools — декораторы и type hints, всю сложность SDK берёт на себя.\nПример: MCP server для документов в памяти с двумя tools — чтение содержимого и правка через find-and-replace.',
+            },
+            {
+              t: 'Setting Up the MCP Server — FastMCP',
+              d: 'Проект на версии 1 MCP Python SDK (ставится при настройке). В своём проекте: "mcp[cli]<2" — в версии 2 FastMCP переименован в MCPServer, и импорт ниже не сработает.\nСервер — одной строкой:\nfrom mcp.server.fastmcp import FastMCP; from pydantic import Field\nmcp = FastMCP("DocumentMCP", log_level="ERROR")',
+            },
+            {
+              t: 'Документы — словарь в памяти',
+              d: 'docs = {"deposition.md": "…testimony of Angela Smith, P.E.", "report.pdf": "…20m condenser tower.", "financials.docx": …, "outlook.pdf": …, "plan.md": …, "spec.txt": …}\nКлюч — ID документа, значение — содержимое.',
+            },
+            {
+              t: 'Tool Definition with Decorators — декораторы',
+              d: 'SDK превращает многословное создание tool в чистый читаемый код: вместо длинных JSON schemas — декораторы Python и type hints.',
+            },
+            {
+              t: 'Document Reader Tool — read_doc_contents',
+              d: '@mcp.tool(name="read_doc_contents", description="Read the contents of a document and return it as a string.")\ndef read_document(doc_id: str = Field(description="Id of the document to read")): …return docs[doc_id]\n@mcp.tool сам генерирует JSON schema для Claude; Field из Pydantic даёт описания параметров — Claude понимает, что ждёт каждый аргумент.',
+              ref: '2.1',
+            },
+            {
+              t: 'Document Editor Tool — edit_document',
+              d: '@mcp.tool(name="edit_document", description="Edit a document by replacing a string…")\nТри параметра: doc_id, old_str («The text to replace. Must match exactly, including whitespace.»), new_str.\nРеализация — встроенный str.replace(): docs[doc_id] = docs[doc_id].replace(old_str, new_str).',
+            },
+            {
+              t: 'Error Handling — ошибки',
+              d: 'Оба tools проверяют, есть ли документ: при неверном ID — raise ValueError(f"Doc with id {doc_id} not found").\nПонятное сообщение Claude может прочитать и, возможно, на него среагировать.',
+              ref: '2.2',
+            },
+            {
+              t: 'Key Benefits of the SDK Approach — плюсы',
+              d: '• JSON schema автоматически из type hints;\n• чистый, легко поддерживаемый код;\n• встроенная валидация параметров через Pydantic;\n• меньше boilerplate, чем при ручных schemas;\n• типобезопасность и поддержка IDE.\nТы пишешь бизнес-логику, SDK — детали протокола.',
+            },
+          ],
+          check: [
+            { q: 'How do you define a tool on an MCP server with the Python SDK?', a: 'Decorate a function with @mcp.tool(name=..., description=...); type hints and Pydantic Field descriptions are turned into the JSON schema automatically.' },
+            { q: 'What does pydantic Field(description=...) add to a tool parameter?', a: 'A parameter description in the generated schema, telling Claude what the argument expects.' },
+            { q: 'Why does the lesson pin "mcp[cli]<2"?', a: 'In version 2 FastMCP was renamed to MCPServer, so the FastMCP import fails.' },
+            { q: 'What happens when Claude asks for a document ID that doesn\'t exist?', a: 'The tool raises ValueError with a descriptive message ("Doc with id … not found") that Claude can understand and act on.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
