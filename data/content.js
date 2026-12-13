@@ -7159,7 +7159,57 @@ def fetch_doc(doc_id: str) -> str:
         'BM25 lexical search',
         'A Multi-Index RAG pipeline',
       ] },
-      { title: 'Features of Claude', share: '≈1%', note: 'citations — к 5.6; prompt caching — только знать, что он есть; vision вне экзамена', lessons: [
+      { title: 'Features of Claude', share: '≈1%', note: 'citations — к 5.6; prompt caching — только знать, что он есть; vision вне экзамена', notes: [
+        {
+          lesson: 'Extended thinking',
+          points: [
+            {
+              t: 'Важное примечание — модели и ограничения',
+              d: 'Урок на Claude Haiku 4.5. Claude 4.7 и новее возвращают ошибку на budget_tokens — там используется adaptive thinking.\nExtended thinking несовместим с некоторыми функциями, прежде всего с prefilling сообщений, и ограничивает использование temperature.',
+            },
+            {
+              t: 'Что такое extended thinking',
+              d: 'Продвинутое рассуждение: модель получает время продумать сложную задачу до финального ответа. Это «черновик» Claude — виден ход мысли, который ведёт к ответу.\nДаёт прозрачность и часто — более качественные ответы.',
+            },
+            {
+              t: 'How Extended Thinking Works — структура ответа',
+              d: 'С включённым thinking вместо одного text-блока приходит ответ из двух частей: блок рассуждения (thinking) и финальный ответ (text).',
+            },
+            {
+              t: 'Плюсы и компромиссы',
+              d: 'Плюсы: лучше рассуждает на сложных задачах, точнее на трудных проблемах, прозрачность хода мысли.\nМинусы: дороже (thinking tokens оплачиваются), выше задержка, сложнее обработка ответа в коде.',
+            },
+            {
+              t: 'When to Use Extended Thinking — по eval',
+              d: 'Решают prompt evaluations: сначала прогони промпты без thinking. Если после оптимизации промпта точность всё ещё не дотягивает — тогда включай extended thinking.\nЭто инструмент на случай, когда обычного prompting не хватает.',
+            },
+            {
+              t: 'Response Structure and Security — signature',
+              d: 'В ответе с thinking есть signature — криптографический токен, подтверждающий, что текст рассуждения не изменён.\nТак разработчик не может подправить рассуждение Claude и увести модель в небезопасную сторону.',
+            },
+            {
+              t: 'Redacted Thinking — скрытое рассуждение',
+              d: 'Иногда вместо читаемого текста приходит блок redacted thinking — когда рассуждение помечено внутренними системами безопасности.\nВнутри — настоящее рассуждение в зашифрованном виде: сообщение можно целиком вернуть Claude в следующих запросах без потери контекста.',
+            },
+            {
+              t: 'Implementation — параметры thinking',
+              d: 'В chat добавляются thinking=False и thinking_budget=1024.\nbudget_tokens — максимум токенов на рассуждение; минимум 1024, и max_tokens должен быть больше budget_tokens.\nif thinking: params["max_tokens"] = thinking_budget + 1000; params["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}\nВызов: chat(messages, thinking=True).',
+            },
+            {
+              t: 'Testing Redacted Responses — проверка',
+              d: 'Для тестов можно специальной строкой-триггером заставить Claude вернуть redacted thinking — чтобы убедиться, что приложение обрабатывает такие ответы и не падает.\nИтог: начинай с обычного prompting, оптимизируй, а thinking добавляй, когда нужна дополнительная сила рассуждения, — помня о цене и задержке.',
+            },
+          ],
+          check: [
+            { q: 'When should you enable extended thinking?', a: 'After running prompt evals without it and optimizing the prompt, if accuracy still isn\'t good enough.' },
+            { q: 'What are the trade-offs of extended thinking?', a: 'Higher cost (thinking tokens are billed), higher latency, more complex response handling.' },
+            { q: 'What is the signature on a thinking block for?', a: 'It\'s a cryptographic token proving the thinking text wasn\'t modified, preventing tampering with Claude\'s reasoning.' },
+            { q: 'What is a redacted thinking block, and what should you do with it?', a: 'Thinking flagged by safety systems, returned encrypted; pass it back unchanged in later requests to keep context, and make sure your app handles it.' },
+            { q: 'What are the rules for budget_tokens and max_tokens?', a: 'budget_tokens is at least 1024, and max_tokens must be greater than budget_tokens.' },
+          ],
+        },
+      ],
+        lessons: [
         'Extended thinking',
         'Image support',
         'PDF support',
