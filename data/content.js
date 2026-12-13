@@ -7587,6 +7587,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Who can author MCP servers?', a: 'Anyone; often service providers publish official ones (e.g. AWS).' },
           ],
         },
+        {
+          lesson: 'MCP clients',
+          points: [
+            {
+              t: 'MCP client — мост к MCP server',
+              d: 'MCP client — связующее звено между твоим сервером и MCP servers, точка доступа ко всем tools, которые даёт MCP server.\nВсю передачу сообщений и детали протокола client берёт на себя.',
+            },
+            {
+              t: 'Transport Agnostic Communication — любой транспорт',
+              d: 'MCP не привязан к транспорту: client и server могут общаться разными способами.\nСамый частый вариант — оба на одной машине, общаются через standard input/output (stdio).\nНо можно и по HTTP, WebSockets и другим сетевым протоколам.',
+            },
+            {
+              t: 'Message Types — типы сообщений',
+              d: 'Типы сообщений заданы в спецификации MCP. Основные:\n• ListToolsRequest / ListToolsResult — client спрашивает «какие tools у тебя есть?» и получает список;\n• CallToolRequest / CallToolResult — client просит выполнить конкретный tool с аргументами и получает результат.',
+            },
+            {
+              t: 'Complete Flow Example — начало: список tools',
+              d: 'Пользователь спрашивает «What repositories do I have?».\n1. Запрос приходит на твой сервер; перед вызовом Claude нужно дать ему список tools.\n2. Сервер просит MCP client → ListToolsRequest к MCP server → ListToolsResult.\n3. Теперь есть всё для первого запроса к Claude: вопрос + tools.',
+            },
+            {
+              t: 'Complete Flow Example — вызов tool',
+              d: '4. Claude смотрит на tools и отвечает tool use запросом.\n5. Сервер просит MCP client выполнить tool → CallToolRequest к MCP server → тот делает реальный запрос к GitHub.\n6. Данные GitHub идут обратно: MCP server → CallToolResult → MCP client → твой сервер.',
+            },
+            {
+              t: 'Complete Flow Example — финальный ответ',
+              d: '7. Сервер отправляет tool results Claude в follow-up сообщении — у Claude есть всё для ответа.\n8. Claude отвечает готовым текстом, сервер передаёт его пользователю.\nШагов много, но у каждого компонента своя ясная роль; MCP client прячет сложность общения с сервером, и ты занят логикой приложения.',
+            },
+          ],
+          check: [
+            { q: 'What does "transport agnostic" mean for MCP, and what is the most common setup?', a: 'Client and server can communicate over different transports (stdio, HTTP, WebSockets…); most commonly both run on the same machine over standard input/output.' },
+            { q: 'Which MCP message pair gets the list of available tools, and which runs a tool?', a: 'ListToolsRequest/ListToolsResult lists tools; CallToolRequest/CallToolResult runs a tool.' },
+            { q: 'Before your server\'s first request to Claude, why does it talk to the MCP client?', a: 'To get the tool list (ListToolsRequest) so it can pass the tools to Claude together with the user\'s question.' },
+            { q: 'Who actually calls the GitHub API in the MCP flow?', a: 'The MCP server, after receiving a CallToolRequest from the MCP client.' },
+          ],
+        },
       ],
         lessons: [
         'Introducing MCP',
