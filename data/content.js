@@ -8592,7 +8592,7 @@ def fetch_doc(doc_id: str) -> str:
       { title: 'Introduction', lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
       { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector', 'Course satisfaction survey'] },
       { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
-      { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review', 'About this course'] },
+      { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
     ],
   }),
   'cx-mcp-adv': stub('Model Context Protocol: Advanced Topics', 'Конспект курса Partner Academy.', {
