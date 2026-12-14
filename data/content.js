@@ -8953,6 +8953,10 @@ def fetch_doc(doc_id: str) -> str:
               d: '1. Клиент шлёт Initialize Request.\n2. Сервер отвечает Initialize Result со специальным заголовком mcp-session-id.\n3. Клиент шлёт Initialized Notification с этим session ID.\nSession ID уникально идентифицирует клиента и обязателен во всех следующих запросах.',
             },
             {
+              t: 'Session vs connection — сессия и соединение',
+              d: 'Не из урока — твоё дополнение.\n• Session — логическое взаимодействие MCP Client и MCP Server. Хранит уникальный идентификатор (Mcp-Session-Id), информацию о клиенте, согласованные capabilities и состояние взаимодействия. Может жить и после закрытия отдельного HTTP-соединения.\n• Connection — физический канал, по которому идут данные. В рамках одной сессии соединения могут открываться и закрываться.',
+            },
+            {
               t: 'The SSE Workaround — обход через SSE',
               d: 'После инициализации клиент делает GET-запрос и открывает SSE-соединение — долгоживущий HTTP-ответ, через который сервер может в любой момент стримить сообщения клиенту.\nЭто и есть ключ к общению сервер → клиент: через этот постоянный канал сервер шлёт запросы, уведомления и прочее.',
               off: true,
@@ -8980,6 +8984,7 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How does StreamableHTTP let the server send messages to the client?', a: 'Through a Server-Sent Events (SSE) connection: the client opens a long-lived GET response that the server streams messages over.' },
             { q: 'What is the mcp-session-id header and when is it needed?', a: 'Returned by the server in the Initialize Result; it uniquely identifies the client and must be included in all requests after initialization.' },
             { q: 'What two SSE connections exist during a tool call, and what goes over each?', a: 'Primary (open indefinitely; server-initiated requests and progress notifications) and tool-specific (closes after the tool result; logging messages and the tool result).' },
+            { q: 'What is the difference between an MCP session and a connection?', a: 'A session is the logical client–server interaction (Mcp-Session-Id, client info, negotiated capabilities, state) and can outlive a single HTTP connection; a connection is the physical channel carrying data, and several can open and close within one session.' },
             { q: 'Which configuration flags can break the SSE workaround?', a: 'stateless_http=True and json_response=True.' },
           ],
         },
