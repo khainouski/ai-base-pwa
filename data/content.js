@@ -8902,6 +8902,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why is stdio considered the baseline transport, and when is it not enough?', a: 'Bidirectional communication is seamless; it is not enough in production when client and server run on different machines.' },
           ],
         },
+        {
+          lesson: 'The StreamableHTTP transport',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: каждый запрос сам по себе',
+              d: 'Урок описывает streamable HTTP до ревизии спецификации 2026-07-28. В ней каждый запрос самостоятельный — без initialize handshake и без session ID. Серверы и клиенты на версии 1 MCP Python SDK, которую использует курс, работают так, как описано в уроке.',
+            },
+            {
+              t: 'Что даёт streamable HTTP',
+              d: 'Позволяет клиентам подключаться к удалённым серверам по HTTP. В отличие от stdio, где клиент и сервер на одной машине, это открывает дорогу публичным MCP-серверам, доступным кому угодно.\nОговорка: некоторые настройки сильно урезают функциональность. Если локально на stdio всё работает, а после деплоя на HTTP ломается — скорее всего, дело в них.',
+            },
+            {
+              t: 'Configuration Settings That Matter — две настройки',
+              d: '• stateless_http — управление состоянием соединения;\n• json_response — формат ответов.\nПо умолчанию обе false, но некоторые сценарии деплоя вынуждают ставить true. Тогда ломаются progress notifications, logging и запросы, которые начинает сервер.',
+            },
+            {
+              t: 'The HTTP Communication Challenge — почему так',
+              d: 'В обычном HTTP:\n• клиент легко шлёт запрос серверу — у сервера известный URL;\n• сервер легко отвечает на эти запросы;\n• сервер не может легко начать запрос к клиенту — у клиента нет известного URL;\n• ответы от клиента обратно серверу становятся проблемой.',
+            },
+            {
+              t: 'MCP Message Types Affected — что страдает',
+              d: '• Server-initiated requests: Create Message (sampling), List Roots;\n• Notifications: Progress, Logging, Initialized, Cancelled.\nИменно это ломается при ограничительных настройках: пропадают progress bars, перестаёт работать logging, падают sampling-запросы сервера.',
+            },
+            {
+              t: 'The Streamable HTTP Solution — компромисс',
+              d: 'У streamable HTTP есть хитрый обход ограничений HTTP, но с компромиссами. Ставя stateless_http=True или json_response=True, ты велишь транспорту работать внутри ограничений HTTP, а не обходить их.\nЭто помогает решить: какой транспорт брать под деплой, как проектировать сервер, чтобы он мягко переносил ограничения, и когда урезанная функциональность стоит удалённого хостинга. Если сервер сильно зависит от запросов сервера или уведомлений в реальном времени — пересмотри транспорт или придумай другие паттерны общения.',
+            },
+          ],
+          check: [
+            { q: 'What does the streamable HTTP transport enable that stdio does not?', a: 'Connecting clients to remotely hosted (e.g. public) MCP servers over HTTP, not just on the same machine.' },
+            { q: 'Which two settings can limit a streamable HTTP server, and what are their defaults?', a: 'stateless_http and json_response; both default to false.' },
+            { q: 'Why is it hard for a server to initiate requests over plain HTTP?', a: 'Clients don\'t have known URLs, so the server can\'t easily send requests to them.' },
+            { q: 'Which MCP features break when stateless_http or json_response is set to true?', a: 'Server-initiated requests (sampling/Create Message, List Roots) and notifications (progress, logging, initialized, cancelled).' },
+          ],
+        },
       ],
         lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
       { title: 'Assessment and next steps', lessons: ['Assessment on MCP concepts'] },
