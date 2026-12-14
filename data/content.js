@@ -8988,6 +8988,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which configuration flags can break the SSE workaround?', a: 'stateless_http=True and json_response=True.' },
           ],
         },
+        {
+          lesson: 'State and the StreamableHTTP transport',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: без session ID',
+              d: 'Ревизия спецификации MCP 2026-07-28 убирает session ID — там каждый запрос самостоятельный. На версии 1 MCP Python SDK, которую использует курс, сессии и оба флага из урока работают как описано.',
+            },
+            {
+              t: 'Зачем разбираться во флагах',
+              d: 'stateless_http и json_response управляют фундаментальными сторонами поведения сервера. Понимать, когда и зачем их включать, особенно важно, если сервер будет масштабироваться или пойдёт в прод.',
+            },
+            {
+              t: 'When You Need Stateless HTTP — масштабирование',
+              d: 'Сервер стал популярным: сначала несколько клиентов на одном инстансе, потом тысячи — один инстанс не тянет. Типичное решение — horizontal scaling: несколько инстансов за load balancer.\nНо у клиента два отдельных канала: GET SSE для запросов сервер → клиент и POST для вызовов tools и ответов. Load balancer может отправить их на разные инстансы. Если tool использует Claude через sampling, сервер с POST должен координироваться с сервером, держащим GET SSE, — сложная координация между серверами.',
+            },
+            {
+              t: 'How Stateless HTTP Solves This — цена решения',
+              d: 'stateless_http=True убирает проблему координации, но с серьёзными потерями:\n• нет session ID — сервер не отличает клиентов;\n• нет запросов сервер → клиент — путь GET SSE недоступен;\n• нет sampling — нельзя использовать Claude и другие модели;\n• нет progress reports;\n• нет subscriptions — нельзя уведомлять об обновлении resources.\nПлюс один: инициализация не нужна — клиент шлёт запросы сразу, без handshake.',
+            },
+            {
+              t: 'Understanding JSON Response — что делает json_response',
+              d: 'json_response=True проще: отключает стриминг ответов на POST. Вместо нескольких SSE-сообщений во время работы tool приходит только финальный результат обычным JSON.\nБез стриминга: нет промежуточного progress, нет логов во время выполнения — только итоговый tool result.',
+            },
+            {
+              t: 'When to Use These Flags — когда включать',
+              d: 'Stateless HTTP: нужен horizontal scaling с load balancer; не нужно общение сервер → клиент; tools не используют sampling; хочется минимизировать накладные расходы на соединения.\nJSON response: стриминг не нужен; предпочитаешь простые HTTP-ответы без стриминга; интеграция с системами, которые ждут обычный JSON.',
+            },
+            {
+              t: 'Development vs Production — тестируй на боевом транспорте',
+              d: 'Если разрабатываешь локально на stdio, а деплоить будешь на HTTP — тестируй на том же транспорте, что в проде. Разница stateful и stateless может быть существенной, и лучше поймать проблемы при разработке, а не после деплоя.\nФлаги меняют работу сервера в корне — выбирай их по требованиям к масштабу и функциональности.',
+            },
+          ],
+          check: [
+            { q: 'Why does horizontal scaling behind a load balancer cause problems for a stateful StreamableHTTP server?', a: 'The client\'s GET SSE connection and its POST requests may hit different instances, so e.g. sampling would require coordination between servers.' },
+            { q: 'What do you lose with stateless_http=True, and what do you gain?', a: 'Lose: session IDs, server-to-client requests, sampling, progress reports, subscriptions. Gain: no initialization handshake required.' },
+            { q: 'What does json_response=True change?', a: 'It disables streaming of POST responses — only the final tool result as plain JSON, no intermediate progress or logs.' },
+            { q: 'When should you use stateless HTTP?', a: 'When you need horizontal scaling with load balancers and don\'t need server-to-client communication or sampling.' },
+            { q: 'You develop locally on stdio but will deploy on HTTP. What should you do?', a: 'Test with the same transport (and flags) you\'ll use in production, since stateful and stateless behavior differ significantly.' },
+          ],
+        },
       ],
         lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
       { title: 'Assessment and next steps', lessons: ['Assessment on MCP concepts'] },
