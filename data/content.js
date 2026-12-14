@@ -5403,7 +5403,7 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Что значит быть fluent с AI',
-              d: 'AI Fluency — это практические skills, knowledge, insights и values, которые помогают работать с AI-системами effectively, efficiently, ethically и safely.\nРечь не о знании одного инструмента, а об умении взаимодействовать с AI в целом — четыре «E/S» спрашивают именно набором.',
+              d: 'AI Fluency — это практические skills, knowledge, insights и values, которые помогают работать с AI-системами effectively, efficiently, ethically и safely.\nЭто не знание одного инструмента, а умение взаимодействовать с AI в целом.',
             },
             {
               t: 'Три способа работы с AI',
