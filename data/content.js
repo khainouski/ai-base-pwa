@@ -5433,6 +5433,66 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which mode treats AI as a creative thinking and task execution partner?', a: 'Augmentation.' },
           ],
         },
+        {
+          lesson: 'The 4D Framework',
+          points: [
+            {
+              t: 'Четыре компетенции — 4Ds',
+              d: 'В основе AI Fluency четыре core competencies, «4Ds»: Delegation, Description, Discernment и Diligence.',
+            },
+            {
+              t: 'Delegation',
+              d: 'Обдуманно решать, какую работу делать с AI, а какую — самому.',
+            },
+            {
+              t: 'Description',
+              d: 'Ясно и эффективно общаться с AI-системами.',
+            },
+            {
+              t: 'Discernment',
+              d: 'Критически оценивать выводы и поведение AI (outputs and behavior).',
+            },
+            {
+              t: 'Diligence',
+              d: 'Следить, чтобы работа с AI была ответственной.',
+            },
+            {
+              t: 'Как 4D работают вместе',
+              d: 'Компетенции применяются во всех трёх способах работы с AI — Automation, Augmentation и Agency.\nИх развитие готовит к тому, что принесёт дальнейшая эволюция AI, а не только к сегодняшним инструментам.',
+            },
+            {
+              t: 'Key takeaways',
+              d: '• AI Fluency — работа с AI effectively, efficiently, ethically и safely.\n• Три режима: Automation (AI выполняет задачи по инструкциям), Augmentation (партнёрство в мышлении и работе), Agency (вы направляете AI работать самостоятельно, формируя его knowledge и behavior, а не конкретные действия).\n• Четыре компетенции 4D работают во всех трёх режимах и готовят к развитию AI.',
+            },
+            {
+              t: 'Exercise 1: Apply the 4D\'s',
+              d: 'Выбрать сценарий и пройти по 4D: что делегировать, как описать задачу, как оценить результат, что важно для прозрачности и ответственности.\n• Communication project — серия писем для маркетинговой кампании.\n• Research project — анализ большого датасета для статьи (как проверить точность, этика публикации).\n• Creative project — персонажи для истории (что оставить, изменить, выбросить; как указать вклад AI).',
+            },
+            {
+              t: 'Exercise 2: Explore something you love',
+              d: '5–10 минут поговорить с Claude о теме, которую хорошо знаешь и любишь. Замечать моменты, когда Claude усиливает твоё мышление, когда его приходится поправлять и когда твоя экспертиза помогает оценить его ответы.\nКурс советует пробовать упражнения и с другими AI-ассистентами, чтобы почувствовать разницу.',
+            },
+            {
+              t: 'Exercise 3: Learn something new',
+              d: '5–10 минут попросить Claude научить незнакомой теме, не думая о «правильном» prompting. Замечать полезные объяснения, конкретные примеры, естественные ответы на вопросы — и места, которые хочется перепроверить.\nСравнить с разговором о знакомой теме.',
+            },
+            {
+              t: 'Reflection',
+              d: 'Какая из 4D уже сильная, а какую надо развивать? Где недавно помог бы фреймворк? Какие навыки 4D больше всего усилят твою работу или проекты?',
+            },
+            {
+              t: 'What\'s next',
+              d: 'Дальше Deep Dive 1 «What is Generative AI?» — два технических урока: как устроен современный AI, чем он отличается от прежних технологий, его возможности и ограничения. Это особенно укрепит Delegation.',
+            },
+          ],
+          check: [
+            { q: 'What are the 4Ds of AI Fluency?', a: 'Delegation, Description, Discernment, and Diligence.' },
+            { q: 'Which competency is about deciding what work to do with AI vs. yourself?', a: 'Delegation.' },
+            { q: 'What is the difference between Discernment and Diligence?', a: 'Discernment is critically evaluating AI outputs and behavior; Diligence is ensuring you interact with AI responsibly.' },
+            { q: 'In which ways of working with AI do the 4Ds apply?', a: 'In all three: Automation, Augmentation, and Agency.' },
+            { q: 'Which competency does Deep Dive 1 "What is Generative AI?" especially strengthen?', a: 'Delegation.' },
+          ],
+        },
       ],
         lessons: ['Why do we need AI Fluency?', 'The 4D Framework'] },
       { title: 'Deep Dive 1: What is Generative AI?', lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
