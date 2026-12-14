@@ -8469,9 +8469,6 @@ def fetch_doc(doc_id: str) -> str:
         lessons: [
         'Final Assessment',
       ] },
-      { title: 'Wrapping up!', share: '0%', lessons: [
-        'Course Wrap Up',
-      ] },
     ],
   }),
   'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки.', {
@@ -8586,9 +8583,6 @@ def fetch_doc(doc_id: str) -> str:
       ] },
       { title: 'Final assessment', lessons: [
         'Final assessment quiz',
-      ] },
-      { title: 'Wrapping up!', lessons: [
-        'Course Wrap Up',
       ] },
     ],
   }),
@@ -9053,7 +9047,6 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Assessment on MCP concepts'] },
-      { title: 'Wrapping up', lessons: ['About this course'] },
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
