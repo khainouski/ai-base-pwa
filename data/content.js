@@ -8937,6 +8937,52 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which MCP features break when stateless_http or json_response is set to true?', a: 'Server-initiated requests (sampling/Create Message, List Roots) and notifications (progress, logging, initialized, cancelled).' },
           ],
         },
+        {
+          lesson: 'StreamableHTTP in depth',
+          points: [
+            {
+              t: 'Ревизия 2026-07-28: без handshake и session ID',
+              d: 'Ревизия спецификации MCP 2026-07-28 убирает initialize handshake и session ID, описанные в уроке. Серверы и клиенты на версии 1 MCP Python SDK, которую использует курс, по-прежнему работают так.',
+            },
+            {
+              t: 'The Core Problem — основная проблема',
+              d: 'Sampling, notifications и logging требуют, чтобы сервер сам начинал запросы к клиенту, а HTTP задуман для запросов клиента к серверу. StreamableHTTP обходит это хитрым приёмом через Server-Sent Events (SSE).',
+            },
+            {
+              t: 'Initial Connection Setup — начало соединения',
+              d: '1. Клиент шлёт Initialize Request.\n2. Сервер отвечает Initialize Result со специальным заголовком mcp-session-id.\n3. Клиент шлёт Initialized Notification с этим session ID.\nSession ID уникально идентифицирует клиента и обязателен во всех следующих запросах.',
+            },
+            {
+              t: 'The SSE Workaround — обход через SSE',
+              d: 'После инициализации клиент делает GET-запрос и открывает SSE-соединение — долгоживущий HTTP-ответ, через который сервер может в любой момент стримить сообщения клиенту.\nЭто и есть ключ к общению сервер → клиент: через этот постоянный канал сервер шлёт запросы, уведомления и прочее.',
+              off: true,
+            },
+            {
+              t: 'Tool Calls and Dual SSE Connections — два SSE-соединения',
+              d: 'При вызове tool возникают два отдельных SSE-соединения:\n• Primary SSE Connection — для запросов сервера, открыто бессрочно;\n• Tool-Specific SSE Connection — создаётся на каждый вызов tool и закрывается автоматически, когда отправлен tool result.',
+              off: true,
+            },
+            {
+              t: 'Message Routing — что по какому каналу',
+              d: '• Progress notifications — через primary SSE connection;\n• Logging messages и tool results — через tool-specific SSE connection.',
+              off: true,
+            },
+            {
+              t: 'Configuration Flags That Break the Workaround',
+              d: 'stateless_http и json_response. Если поставить True, обход через SSE может сломаться. Иногда их включать нужно, но тогда урезается функциональность MCP, зависящая от общения сервер → клиент.',
+            },
+            {
+              t: 'Key Takeaways — итог',
+              d: 'StreamableHTTP сложнее других транспортов, потому что обходит ограничения HTTP. Обход через SSE даёт полный MCP поверх HTTP, но для отладки и оптимизации надо понимать модель с двумя соединениями.\nПомни: session ID обязателен во всех запросах после инициализации, а несколькими SSE-соединениями система управляет сама.',
+            },
+          ],
+          check: [
+            { q: 'How does StreamableHTTP let the server send messages to the client?', a: 'Through a Server-Sent Events (SSE) connection: the client opens a long-lived GET response that the server streams messages over.' },
+            { q: 'What is the mcp-session-id header and when is it needed?', a: 'Returned by the server in the Initialize Result; it uniquely identifies the client and must be included in all requests after initialization.' },
+            { q: 'What two SSE connections exist during a tool call, and what goes over each?', a: 'Primary (open indefinitely; server-initiated requests and progress notifications) and tool-specific (closes after the tool result; logging messages and the tool result).' },
+            { q: 'Which configuration flags can break the SSE workaround?', a: 'stateless_http=True and json_response=True.' },
+          ],
+        },
       ],
         lessons: ['JSON message types', 'The STDIO transport', 'The StreamableHTTP transport', 'StreamableHTTP in depth', 'State and the StreamableHTTP transport'] },
       { title: 'Assessment and next steps', lessons: ['Assessment on MCP concepts'] },
