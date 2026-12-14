@@ -5397,7 +5397,44 @@ def fetch_doc(doc_id: str) -> str:
     share: { value: '0%', note: 'ни один термин курса (4D, Discernment, Diligence) в Exam Guide не встречается' },
     curriculum: [
       { title: 'Introduction to AI Fluency', lessons: ['Introduction to AI Fluency'] },
-      { title: 'The AI Fluency Framework', lessons: ['Why do we need AI Fluency?', 'The 4D Framework'] },
+      { title: 'The AI Fluency Framework', notes: [
+        {
+          lesson: 'Why do we need AI Fluency?',
+          points: [
+            {
+              t: 'Что значит быть fluent с AI',
+              d: 'AI Fluency — это практические skills, knowledge, insights и values, которые помогают работать с AI-системами effectively, efficiently, ethically и safely.\nРечь не о знании одного инструмента, а об умении взаимодействовать с AI в целом — четыре «E/S» спрашивают именно набором.',
+            },
+            {
+              t: 'Три способа работы с AI',
+              d: 'Урок вводит три режима взаимодействия человека с AI: Automation, Augmentation и Agency. Они различаются тем, кто ведёт работу и насколько AI самостоятелен.',
+            },
+            {
+              t: 'Automation',
+              d: 'AI выполняет конкретные задачи по вашим инструкциям. Вы говорите, что сделать, — AI делает.',
+            },
+            {
+              t: 'Augmentation',
+              d: 'Вы и AI работаете вместе как партнёры — и в творческом мышлении, и в выполнении задач. Результат рождается в диалоге, а не по одной команде.',
+            },
+            {
+              t: 'Agency',
+              d: 'Вы настраиваете AI так, чтобы он работал самостоятельно от вашего имени. Вы задаёте ему знания и модели поведения (knowledge and behavior patterns), а не выдаёте отдельные задачи.',
+            },
+            {
+              t: 'Основа курса',
+              d: 'Курс построен на The AI Fluency Framework Рика Дакана (Rick Dakan) и Джозефа Феллера (Joseph Feller), сделан вместе с Anthropic, лицензия CC BY-NC-SA 4.0.',
+            },
+          ],
+          check: [
+            { q: 'What is AI Fluency?', a: 'Practical skills, knowledge, insights, and values for interacting with AI effectively, efficiently, ethically, and safely.' },
+            { q: 'What are the three ways people engage with AI?', a: 'Automation, Augmentation, and Agency.' },
+            { q: 'How does Agency differ from Automation?', a: 'In Automation the AI completes specific tasks on your instructions; in Agency you configure the AI to work independently on your behalf, setting its knowledge and behavior patterns instead of giving specific tasks.' },
+            { q: 'Which mode treats AI as a creative thinking and task execution partner?', a: 'Augmentation.' },
+          ],
+        },
+      ],
+        lessons: ['Why do we need AI Fluency?', 'The 4D Framework'] },
       { title: 'Deep Dive 1: What is Generative AI?', lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
       { title: 'Delegation', lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
       { title: 'Description', lessons: ['A closer look at Description'] },
