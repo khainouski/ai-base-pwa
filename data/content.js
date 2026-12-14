@@ -9012,6 +9012,10 @@ def fetch_doc(doc_id: str) -> str:
               d: 'json_response=True проще: отключает стриминг ответов на POST. Вместо нескольких SSE-сообщений во время работы tool приходит только финальный результат обычным JSON.\nБез стриминга: нет промежуточного progress, нет логов во время выполнения — только итоговый tool result.',
             },
             {
+              t: 'Polling vs SSE vs WebSocket',
+              d: 'Не из урока — дополнение по твоей просьбе.\n• Polling — клиент сам периодически шлёт HTTP-запросы «есть новое?». Просто и работает везде, но обновления приходят с задержкой, а пустые запросы тратят ресурсы.\n• SSE (Server-Sent Events) — один долгоживущий HTTP-ответ, по которому сервер стримит события клиенту. Только в одну сторону: сервер → клиент; клиент отвечает отдельными запросами. Именно это использует StreamableHTTP (GET SSE и стриминг ответов на POST).\n• WebSocket — постоянное двунаправленное соединение (после HTTP Upgrade): обе стороны шлют сообщения когда угодно. Среди стандартных транспортов MCP его нет — там stdio и Streamable HTTP.',
+            },
+            {
               t: 'When to Use These Flags — когда включать',
               d: 'Stateless HTTP: нужен horizontal scaling с load balancer; не нужно общение сервер → клиент; tools не используют sampling; хочется минимизировать накладные расходы на соединения.\nJSON response: стриминг не нужен; предпочитаешь простые HTTP-ответы без стриминга; интеграция с системами, которые ждут обычный JSON.',
             },
@@ -9024,6 +9028,7 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why does horizontal scaling behind a load balancer cause problems for a stateful StreamableHTTP server?', a: 'The client\'s GET SSE connection and its POST requests may hit different instances, so e.g. sampling would require coordination between servers.' },
             { q: 'What do you lose with stateless_http=True, and what do you gain?', a: 'Lose: session IDs, server-to-client requests, sampling, progress reports, subscriptions. Gain: no initialization handshake required.' },
             { q: 'What does json_response=True change?', a: 'It disables streaming of POST responses — only the final tool result as plain JSON, no intermediate progress or logs.' },
+            { q: 'How do polling, SSE and WebSocket differ?', a: 'Polling: the client repeatedly asks the server for updates. SSE: one long-lived HTTP response streaming server→client only (used by StreamableHTTP). WebSocket: a persistent full-duplex connection where both sides send anytime (not a standard MCP transport).' },
             { q: 'When should you use stateless HTTP?', a: 'When you need horizontal scaling with load balancers and don\'t need server-to-client communication or sampling.' },
             { q: 'You develop locally on stdio but will deploy on HTTP. What should you do?', a: 'Test with the same transport (and flags) you\'ll use in production, since stateful and stateless behavior differ significantly.' },
           ],
