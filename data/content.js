@@ -10219,6 +10219,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How do subagents help save context?', a: 'They have a separate context window and return only a summary to the main agent.' },
           ],
         },
+        {
+          lesson: 'Code review',
+          points: [
+            {
+              t: 'Проверяй дважды',
+              d: 'Summary Claude может быть правдой и всё равно умолчать о важных изменениях. А сессия, которая писала код, — не лучший его судья. Поэтому: сначала сам читаешь diff, потом Claude делает review из чистого контекста.',
+            },
+            {
+              t: 'Read the diff — /diff',
+              d: 'Показывает незакоммиченные изменения по файлам (и что изменил каждый ход Claude). Новые неотслеживаемые файлы видны без строк — открой в редакторе. /diff и /code-review работают через git; нет git — попроси Claude создать репозиторий и сделать первый коммит.\nКаждый раз ищи три вещи:\n• изменения, которых не просил (config, переписанный helper);\n• ослабленные тесты (skip, удалены, ослаблены до прохождения);\n• новые пакеты и захардкоженные значения (зависимость ради одной функции, ключ в коде).\nПример урока: в задаче про валидацию формы 3 из 8 файлов требовали внимания — ослабленный тест, новый пакет и захардкоженный API_URL.',
+            },
+            {
+              t: 'Откат — /rewind',
+              d: '/rewind или Esc дважды на пустом промпте → выбрать промпт → «Restore code and conversation». Откатывает файлы, которые Claude правил своими инструментами (и последующие изменения в них от shell-команд), но не то, что сделали только shell-команды, например установку пакета.',
+            },
+            {
+              t: 'Second opinion — /code-review',
+              d: 'Запускает review из чистого контекста, без истории сессии. Только сообщает, ничего не правит без просьбы. Идёт в фоне от секунд до минут и расходует лимит — используй для изменений, которые этого стоят.\n/code-review low — только самые уверенные находки, меньше ложных тревог; /code-review high — шире сеть, но больше сомнительного. Уровень запоминается.\nМожно и словами: «Review the changes you just made. Report problems; don\'t fix anything yet.»',
+            },
+            {
+              t: 'Три кучки для находок',
+              d: '• Fix now — проблема реальная и важная (ослабленный тест, захардкоженный localhost).\n• Ask why — не можешь подтвердить или выглядит странно: процитируй находку и попроси перепроверить (reviewer утверждал, что trim() нет, а он есть).\n• Leave it — реальная, но мелкая: собрать с другими на потом (hex-цвет вместо CSS-переменной).\nПрося фикс, проси доказательство: «исправь и покажи вывод тестов». Если фикс разросся — review ещё раз.',
+            },
+            {
+              t: 'Когда делать обе проверки',
+              d: 'Однострочное изменение — хватит взгляда на diff. Обе проверки — когда изменение слишком большое, чтобы держать в голове; трогает чувствительное или разрушительное; передаётся коллеге.\nClaude Code Review — отдельный продукт для команд (findings в pull requests на GitHub), к уроку не относится.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• /diff — что реально изменилось?\n• /code-review — что видит свежий взгляд?\n• Fix / Ask why / Leave — что делать с находкой?\n• /rewind — как откатить?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Не верь summary на слово: читай diff, проси review из чистого контекста и требуй доказательств к каждому фиксу. Повторяющиеся замечания — превращай в правило в CLAUDE.md.',
+            },
+          ],
+          check: [
+            { q: 'Why should you read the diff even if Claude\'s summary is true?', a: 'A true summary can still omit changes worth scrutinizing, and the session that wrote the code is not the best judge of it.' },
+            { q: 'What three things should you look for in every diff?', a: 'Changes you didn\'t ask for, weakened tests, and new packages or hard-coded values.' },
+            { q: 'What does /rewind not roll back?', a: 'Files changed only by shell commands, such as a package install.' },
+            { q: 'Why does /code-review give a better second opinion than the current session?', a: 'It starts from a clean context without the session\'s history and decisions.' },
+            { q: 'What are the three piles for review findings?', a: 'Fix now, ask why, leave it.' },
+            { q: 'What is the difference between /code-review low and high?', a: 'Low reports only the most certain findings (fewer false alarms); high casts a wider net and may include less certain ones.' },
+          ],
+        },
       ],
         lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
       { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
