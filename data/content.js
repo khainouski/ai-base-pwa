@@ -5840,39 +5840,16 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'What is Claude?',
           points: [
             {
-              t: 'Claude — AI-ассистент, а не просто чатбот',
-              d: 'AI-ассистент для жизни и работы — thinking partner (партнёр по мышлению): помогает разбирать сложные задачи, а не только отвечает на простые вопросы.\nВ основе — Constitutional AI: Claude обучен следовать принципам, избегать токсичных и дискриминирующих ответов, не помогать в незаконном и неэтичном и вести себя безопасно и прозрачно.',
-            },
-            {
-              t: 'Steerable (управляемый)',
-              d: 'Claude можно направлять: задать личность, тон и поведение. Клиенты отмечают, что с ним проще общаться, он реже выдаёт вредное и быстрее даёт нужный результат.',
-            },
-            {
-              t: 'Что Claude умеет',
-              d: '• Writing (тексты) — письма, посты, отчёты; итерации по структуре и тону.\n• Research and analysis (исследование и анализ) — загружаешь документы, Claude помогает разобраться. Context window — 200K+ токенов (~500 страниц), до 1M на платных планах с поддерживаемыми моделями.\n• Coding (код) — одна из главных сильных сторон: писать, отлаживать, объяснять код на разных языках.\n• Problem-solving (рассуждения) — Claude может ответить сразу или сначала подумать: это Thinking, пошаговый разбор сложной задачи.\n• Learning (обучение) — подстраивается под твой темп; можно попросить направлять рассуждение, а не давать готовый ответ.',
-            },
-            {
-              t: 'Где доступен',
-              d: 'Приложения Claude есть на всех планах: Free, Pro, Max, Ultra, Team, Enterprise. Web, desktop и mobile; разговоры, проекты, память и настройки синхронизируются между устройствами.',
+              t: 'Thinking и Effort',
+              d: 'Claude может ответить сразу или сначала подумать: Thinking — пошаговый разбор сложной задачи. Глубину размышлений задаёт Effort.',
             },
             {
               t: 'Интерфейсы Claude',
-              d: '• Claude.ai (+ desktop и mobile) — основной: разговоры, тексты, исследования, анализ, файлы. Фокус этого курса.\n• Claude Code — agentic coding tool: сам правит файлы, запускает команды, делает коммиты.\n• Claude Tag — Claude в Slack: чат в шапке или упоминание в треде, поиск по каналам, личкам и файлам.\n• Claude Design — из описания, скетча или скриншота делает интерактивный прототип интерфейса.\n• Claude for Microsoft 365 — сайдбар в Excel, PowerPoint, Word и Outlook.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Claude.ai — поговорить и создать.\n• Claude Code — работа с кодом и файлами.\n• Claude Tag — Claude в Slack.\n• Claude Design — прототип интерфейса.\n• Claude for Microsoft 365 — внутри офисных документов.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Claude — один и тот же «интеллект» в разных интерфейсах: выбираешь тот, что подходит под задачу.',
+              d: '• Claude.ai (+ desktop и mobile) — разговоры, тексты, анализ, файлы.\n• Claude Code — код и файлы.\n• Claude Tag — Claude в Slack.\n• Claude Design — прототип интерфейса.\n• Claude for Microsoft 365 — внутри офисных документов.\nОдин и тот же «интеллект» — выбираешь интерфейс под задачу.',
             },
           ],
           check: [
-            { q: 'What is Constitutional AI?', a: 'Claude\'s training approach: guided by principles to avoid harmful, toxic, or unethical outputs, align with human values, and operate transparently.' },
-            { q: 'What does it mean that Claude is steerable?', a: 'It can take direction on personality, tone, and behavior.' },
-            { q: 'How large is Claude\'s context window?', a: '200K+ tokens (about 500 pages); up to 1M tokens on Pro, Max, Ultra, Team, and Enterprise plans with supported models.' },
-            { q: 'What is Thinking?', a: 'Claude\'s ability to reason step by step before answering instead of responding near-instantly.' },
+            { q: 'What is Thinking?', a: 'Claude reasons step by step before answering a complex problem; depth is set by Effort.' },
             { q: 'Which interface brings Claude into Slack?', a: 'Claude Tag.' },
           ],
         },
@@ -5880,44 +5857,26 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Your first conversation with Claude',
           points: [
             {
-              t: 'Что изменилось с видео (декабрь 2025)',
-              d: '• Меню «Use style» убрали; большинство инструментов — под кнопкой + в поле сообщения (подключённые connectors могут быть в Plugins).\n• Переключателя web search нет: Claude ищет сам, когда это полезно (в Team и Enterprise — если Owner включил).\n• Глубину размышлений задаёт Effort (клик по имени модели); на новых моделях thinking всегда включён. Модель можно сменить посреди чата.',
-            },
-            {
-              t: 'Как говорить с Claude',
-              d: 'Как с коллегой: естественно, кратко, разговорно. Claude приносит интеллект, а ты — контекст и экспертизу, которые делают работу осмысленной.',
-            },
-            {
               t: 'Хороший промпт — три части',
-              d: '• Setting the stage (задать сцену) — твоя роль, цели и контекст.\n• Defining the task (определить задачу) — какое действие нужно: написать, проанализировать, построить.\n• Specifying rules (задать правила) — стиль, тон, формат, примеры.\nНапример: «Я backend-разработчик, готовлю ревью для команды (сцена). Найди проблемы в этом PR (задача). Списком, по важности, кратко (правила)». Схема взята из 4D Framework курса AI Fluency.',
+              d: '• Setting the stage (задать сцену) — твоя роль, цели и контекст.\n• Defining the task (определить задачу) — какое действие нужно.\n• Specifying rules (задать правила) — стиль, тон, формат, примеры.\nНапример: «Я backend-разработчик, готовлю ревью для команды (сцена). Найди проблемы в этом PR (задача). Списком, по важности, кратко (правила)».',
+            },
+            {
+              t: 'Adding context (добавить контекст)',
+              d: 'Говори с Claude как с коллегой: он приносит интеллект, ты — контекст и экспертизу. Загруженные файлы (текст и картинки) Claude учитывает в ответе.',
+            },
+            {
+              t: 'Iterating (итерации)',
+              d: '• Follow-up — уточнить: «раскрой второй пункт».\n• Feedback — что понравилось и что нет: «слишком формально».\n• Redirect or restart — вернуть в русло или начать новый чат, чтобы сбросить контекст.',
             },
             {
               t: 'Как запомнить',
               d: '• Stage — Кто я и зачем?\n• Task — Что сделать?\n• Rules — Как и в каком виде?',
             },
-            {
-              t: 'Adding context (добавить контекст)',
-              d: 'Загруженные файлы Claude учитывает в ответе — это короткий путь к пониманию задачи. Он читает текст и визуальное (картинки, графики): PDF, DOCX, CSV, TXT, PNG, JPEG. Например, загрузить код и попросить найти баги.\nInstructions в Settings — пожелания, которые применяются к каждому разговору.',
-            },
-            {
-              t: 'Iterating (итерации)',
-              d: '• Follow-up — уточнить: «раскрой второй пункт», «короче».\n• Feedback — сказать, что понравилось и что нет: «слишком формально».\n• Redirect or restart — вернуть в нужное русло или начать новый чат, чтобы сбросить контекст.\nИконка карандаша — отредактировать своё сообщение и отправить заново.',
-            },
-            {
-              t: 'Personalizing (персонализация)',
-              d: '• Memory (память) — сама запоминает роль, предпочтения, решения и стиль работы между чатами. Включается в Settings → Memory, переключатель «Generate memory from chats»; там же можно посмотреть и удалить. В Team и Enterprise может управляться организацией.\n• Skills (навыки) — переиспользуемые инструкции для конкретных задач и процессов; Claude применяет их сам, когда они к месту.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Настоящая сила Claude — в продолжающемся диалоге, а не в разовых промптах.',
-            },
           ],
           check: [
-            { q: 'What are the three elements of a good prompt in Claude 101?', a: 'Setting the stage (role, objectives, context), defining the task (the action you want), and specifying rules (style, tone, examples).' },
-            { q: 'How should you talk to Claude?', a: 'Like a coworker: naturally, concisely, and conversationally.' },
-            { q: 'Where do you set preferences that apply to every conversation?', a: 'In Settings → Instructions.' },
-            { q: 'What are three ways to iterate when the first response is not right?', a: 'Ask follow-up questions, provide feedback, or redirect/restart (also edit the prompt with the pencil icon).' },
-            { q: 'What is the difference between Memory and Skills?', a: 'Memory automatically saves context from conversations (role, preferences, decisions); Skills are reusable instructions for specific tasks and workflows.' },
+            { q: 'What are the three elements of a good prompt in Claude 101?', a: 'Setting the stage, defining the task, specifying rules.' },
+            { q: 'What are three ways to iterate when the first response is not right?', a: 'Follow-up, feedback, redirect or restart.' },
+            { q: 'Why start a new chat when a conversation goes off track?', a: 'To reset the context.' },
           ],
         },
         {
@@ -5925,39 +5884,31 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Частые проблемы и как их чинить',
-              d: '• Слишком общий ответ — мало контекста. Добавь аудиторию, роль, ограничения.\n• Слишком длинно или коротко — Claude угадывает длину. Скажи явно: «два абзаца», «до 100 слов».\n• Не тот формат — покажи пример или опиши структуру: «списком с жирными заголовками».\n• Уверенно, но неверно — Claude иногда выдаёт правдоподобные ошибки, особенно в фактах и нишевых темах. Проверяй ключевые факты, проси источники и уровень уверенности, используй web search.\n• Не тот тон — по умолчанию Claude вежливо-профессиональный. Опиши тон словами или дай пример текста.',
+              d: '• Слишком общий ответ — мало контекста: добавь аудиторию, роль, ограничения.\n• Слишком длинно или коротко — скажи явно: «два абзаца», «до 100 слов».\n• Не тот формат — покажи пример или опиши структуру.\n• Уверенно, но неверно — проверяй ключевые факты, проси источники и уровень уверенности.\n• Не тот тон — опиши тон словами или дай пример текста.',
+            },
+            {
+              t: 'Iteration mindset (настрой на итерации)',
+              d: 'Первый ответ — черновик. Давай конкретный feedback: не «короче», а «убери первые два абзаца, вывод сделай про действия». Разговор ушёл не туда — иногда быстрее новый чат с ясным промптом.',
+            },
+            {
+              t: 'Явные критерии и примеры (не из курса, Exam 4.1–4.2)',
+              d: '• Вместо «будь внимательнее» — явный критерий: «помечай только суммы больше $10 000 без номера договора».\n• Few-shot: 2–3 примера нужного формата и спорных случаев работают лучше, чем длинное описание.',
+            },
+            {
+              t: 'Evals (оценки)',
+              d: 'Систематическая проверка Claude на твоих задачах: собрать 5–10 своих примеров → написать test prompts → сравнить с твоими результатами → поправить промпты, отметить, где нужна проверка человеком.\nНе из курса (Exam 5.5): общая точность может прятать провалы по отдельным типам задач — смотри результаты по типам, сомнительное отдавай человеку.',
             },
             {
               t: 'Как запомнить',
               d: '• Generic — добавь контекст.\n• Length — назови длину.\n• Format — покажи пример.\n• Wrong facts — проверь и попроси источники.\n• Tone — опиши тон.',
             },
-            {
-              t: 'Iteration mindset (настрой на итерации)',
-              d: 'Первый промпт редко даёт идеальный результат — это начало разговора, а не разовый запрос.\n• Первый ответ — черновик: посмотри, что работает, и уточни.\n• Давай конкретный feedback: не «короче», а «убери первые два абзаца, вывод сделай про действия».\n• Если разговор ушёл не туда, иногда быстрее начать новый чат с более ясным промптом.',
-            },
-            {
-              t: 'AI Fluency и 4D',
-              d: 'AI Fluency — умение эффективно работать с AI, то есть не знание кнопок, а суждение, как использовать AI в разных ситуациях. Основа — 4D: Delegation, Description, Discernment, Diligence.\nСхема промпта из прошлого урока — это Description, а приёмы исправления выше — Discernment и Diligence.',
-            },
-            {
-              t: 'Evals (оценки)',
-              d: 'Систематическая проверка, насколько хорошо Claude справляется с твоими конкретными задачами. Помогает понять, где Claude приносит больше пользы, где нужен контекст и примеры, и когда можно доверять результату в повторяющихся задачах.',
-            },
-            {
-              t: 'Простой eval — 4 шага',
-              d: '• Gather examples — собрать 5–10 своих примеров задачи (письма, отчёты, анализы).\n• Create test prompts — написать промпты, которые должны дать похожий результат.\n• Compare outputs — сравнить с твоими: есть ли ключевое, подходит ли тон, чего не хватает.\n• Refine — поправить промпты, добавить примеры, отметить, где нужна проверка человеком.\nНапример, с данными: взять датасет, который анализировал сам, и сравнить — Claude может дать верные числа, но упустить общие закономерности.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Плохой ответ — повод уточнить промпт, а не бросить задачу. А чтобы понять, подходит ли Claude для твоей работы, проверь его на своих же примерах.',
-            },
           ],
           check: [
-            { q: 'Claude\'s response is too generic. What is the likely cause and fix?', a: 'The prompt lacked context about your situation; add details about audience, role, or constraints.' },
-            { q: 'Claude didn\'t follow your format. What should you do?', a: 'Show, don\'t just tell: provide an example of the format or describe the structure explicitly.' },
-            { q: 'How should you handle confident-sounding information that may be wrong?', a: 'For high-stakes work, verify key facts independently, ask Claude to cite sources or indicate confidence, and use web search.' },
-            { q: 'What are evals?', a: 'Systematic ways to test how well Claude performs on specific tasks that matter to you.' },
-            { q: 'What are the four steps of a simple eval?', a: 'Gather examples, create test prompts, compare outputs, refine your approach.' },
+            { q: 'Claude\'s response is too generic. What is the likely cause and fix?', a: 'Not enough context — add audience, role and constraints.' },
+            { q: 'Claude didn\'t follow your format. What should you do?', a: 'Show an example or describe the structure explicitly.' },
+            { q: 'How should you handle confident-sounding information that may be wrong?', a: 'Verify key facts, ask for sources and confidence level.' },
+            { q: 'Why is "be careful" a weak instruction?', a: 'It is vague; an explicit criterion tells Claude exactly what to flag.' },
+            { q: 'What are the four steps of a simple eval?', a: 'Gather examples, create test prompts, compare outputs, refine.' },
           ],
         },
         {
@@ -5965,43 +5916,20 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Три формы работы (shapes of work)',
-              d: '• Turn by turn (пошагово) — вы с Claude обмениваетесь репликами: спросил, ответил, поправил. Мышление — в самом диалоге.\n• Handing work off (передать работу) — описываешь результат, Claude сам планирует, делает и возвращает готовое.\n• Building software (разработка) — Claude Code работает прямо в кодовой базе: читает, пишет, тестирует, запускает команды.\nГлавный навык урока — понять, какая форма у задачи, ещё до начала.',
-            },
-            {
-              t: 'Где это в приложении',
-              d: 'Если в поле сообщения есть «Chat» и «Cowork» — пошаговая работа в Chat, передача работы в Cowork. Если нет (new Claude experience на Pro, Max, Ultra) — обе формы в любом разговоре, работу передаёшь описанием задачи. В Team и Enterprise решает организация. Разработка — во вкладке Code.\nПередача работы требует платного плана; локальные папки, встроенный браузер и computer use — открытого desktop-приложения.',
-            },
-            {
-              t: 'Turn by turn → Chat',
-              d: 'Когда: каждый ответ меняет следующий вопрос; важно твоё суждение на каждом шаге; задача быстрая. Например, скриншот незнакомого дашборда и «что значат эти метрики?».\nВ desktop-приложении: Quick entry (двойное нажатие Option на Mac), скриншоты и общий доступ к окну, диктовка, desktop connectors.',
-            },
-            {
-              t: 'Handing work off → Cowork',
-              d: 'Когда: много шагов подряд; на выходе готовые файлы в нужной папке; работа охватывает разные инструменты; нужно по расписанию или пока ты занят другим. Например, найти в 50+ документах нужные и сделать сводную записку.\nКонтроль остаётся у тебя: Claude уточняет задачу, показывает план, можно следить и поправлять; важные действия (отправить письмо, поделиться файлом) — после твоего подтверждения.',
-            },
-            {
-              t: 'Что умеет Cowork',
-              d: '• Local folder access — читает папку и сохраняет готовое туда же (Chat отдаёт файлы только как загрузки).\n• Scheduled tasks — задачи по расписанию; выполняются удалённо, даже когда компьютер спит.\n• Subagents — большая задача делится между параллельными фоновыми исполнителями со своим контекстом.\n• Projects — рабочее пространство с файлами, инструкциями и памятью.\n• Browser use (Claude in Chrome) и Computer use — работа с сайтами и самим компьютером, с запросом разрешения.\n• Plugins — готовые наборы skills, connectors и агентов под роль (sales, finance, legal).',
-            },
-            {
-              t: 'Building software → Code tab',
-              d: 'Полноценная среда разработки: visual diffs, встроенный терминал, git для отката.\n• Где работать: Local (папка на компьютере, dev-сервер) или Cloud (GitHub-репозиторий; сессия продолжается, даже если закрыть приложение).\n• Сколько свободы: Manually approve (подтверждаешь каждое изменение), Accept edits (правки файлов применяются сами), Plan (сначала план).',
+              d: '• Turn by turn → Chat — каждый ответ меняет следующий вопрос, важно твоё суждение на каждом шаге.\n• Handing work off → Cowork — много шагов, готовые файлы на выходе, разные инструменты, по расписанию. Большую задачу Cowork делит между параллельными subagents со своим контекстом.\n• Building software → Code tab — Claude Code в кодовой базе.\nГлавный навык — понять форму задачи до начала.',
             },
             {
               t: 'Как запомнить',
-              d: '• Спросить, обсудить, набросать — Chat.\n• Отдать многошаговую задачу с готовым результатом — Cowork.\n• Писать и запускать код — Code tab.',
+              d: '• Спросить, обсудить — Chat.\n• Отдать многошаговую задачу с готовым результатом — Cowork.\n• Писать и запускать код — Code tab.',
             },
             {
               t: 'Основная идея',
-              d: 'Сначала понимаешь, какая форма у работы, — вкладка следует из этого. Многошаговую задачу лучше отдать целиком, а не скармливать вопрос за вопросом.',
+              d: 'Многошаговую задачу лучше отдать целиком, а не скармливать вопрос за вопросом.',
             },
           ],
           check: [
-            { q: 'What are the three shapes of work with Claude on the desktop?', a: 'Working turn by turn, handing work off, and building software with Claude Code.' },
-            { q: 'When should you hand work off instead of working turn by turn?', a: 'When the task has several sequential steps, ends in finished files where you need them, spans your tools, or should run on a schedule or while you do something else.' },
-            { q: 'What is the concrete difference between Cowork and Chat regarding files?', a: 'Cowork reads a local folder and saves finished work back into it; Chat hands finished files back as downloads.' },
-            { q: 'Do scheduled tasks run when your computer is asleep?', a: 'Yes, they run remotely; but tasks that use local files need the desktop app open.' },
-            { q: 'What are the Local and Cloud options in Claude Code?', a: 'Local works with a folder on your computer; Cloud works on a connected GitHub repository in a cloud environment and continues even if you close the app.' },
+            { q: 'What are the three shapes of work with Claude on the desktop?', a: 'Turn by turn, handing work off, building software.' },
+            { q: 'When should you hand work off instead of working turn by turn?', a: 'For many sequential steps with finished files as output, work across tools, or scheduled work.' },
           ],
         },
       ],
@@ -6012,47 +5940,25 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Projects (проекты)',
-              d: 'Отдельные рабочие пространства со своей памятью, историей чатов, базой знаний и инструкциями. Как выделенная среда под конкретное направление работы.\nНужны для постоянной работы, а не разовых вопросов: когда есть материалы, к которым возвращаешься; одинаковые требования к ответам; работа в команде на общей основе.',
+              d: 'Отдельные рабочие пространства со своей памятью, историей чатов, базой знаний и инструкциями. Для постоянной работы, а не разовых вопросов.',
             },
             {
-              t: 'Step 1: Создать проект',
-              d: 'Projects в сайдбаре → «+ New Project» → понятное имя («Q4 Marketing Campaign») → описание → видимость (private или для организации в Claude for Work).\nОписание Claude не видит — оно для тебя и коллег.',
-            },
-            {
-              t: 'Step 2: Project instructions (инструкции)',
-              d: 'Как Claude ведёт себя во всех чатах проекта. Обычно включают: контекст работы, процесс («сначала структура, потом черновик»), тон и стиль, конкретные требования («всегда заканчивай call-to-action»).\nМожно автоматизировать: «когда загружаю транскрипт встречи — делай сводку по шаблону». Работают вместе с личными настройками.',
-            },
-            {
-              t: 'Step 3: Knowledge base (база знаний)',
-              d: 'Документы, на которые Claude опирается во всех чатах проекта, — не нужно загружать их каждый раз. Справа на странице проекта, «Context» или «Files». PDF, DOCX, CSV, TXT, HTML и др.; Google Drive — после подключения и только в private-проектах.\nЧто грузить: гайдлайны и шаблоны, исследования и заметки, примеры работы, техническую документацию. Например, для разработки — ADR, code style и спецификацию API.',
+              t: 'Instructions и Knowledge',
+              d: '• Project instructions — как Claude ведёт себя во всех чатах проекта: контекст, процесс, тон, требования.\n• Knowledge base — документы, на которые Claude опирается во всех чатах (гайдлайны, шаблоны, ADR, спецификации API). Старые документы — старые ответы.',
             },
             {
               t: 'Большие базы знаний — RAG',
-              d: 'Когда база знаний подходит к лимиту context window, Claude перестаёт грузить всё сразу и ищет по файлам проекта только нужное — это Retrieval Augmented Generation. Ёмкость растёт до 10x, качество ответов сохраняется.\nПоэтому важны понятные имена файлов: Claude по ним ищет.',
-            },
-            {
-              t: 'Совместная работа (Team и Enterprise)',
-              d: '• Can view — смотреть, пользоваться знаниями и чатиться, без изменений.\n• Can edit — менять инструкции и знания, управлять участниками.\n• Owner — всё, включая кто видит проект.\nКнопка Share: конкретным людям (появится в «Shared with you») или «Everyone at [организация]» (вкладка «Organization»).',
-            },
-            {
-              t: 'Best practices',
-              d: '• Начинай с узкой задачи, потом расширяй.\n• Держи базу знаний актуальной — старые документы дают старые ответы.\n• Пиши конкретные инструкции.\n• Называй файлы понятно: «Q4-2025-Sales-Report.pdf», а не «report.pdf».\n• Ссылайся на документы по имени: «по нашему Q3 report…».',
+              d: 'Когда база знаний подходит к лимиту context window, Claude перестаёт грузить всё сразу и ищет по файлам только нужное — Retrieval Augmented Generation. Ёмкость растёт до 10x.\nПоэтому важны понятные имена файлов: «Q4-2025-Sales-Report.pdf», а не «report.pdf» — Claude по ним ищет.',
             },
             {
               t: 'Как запомнить',
-              d: '• Instructions — Как Claude должен работать?\n• Knowledge — Что Claude должен знать?\n• Sharing — Кто работает вместе?',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Проект — это один раз настроенный контекст: Claude уже знает материалы и правила, и не нужно объяснять заново в каждом чате.',
+              d: '• Instructions — Как Claude должен работать?\n• Knowledge — Что Claude должен знать?\n• Много файлов — искать, а не грузить всё (RAG).',
             },
           ],
           check: [
-            { q: 'What are Projects in Claude?', a: 'Self-contained workspaces with their own memory, chat histories, knowledge bases, and custom instructions.' },
-            { q: 'Does Claude see the project description?', a: 'No — it is for you and your teammates.' },
-            { q: 'What happens when project knowledge approaches the context window limit?', a: 'Claude switches to RAG: it searches the project files and retrieves only what is relevant, expanding capacity by up to 10x.' },
-            { q: 'What are the three permission levels for a shared project?', a: 'Can view, Can edit, and Owner.' },
-            { q: 'Why should you name project files descriptively?', a: 'Claude uses file names to understand and retrieve the right information.' },
+            { q: 'What are Projects in Claude?', a: 'Workspaces with their own memory, chat history, knowledge base and instructions.' },
+            { q: 'What happens when project knowledge approaches the context window limit?', a: 'Claude switches to RAG: it searches the project files for what is relevant instead of loading everything.' },
+            { q: 'Why should you name project files descriptively?', a: 'Claude uses file names to find the right documents.' },
           ],
         },
         {
@@ -6060,43 +5966,11 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Artifacts (артефакты)',
-              d: 'Результаты работы с Claude: документ, презентация, дизайн, дашборд, прототип. Открываются в отдельном окне рядом с чатом, а не теряются в тексте.\nClaude делает artifact, когда результат самостоятельный — его будут редактировать, переиспользовать, делиться. Можно попросить явно: «Create this as an artifact».\nВсё сохраняется во вкладке Artifacts: чат — где создаёшь, вкладка Artifacts — где живёт результат.',
-            },
-            {
-              t: 'Design, Slides, Docs',
-              d: '• Claude Design — визуальная работа: лендинги, one-pager, макеты, прототипы интерфейсов; можно подключить свой design system и править на холсте.\n• Claude Slides — презентации: план, текст и вёрстка слайдов; показ прямо в Claude или экспорт в PowerPoint, Google Slides, PDF.\n• Claude Docs — living documents (живые документы): пишете вместе, Claude объясняет решения в комментариях, коллеги редактируют одновременно. Графики из connected tools — снимок, а не live feed: для свежих данных попроси обновить.\nДоступны на всех планах, включая Free; в Team и Enterprise может отключить админ. Одно превращается в другое: «сделай из документа презентацию».',
-            },
-            {
-              t: 'Artifact vs file creation',
-              d: 'Кроме Design, Slides и Docs, Claude делает artifact из графика, схемы, интерактивной страницы или рабочего кода — на любом плане.\nFile creation — другое: скачиваемые Word, Excel, PowerPoint, PDF. Разница: artifact открывается и обновляется в Claude и делится ссылкой, а file creation отдаёт файл для других приложений.',
-            },
-            {
-              t: 'Три способа менять artifact',
-              d: '• Edit directly — править самому: текст, слайд, элементы на холсте. Опечатку быстрее исправить руками, чем описывать.\n• Comment for Claude — комментарий на конкретном месте, Claude правит там; в документе @-упоминание — и он объяснит, что изменил.\n• Just ask — попросить в чате, Claude покажет все изменения.\nClaude использует уже имеющийся контекст: файлы, разговор, знания проекта, connected tools.',
-            },
-            {
-              t: 'Sharing (доступ)',
-              d: 'Artifacts приватны, пока не поделишься. Design, Slides, Docs: по имени или email с правами view, comment или edit (у docs — view и edit), или ссылкой для всей организации. Делится только artifact — разговор остаётся приватным.\nPro и Max — приватно или всем по ссылке; Team и Enterprise — внешний доступ решает админ.\nExport: deck → .pptx, Google Slides, .pdf; design → .pptx, .pdf, .html; doc → Google Docs, .docx.',
-            },
-            {
-              t: 'Tips',
-              d: '• Проси результат, а не содержание: не «подведи итоги Q3», а «сделай из итогов Q3 одностраничник для руководства».\n• Будь конкретен в требованиях.\n• Опиши конечного пользователя: «для новых сотрудников» и «для инженеров» дают разное.\n• Лучшие artifacts — в конце разговора, когда Claude уже понял задачу.\n• Данные в графиках не обновляются сами — попроси обновить.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Design — как это выглядит?\n• Slides — как это показать?\n• Docs — как это написать вместе?\n• File creation — нужен файл для другого приложения?',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Artifact — это готовый результат, который живёт отдельно от чата: его можно править, переиспользовать и отдавать коллегам ссылкой.',
+              d: 'Самостоятельный результат — документ, презентация, дизайн, дашборд, прототип — в отдельном окне рядом с чатом. Его можно править, переиспользовать и делиться ссылкой.\nFile creation — другое: скачиваемые Word, Excel, PowerPoint, PDF для других приложений.',
             },
           ],
           check: [
-            { q: 'When does Claude create an artifact?', a: 'When you ask for something that stands on its own — something you will edit, reuse, or share rather than read once — or when you ask explicitly.' },
-            { q: 'What is the difference between an artifact and file creation?', a: 'An artifact opens and updates in Claude and is shared by link; file creation produces a downloadable Word, Excel, PowerPoint, or PDF file.' },
-            { q: 'What are the three ways to change an artifact?', a: 'Edit it directly, comment for Claude, or just ask in the conversation.' },
-            { q: 'Do charts in Claude Docs update automatically from connected tools?', a: 'No — they are a snapshot; ask Claude to refresh them.' },
-            { q: 'When you share an artifact, is the conversation shared too?', a: 'No — only the artifact is shared; the conversation stays private.' },
+            { q: 'What is the difference between an artifact and file creation?', a: 'An artifact opens and updates inside Claude and is shared by link; file creation produces a downloadable file for other apps.' },
           ],
         },
         {
@@ -6104,47 +5978,25 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Skills (навыки)',
-              d: 'Папки с инструкциями, скриптами и ресурсами, которые Claude подгружает по необходимости, чтобы лучше делать специализированные задачи. Как «пакеты экспертизы»: учат делать задачу одинаково каждый раз.\nСоздание Excel, PowerPoint, Word и PDF уже работает на Skills. Например, свой skill может описывать порядок code review в команде.',
-            },
-            {
-              t: 'Два вида Skills',
-              d: '• Anthropic Skills — от Anthropic: создание Excel, Word, PowerPoint, PDF. Claude вызывает их сам, добавлять не нужно.\n• Custom Skills — твои или организации: брендбук для презентаций, формат заметок со встреч, процесс анализа данных.',
-            },
-            {
-              t: 'Как включить',
-              d: 'Доступны на всех планах. Нужно включить Create and edit files (или Code execution and file creation): Skills работают в защищённой sandbox-среде.\nSettings → Capabilities → включить переключатель → открыть свои skills или browse skills. В Team и Enterprise переключателем управляет Owner организации (в Team включено по умолчанию).',
-            },
-            {
-              t: 'Как работают',
-              d: 'Обычно о них не думаешь: Claude сам выбирает skill по запросу («сделай Excel с формулами») и упоминает это в chain of thought. Результат — файл для скачивания или Google Drive.\nЗагруженный файл (.xlsx, .pptx, .docx, .pdf) Claude не правит на месте, а создаёт новую версию.',
+              d: 'Папки с инструкциями, скриптами и ресурсами, которые Claude подгружает по необходимости. Учат делать задачу одинаково каждый раз. Claude сам выбирает skill по запросу.\n• Anthropic Skills — создание Excel, Word, PowerPoint, PDF.\n• Custom Skills — твои или организации: брендбук, формат заметок, порядок code review.',
             },
             {
               t: 'Безопасность',
-              d: 'Skills могут содержать исполняемый код, поэтому: ставь custom skills только из доверенных источников и просматривай их содержимое перед использованием. Встроенные skills тестирует Anthropic. Твои custom skills не видны коллегам, пока не поделишься.',
-            },
-            {
-              t: 'Свой skill через разговор',
-              d: '• Сказать Claude, какой skill нужен: «хочу skill для квартальных отчётов».\n• Ответить на его вопросы: что делает skill, как выглядит хороший результат, когда применять.\n• Загрузить материалы: шаблоны, гайдлайны, хорошие примеры.\n• Сохранить сгенерированный файл кнопкой save — skill появится в списке и будет вызываться сам.\nУлучшать: попросить Claude отредактировать и нажать Update.',
+              d: 'Skills могут содержать исполняемый код и работают в sandbox. Custom skills — только из доверенных источников; просматривай содержимое перед использованием.',
             },
             {
               t: 'Skills vs Projects',
-              d: '• Projects хранят знания (что): спецификации, заметки, исследования — доступны во всех чатах проекта.\n• Skills выполняют задачи (как): шаги, порядок, методология — применяются, когда skill вызван.\nОни дополняют друг друга: skill «подготовка к звонку» может брать профили клиентов из базы знаний проекта.',
+              d: '• Projects хранят знания (что): спецификации, заметки, исследования.\n• Skills выполняют задачи (как): шаги, порядок, методология — грузятся, когда нужны.\nТо же разделение, что в Claude Code: всегда нужное — CLAUDE.md, процедура по требованию — skill.',
             },
             {
               t: 'Как запомнить',
               d: '• Project — Что Claude должен знать?\n• Skill — Как Claude должен делать?',
             },
-            {
-              t: 'Основная идея',
-              d: 'Повторяющийся процесс один раз упаковываешь в skill — и Claude делает его одинаково каждый раз без напоминаний.',
-            },
           ],
           check: [
-            { q: 'What are Skills?', a: 'Folders of instructions, scripts, and resources that Claude loads dynamically to perform specialized tasks in a repeatable way.' },
-            { q: 'What are the two types of Skills?', a: 'Anthropic Skills (built-in, e.g. Excel, Word, PowerPoint, PDF creation) and Custom Skills (created by you or your organization).' },
-            { q: 'What setting must be on for Skills to work, and why?', a: 'Create and edit files (Code execution and file creation), because Skills run in Claude\'s secure sandboxed environment.' },
-            { q: 'What is the easiest way to create a custom Skill?', a: 'Through a conversation with Claude: describe the skill, answer its questions, upload materials, and save the generated file.' },
-            { q: 'What is the difference between Projects and Skills?', a: 'Projects store knowledge Claude references (the what); Skills define processes Claude executes (the how).' },
+            { q: 'What are Skills?', a: 'Folders of instructions, scripts and resources that Claude loads when needed to do specialized tasks consistently.' },
+            { q: 'Why install custom skills only from trusted sources?', a: 'They can contain executable code.' },
+            { q: 'What is the difference between Projects and Skills?', a: 'Projects store knowledge (what); skills perform tasks (how) and load on demand.' },
           ],
         },
       ],
@@ -6154,48 +6006,26 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Connecting your tools',
           points: [
             {
-              t: 'Connectors (коннекторы)',
-              d: 'Дают Claude доступ к инструментам, где лежит твоя работа: таблицам, почте, трекерам. Вместо копипаста спрашиваешь про настоящий файл или тред. Claude может искать, читать и — где разрешено — действовать от твоего имени: создавать задачи, обновлять записи.\nПодключение — вход и проверка прав; отключить можно в любой момент.',
+              t: 'Connectors и MCP',
+              d: 'Connectors дают Claude доступ к инструментам с твоей работой: искать, читать и — где разрешено — действовать от твоего имени. Работают на MCP — едином открытом стандарте подключения AI к приложениям.',
             },
             {
-              t: 'MCP',
-              d: 'Connectors работают на Model Context Protocol — «USB-C для AI»: единый открытый стандарт, через который Claude подключается к разным приложениям. Разработчики могут сделать connector для любого инструмента.',
+              t: 'Два типа',
+              d: '• Web connectors — облачные сервисы (Gmail, Notion, Slack, Linear).\n• Desktop extensions — локально через Claude Desktop: файлы, браузер, нативные приложения.\nВыбор — по тому, где живёт работа.',
             },
             {
-              t: 'Два типа connectors',
-              d: '• Web connectors (веб-коннекторы) — облачные сервисы: Gmail, Notion, Slack, Asana, Linear, Stripe.\n• Desktop extensions (расширения для desktop) — работают локально через Claude Desktop: локальные файлы, управление браузером, нативные приложения на macOS и Windows.\nВыбор зависит от того, где живёт работа: локально — extension, в интернете — web connector.',
-            },
-            {
-              t: 'Connector directory',
-              d: 'Каталог connectors от Anthropic с поиском и фильтрами. В нём connectors, а не приложения: Atlassian покрывает и Jira, и Confluence. Если нужного нет — можно добавить custom connector. Также доступны изнутри Claude и через меню + в чате.',
-            },
-            {
-              t: 'Как подключить',
-              d: '• Web connector: найти в каталоге → Connect (в Team и Enterprise Owner сначала добавляет его для организации) → войти в сервис → проверить и разрешить права → проверить: «Can you access my [tool]?».\n• Desktop extension: установить Claude Desktop → Settings → Extensions → Install → доп. настройка.',
-            },
-            {
-              t: 'Примеры использования',
-              d: '• Трекеры (Jira, Linear, Asana): «какие у меня приоритетные задачи на неделю?», «создай задачу на ревью».\n• Общение (Slack, Gmail): «найди тред про контракт», «что решили вчера по срокам?».\n• Документация (Notion, Drive, Confluence): «что говорит наш style guide о…».\n• Бизнес (Stripe, HubSpot): «покажи тренд выручки за квартал».',
-            },
-            {
-              t: 'Безопасность',
-              d: '• Scoped access — права только нужные, отдельные можно выключать.\n• Claude sees what you see — доступ только к тому, что видишь ты: подключённая почта — это твоя почта, а не CEO.\n• Revocable — отключить можно в любой момент. Custom connectors — только из доверенных источников.',
+              t: 'Безопасность + least privilege',
+              d: '• Scoped access — только нужные права, отдельные можно выключить.\n• Claude sees what you see — подключённая почта — это твоя почта, а не CEO.\n• Revocable — отключить можно в любой момент.\nНе из курса (Exam 2.3): агенту — только нужные tools (4–5, а не 18): лишние путают выбор и расширяют риск.',
             },
             {
               t: 'Как запомнить',
-              d: '• Web connector — работа в интернете?\n• Desktop extension — работа на компьютере?\n• MCP — как всё это подключается?',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Connectors превращают Claude из ассистента, который знает только то, что ты вставил, в коллегу, который работает с твоими настоящими данными.',
+              d: '• Работа в интернете — web connector; на компьютере — desktop extension.\n• Сколько прав? — минимум нужного.',
             },
           ],
           check: [
-            { q: 'What do connectors let Claude do?', a: 'Search, read, and (where permitted) take actions in the tools where your work lives, on your behalf.' },
-            { q: 'What powers connectors?', a: 'The Model Context Protocol (MCP) — a universal open standard, like USB-C for AI.' },
-            { q: 'What are the two types of connectors?', a: 'Web connectors (cloud services) and desktop extensions (local tools via the Claude Desktop app).' },
-            { q: 'Does connecting your work email give Claude access to other people\'s inboxes?', a: 'No — Claude sees only what you have access to.' },
-            { q: 'Why might you not find Jira in the connector directory by name?', a: 'The directory lists connectors, not apps: the Atlassian connector covers both Jira and Confluence.' },
+            { q: 'What powers connectors?', a: 'The Model Context Protocol (MCP).' },
+            { q: 'Does connecting your work email give Claude access to other people\'s inboxes?', a: 'No — Claude sees only what you can see.' },
+            { q: 'Why give an agent 4–5 tools instead of 18?', a: 'Too many tools confuse tool selection and widen the risk; give only what the role needs.' },
           ],
         },
         {
@@ -6203,79 +6033,38 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Enterprise Search',
-              d: 'Отдельный пункт «Ask {Your Org Name}» в сайдбаре — для поиска и сведения знаний, разбросанных по инструментам компании. Как готовый project на всю организацию.\nВ отличие от обычного чата с connectors, заточен под сбор информации: custom instructions настроены командой Anthropic.\nТолько Team и Enterprise; перед использованием настраивает Owner.',
-            },
-            {
-              t: 'Что можно спросить',
-              d: '• Войти в курс дел: «что случилось вчера, пока меня не было?».\n• Политики и процессы: «как подать expense report?».\n• Исследование: «почему клиенты выбирают конкурентов?».\n• Онбординг: «как работает наша система аутентификации?», «какие инструменты для деплоя у инженеров?».\n• Проекты: «какие решения приняли на прошлой встрече руководства?».\nClaude ищет по всем подключённым инструментам (SharePoint, Slack, Gmail, Drive), сводит в один ответ и всегда указывает источники.',
-            },
-            {
-              t: 'Настройка — Owner',
-              d: '«Ask {Org Name}» → «Set up for your org» (или «Disable») → подключить обязательные connectors: Documents (Google Drive или SharePoint) и Chat (Slack или Microsoft Teams); Email — рекомендуется → «+ Add more» → имя (появится как «Ask [Name]») → описание → «Finish set up».',
-            },
-            {
-              t: 'Настройка — пользователь',
-              d: 'Открыть закреплённый проект → пройти onboarding → войти в каждый сервис своим аккаунтом → задавать вопросы. Чем больше connectors, тем полнее ответы; добавить можно позже через «Connect» в разделе Instructions.',
-            },
-            {
-              t: 'Безопасность',
-              d: 'Показывает только то, к чему у тебя уже есть доступ в исходном инструменте. Разговоры приватны, данные не индексируются и не хранятся отдельно.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Owner — подключает инструменты организации.\n• User — входит своими аккаунтами.\n• Claude — ищет везде и указывает источники.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Enterprise Search — это «спросить у всей компании сразу»: вопрос, который раньше задавал коллегам, теперь решается поиском по документам и переписке.',
+              d: '«Ask {Org Name}» — поиск по всем подключённым инструментам компании (Drive, SharePoint, Slack, Gmail) с одним сводным ответом и источниками. Показывает только то, к чему у тебя уже есть доступ в исходном инструменте. Team и Enterprise.',
             },
           ],
           check: [
-            { q: 'What is Enterprise Search?', a: 'An "Ask {Your Org Name}" project for finding and synthesizing knowledge across your company\'s connected tools — like a pre-built project for the whole organization.' },
-            { q: 'Which plans include Enterprise Search, and who must set it up?', a: 'Team and Enterprise; an Owner must complete setup first.' },
-            { q: 'Which connector categories are required during Owner setup?', a: 'Documents (e.g. Google Drive or SharePoint) and Chat (e.g. Slack or Microsoft Teams); Email is recommended but optional.' },
-            { q: 'How does Enterprise Search differ from a regular chat with connectors?', a: 'It is designed specifically for information gathering, using custom instructions configured by Anthropic.' },
-            { q: 'Can Enterprise Search show data you cannot access in the original tool?', a: 'No — it only shows what you already have permission to access; data is not indexed or stored separately.' },
+            { q: 'Can Enterprise Search show data you cannot access in the original tool?', a: 'No — only what you already have access to.' },
           ],
         },
         {
           lesson: 'Research for deep dives',
           points: [
             {
-              t: 'Research (исследование)',
-              d: 'Превращает Claude в систематического исследователя: собирает информацию из многих источников (web и connected integrations), сравнивает точки зрения и сводит в отчёт.\nРаботает agentically: много поисков, которые опираются друг на друга, и Claude сам решает, что искать дальше. Занимает несколько минут и больше. Только платные планы.',
+              t: 'Research — 4 шага',
+              d: 'Agentic-исследование из многих источников (web и connected tools), несколько минут и больше.\n• Plan — разбивает запрос на части.\n• Search — много поисков, каждый зависит от найденного.\n• Synthesize — сводит в структурированный отчёт.\n• Cite — каждое утверждение со ссылкой на источник.',
             },
             {
-              t: 'Как работает — 4 шага',
-              d: '• Plan — с помощью Thinking разбивает запрос на части и планирует, что искать.\n• Search — много поисков, каждый следующий зависит от найденного; закрывает пробелы.\n• Synthesize — сводит найденное (web, Gmail, Calendar, Drive) в структурированный отчёт.\n• Cite — каждое утверждение со ссылкой на источник, легко проверить.',
-            },
-            {
-              t: 'Когда что использовать',
-              d: '• Research — подробный отчёт из многих источников, сравнение конкурентов или вендоров, то, что вручную заняло бы часы. Например, сравнить три облачных провайдера под твою нагрузку.\n• Web search — быстрый конкретный факт из 1–2 источников, скорость важнее полноты.\n• Effort / Thinking — глубокое рассуждение без внешних данных: математика, отладка кода, логика.\n• Enterprise search — внутренние знания компании: политики, процессы, прошлые решения.',
-            },
-            {
-              t: 'Как включить',
-              d: 'Кнопка + внизу слева → Research (подсвечивается) → промпт → Claude работает в фоне и показывает прогресс. Нужен web search; в new Claude experience переключателя нет — Claude ищет сам.',
+              t: 'Когда что',
+              d: '• Один факт — web search.\n• Глубокое рассуждение без внешних данных — Thinking / Effort.\n• Внутренние знания компании — Enterprise search.\n• Отчёт из многих источников — Research.',
             },
             {
               t: 'Хороший Research prompt',
-              d: '• Конкретная цель: не «расскажи про рынок EV», а «ключевые игроки, тренды и проблемы поставок для инвестиционного решения».\n• Структура отчёта: перечисли нужные разделы.\n• Ограничения: бюджет, сроки, география.\n• Попроси Claude сначала помочь сформулировать промпт.\nС интеграциями можно направлять: «возьми контекст из моего Google Drive».',
+              d: 'Конкретная цель («ключевые игроки и риски поставок для инвестиционного решения»), структура отчёта, ограничения (бюджет, сроки, география).',
             },
             {
-              t: 'Как запомнить',
-              d: '• Нужен один факт? — Web search.\n• Нужно подумать? — Thinking.\n• Нужно знание компании? — Enterprise search.\n• Нужен отчёт из многих источников? — Research.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Research — это часы ручного поиска за несколько минут, с источниками; поэтому стоит потратить время на хороший промпт.',
+              t: 'Provenance (не из курса, Exam 5.6)',
+              d: '• Пара «утверждение — источник» сохраняется через всю цепочку агентов, а не теряется при сводке.\n• Источники противоречат — оставить оба значения с атрибуцией, а не выбирать молча.\n• Указывать даты публикации: разница может объясняться временем.',
             },
           ],
           check: [
-            { q: 'How does Research differ from a single web search?', a: 'It works agentically: many searches that build on each other, with Claude deciding what to investigate next, then synthesizing a cited report.' },
-            { q: 'What are the four steps of how Research works?', a: 'Plan the approach (with Thinking), conduct multiple searches, synthesize findings, provide citations.' },
-            { q: 'When should you use web search instead of Research?', a: 'For a quick, specific fact from one or two sources, when speed matters more than comprehensiveness.' },
-            { q: 'When should you use Thinking/effort instead of Research?', a: 'For deep reasoning that does not require external information: math, code debugging, logical analysis.' },
-            { q: 'Name two tips for effective Research prompts.', a: 'Be specific about goals; specify the structure; include constraints; ask Claude to help refine the prompt.' },
+            { q: 'What are the four steps of how Research works?', a: 'Plan, search, synthesize, cite.' },
+            { q: 'When should you use web search instead of Research?', a: 'For a quick specific fact from one or two sources.' },
+            { q: 'Two sources report different values. What should the synthesized report do?', a: 'Keep both values with their sources (and dates) instead of silently picking one.' },
+            { q: 'Name two tips for effective Research prompts.', a: 'A specific goal, the report structure, constraints (any two).' },
           ],
         },
       ],
@@ -6285,70 +6074,27 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Claude in action: use-cases by role',
           points: [
             {
-              t: 'Общие сценарии',
-              d: 'Подходят почти для любой роли:\n• отчёты о статусе проекта для стейкхолдеров;\n• анализ закономерностей в отзывах пользователей;\n• брендбук, упакованный в skill.',
-            },
-            {
-              t: 'Сценарии по ролям',
-              d: '• Sales — battle cards по конкурентам, подготовка к сделкам, отчёты по pipeline.\n• Marketing — анализ кампаний, адаптация контента под разные каналы.\n• Finance — финансовые модели, investment memos, разбор унаследованных таблиц.\n• HR — онбординг-гайды для новых сотрудников.\n• Legal — таймлайны discovery и закономерности в документах.\n• Research — план обзора литературы, перепроверка статистики по сырым данным.',
-            },
-            {
-              t: 'Use Case Gallery',
-              d: 'Каждый сценарий ведёт на пошаговый гайд в Use Case Gallery — там полная коллекция идей под твою работу.',
-            },
-            {
               t: 'Основная идея',
-              d: 'Одни и те же возможности — projects, skills, artifacts, connectors, Research — складываются в готовые сценарии под любую роль. Начни с 2–3, которые можно попробовать сразу.',
+              d: 'Одни и те же возможности — projects, skills, artifacts, connectors, Research — складываются в готовые сценарии под любую роль (пошаговые гайды — в Use Case Gallery).',
             },
           ],
-          check: [
-            { q: 'Name three general professional use cases from the lesson.', a: 'Project status reports, analyzing patterns in user feedback, packaging brand guidelines in a skill.' },
-            { q: 'Where do you find step-by-step guides for use cases?', a: 'In the Use Case Gallery.' },
-            { q: 'Name a finance use case from the lesson.', a: 'Build financial models, draft investment memos, or understand and extend an inherited spreadsheet.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Other ways to work with Claude',
           points: [
             {
-              t: 'Claude — это интеллект, а не одно приложение',
-              d: 'Claude.ai — лишь один способ работать с Claude. Есть специализированные инструменты, которые встречают тебя там, где ты уже работаешь.',
-            },
-            {
-              t: 'Claude Code',
-              d: 'Agentic coding tool в терминале, IDE, браузере и даже Slack: понимает кодовую базу, выполняет команды, ведёт весь процесс разработки естественным языком.\nКогда: фича по описанию (код, тесты, коммиты); отладка по тексту ошибки; разобраться в незнакомом коде; рутина — lint, merge conflicts, release notes.',
-            },
-            {
-              t: 'Claude Tag',
-              d: 'Claude в Slack: тегнуть в любом треде или подтянуть контекст Slack в разговор.\nКогда: черновики ответов и выжимки длинных тредов; подготовка к встрече; онбординг по истории каналов; передать задачу из bug report — Claude запустит сессию Claude Code с этим контекстом.',
-            },
-            {
-              t: 'Claude Design',
-              d: 'Из описания, скетча или скриншота делает интерактивный прототип-artifact: править, делиться, передать в Claude Code. Работает в любом разговоре и во вкладке Artifacts, на всех планах.\nКогда: UI-прототип без кода; сравнить несколько вариантов; итерации по макету; прототип в твоём design system.',
-            },
-            {
-              t: 'Claude for Microsoft 365',
-              d: 'Сайдбар в офисных приложениях, контекст переносится между ними.\n• Excel — разобрать формулы в многолистовой книге, обновить допущения, найти причину #REF! / #VALUE! / циклических ссылок, pivot tables и графики.\n• PowerPoint — из заметок черновик презентации в твоём шаблоне, правка текста и структуры, единое форматирование.\n• Word — черновик в шаблоне команды, правки, работа с tracked changes и комментариями, опора на подключённые источники.\n• Outlook — разбор почты, ответы с учётом тредов и календаря, выжимки длинных цепочек (ставится из Microsoft AppSource).',
-            },
-            {
-              t: 'Claude in Chrome',
-              d: 'Расширение-сайдбар в Chrome: видит, что ты делаешь, и действует в браузере. Выжимки страниц, почта, повторяющиеся формы, тестирование сайтов и многошаговые сценарии, контекст между вкладками (внутренние CRM, дашборды).\nТолько платные планы. Для низкорисковых задач на доверенных сайтах; частота подтверждений зависит от permission mode, высокорисковые сайты недоступны.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Claude.ai — общие задачи, тексты, анализ.\n• Claude Code — код и git.\n• Claude Cowork — многошаговые задачи с файлами.\n• Claude Tag — Slack.\n• Claude Design — прототипы UI.\n• Claude for Microsoft 365 — Excel, PowerPoint, Word, Outlook.\n• Claude in Chrome — браузер.',
+              t: 'Какой инструмент для чего',
+              d: '• Claude.ai — общие задачи, тексты, анализ.\n• Claude Code — код и git (lint, merge conflicts, отладка).\n• Claude Cowork — многошаговые задачи с файлами.\n• Claude Tag — Slack; может передать задачу из bug report в сессию Claude Code.\n• Claude Design — прототипы UI.\n• Claude for Microsoft 365 — Excel, PowerPoint, Word, Outlook.\n• Claude in Chrome — браузер; для низкорисковых задач на доверенных сайтах.',
             },
             {
               t: 'Основная идея',
-              d: 'Не переносить работу к Claude, а взять Claude туда, где работа уже идёт: в терминал, Slack, офисный документ или браузер.',
+              d: 'Не переносить работу к Claude, а взять Claude туда, где работа уже идёт.',
             },
           ],
           check: [
             { q: 'Which tool would you use to fix lint errors and resolve merge conflicts from the terminal?', a: 'Claude Code.' },
-            { q: 'How can Claude Tag hand off a coding task from a Slack bug report?', a: 'Tag Claude in the thread and it can spin up a Claude Code session using the surrounding context.' },
-            { q: 'Which tool helps trace #REF! and circular reference errors in a workbook?', a: 'Claude for Excel.' },
-            { q: 'What does Claude Design produce?', a: 'An interactive UI prototype as an artifact, from a description, sketch, or screenshot.' },
-            { q: 'What does Anthropic recommend about using Claude in Chrome?', a: 'Use it for low-risk tasks on trusted websites; it is only on paid plans and cannot access certain high-risk sites.' },
+            { q: 'How can Claude Tag hand off a coding task from a Slack bug report?', a: 'It starts a Claude Code session with the bug report context.' },
           ],
         },
       ],
