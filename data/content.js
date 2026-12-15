@@ -6006,7 +6006,57 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
-      { title: 'Organizing your work and knowledge', lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
+      { title: 'Organizing your work and knowledge', notes: [
+        {
+          lesson: 'Introduction to projects',
+          points: [
+            {
+              t: 'Projects (проекты)',
+              d: 'Отдельные рабочие пространства со своей памятью, историей чатов, базой знаний и инструкциями. Как выделенная среда под конкретное направление работы.\nНужны для постоянной работы, а не разовых вопросов: когда есть материалы, к которым возвращаешься; одинаковые требования к ответам; работа в команде на общей основе.',
+            },
+            {
+              t: 'Step 1: Создать проект',
+              d: 'Projects в сайдбаре → «+ New Project» → понятное имя («Q4 Marketing Campaign») → описание → видимость (private или для организации в Claude for Work).\nОписание Claude не видит — оно для тебя и коллег.',
+            },
+            {
+              t: 'Step 2: Project instructions (инструкции)',
+              d: 'Как Claude ведёт себя во всех чатах проекта. Обычно включают: контекст работы, процесс («сначала структура, потом черновик»), тон и стиль, конкретные требования («всегда заканчивай call-to-action»).\nМожно автоматизировать: «когда загружаю транскрипт встречи — делай сводку по шаблону». Работают вместе с личными настройками.',
+            },
+            {
+              t: 'Step 3: Knowledge base (база знаний)',
+              d: 'Документы, на которые Claude опирается во всех чатах проекта, — не нужно загружать их каждый раз. Справа на странице проекта, «Context» или «Files». PDF, DOCX, CSV, TXT, HTML и др.; Google Drive — после подключения и только в private-проектах.\nЧто грузить: гайдлайны и шаблоны, исследования и заметки, примеры работы, техническую документацию. Например, для разработки — ADR, code style и спецификацию API.',
+            },
+            {
+              t: 'Большие базы знаний — RAG',
+              d: 'Когда база знаний подходит к лимиту context window, Claude перестаёт грузить всё сразу и ищет по файлам проекта только нужное — это Retrieval Augmented Generation. Ёмкость растёт до 10x, качество ответов сохраняется.\nПоэтому важны понятные имена файлов: Claude по ним ищет.',
+            },
+            {
+              t: 'Совместная работа (Team и Enterprise)',
+              d: '• Can view — смотреть, пользоваться знаниями и чатиться, без изменений.\n• Can edit — менять инструкции и знания, управлять участниками.\n• Owner — всё, включая кто видит проект.\nКнопка Share: конкретным людям (появится в «Shared with you») или «Everyone at [организация]» (вкладка «Organization»).',
+            },
+            {
+              t: 'Best practices',
+              d: '• Начинай с узкой задачи, потом расширяй.\n• Держи базу знаний актуальной — старые документы дают старые ответы.\n• Пиши конкретные инструкции.\n• Называй файлы понятно: «Q4-2025-Sales-Report.pdf», а не «report.pdf».\n• Ссылайся на документы по имени: «по нашему Q3 report…».',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Instructions — Как Claude должен работать?\n• Knowledge — Что Claude должен знать?\n• Sharing — Кто работает вместе?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Проект — это один раз настроенный контекст: Claude уже знает материалы и правила, и не нужно объяснять заново в каждом чате.',
+            },
+          ],
+          check: [
+            { q: 'What are Projects in Claude?', a: 'Self-contained workspaces with their own memory, chat histories, knowledge bases, and custom instructions.' },
+            { q: 'Does Claude see the project description?', a: 'No — it is for you and your teammates.' },
+            { q: 'What happens when project knowledge approaches the context window limit?', a: 'Claude switches to RAG: it searches the project files and retrieves only what is relevant, expanding capacity by up to 10x.' },
+            { q: 'What are the three permission levels for a shared project?', a: 'Can view, Can edit, and Owner.' },
+            { q: 'Why should you name project files descriptively?', a: 'Claude uses file names to understand and retrieve the right information.' },
+          ],
+        },
+      ],
+        lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
       { title: "Expanding Claude's reach", lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
       { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
       { title: 'Conclusion & certificate', lessons: ["What's next?", 'Certificate of completion'] },
