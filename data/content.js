@@ -5462,8 +5462,8 @@ def fetch_doc(doc_id: str) -> str:
               d: 'Генеративный AI создаёт новый контент, а не только анализирует существующий. Например, пишет код по описанию, а не только находит в нём баги.',
             },
             {
-              t: 'LLM',
-              d: 'Large language models (большие языковые модели), например Claude. Их сделали возможными три вещи:\n• transformer architecture — алгоритмический прорыв;\n• огромные обучающие датасеты;\n• мощные вычисления.',
+              t: 'LLM и три опоры (Three pillars)',
+              d: 'Large language models (большие языковые модели), например Claude. Их сделали возможными три опоры:\n• Algorithms (алгоритмы) — neural networks (нейросети) и transformers (архитектура transformer).\n• Data (данные) — статьи и сайты, код и мультимодальный контент (картинки, аудио).\n• Computation (вычисления) — GPU, TPU и вычислительные кластеры.\nНейросети как идея существуют десятилетиями, а прорыв дало сочетание всех трёх.',
             },
             {
               t: 'Как LLM учится',
@@ -5484,7 +5484,7 @@ def fetch_doc(doc_id: str) -> str:
           ],
           check: [
             { q: 'What makes generative AI different from earlier AI?', a: 'It creates new content rather than just analyzing what already exists.' },
-            { q: 'What three developments made LLMs possible?', a: 'Algorithmic breakthroughs like the transformer architecture, vast training datasets, and powerful computing.' },
+            { q: 'What are the three pillars that made LLMs possible?', a: 'Algorithms (neural networks, transformers), Data (articles and websites, code and multimodal content), and Computation (GPUs, TPUs, computing clusters).' },
             { q: 'What is the difference between pre-training and fine-tuning?', a: 'Pre-training learns general knowledge from huge amounts of text; fine-tuning shapes the model into a helpful assistant.' },
             { q: 'What is a context window?', a: 'The amount of text the model can see and use at once.' },
             { q: 'What are emergent capabilities?', a: 'Abilities that were not explicitly trained but appear as models get larger.' },
