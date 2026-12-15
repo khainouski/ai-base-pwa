@@ -10532,7 +10532,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
-    share: { value: '20–35%', note: 'закрывает 3.1, 3.6; частично 1.4, 1.5, 1.7, 3.2–3.4, 4.6, 5.4. Остальное из D3 — в Claude Code 101' },
+    share: { value: '25–40%', note: 'закрывает 3.1, 3.6, 4.6; в конспекте добавлены 1.7 (resume), 5.4 (scratchpad, subagents), 2.5 (Grep/Glob), 3.3, 4.5; частично 1.4, 1.5, 3.2. Остальное из D3 — в Claude Code 101' },
     curriculum: [
       { title: 'Steer the Work', notes: [
         {
@@ -10540,50 +10540,50 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Две привычки для длинных сессий',
-              d: 'Длинная задача (рефакторинг десятка файлов, новая фича) идёт часы. Решают две привычки: scope — очертить работу до старта; steer — направлять по ходу.',
-            },
-            {
-              t: 'Scope: сначала plan mode',
-              d: 'В plan mode Claude исследует код, не правя исходники, и отдаёт план. Читай план внимательно, а не по диагонали: чего-то не хватает — попроси добавить. Итерации по плану быстрее, чем потом разгребать результат.',
+              d: 'Scope — очертить работу до старта; steer — направлять по ходу.\nScope = plan mode: Claude исследует, не правя исходники, и отдаёт план. Читай внимательно; чего-то не хватает — попроси добавить. Итерации по плану дешевле, чем разгребать результат.',
             },
             {
               t: 'Compact с инструкцией',
-              d: '/compact суммирует разговор, делает сводку новым контекстом и удаляет старые сообщения. Риск — важное выпадет, и Claude уйдёт в сторону.\nПоэтому пиши, что сохранить: /compact Focus on the --version flag implementation. Текст после команды определяет, что останется в сводке.',
+              d: '/compact суммирует разговор и удаляет старые сообщения. Риск — важное выпадет.\nПиши, что сохранить: /compact Focus on the --version flag implementation.',
             },
             {
               t: 'Rewind (откат)',
-              d: 'Каждый промпт — checkpoint. Esc дважды на пустом промпте → меню:\n• Restore code and conversation — откатить всё.\n• Restore conversation — только чат.\n• Restore code — только файлы.\n• Summarize from here — сжать всё после checkpoint (была побочная ветка).\n• Summarize up to here — сжать всё до checkpoint (длинная подготовка), а реализацию сохранить.',
+              d: 'Каждый промпт — checkpoint; Esc дважды на пустом промпте → откатить код и/или разговор. Summarize from here — сжать всё после checkpoint; up to here — всё до него.',
             },
             {
-              t: 'Goal и Loop — больше автономии',
-              d: '• /goal — условие завершения: Claude работает несколько ходов, пока быстрый evaluator не подтвердит «готово». /goal all tests in src/billing pass, and the type checker reports zero errors. Отмена — /goal clear.\nВажно: evaluator читает только transcript — условие должно проверяться по выводу (например, результат тестов).\n• /loop — промпт по интервалу (фиксированному или self-paced): опрашивать CI или deploy и действовать при изменении. Self-paced — остановить Esc; фиксированный — пока не отменишь или 7 дней.',
+              t: 'Goal, Loop, Worktrees',
+              d: '• /goal — условие «готово»: Claude работает, пока evaluator не подтвердит. Evaluator читает только transcript — условие должно проверяться по выводу (результат тестов).\n• /loop — промпт по интервалу: опрашивать CI или deploy.\n• claude --worktree <имя> — у каждой параллельной сессии своё дерево файлов, без конфликтов.',
             },
             {
-              t: 'Worktrees — параллельная работа',
-              d: 'Две сессии в одних файлах — конфликты. claude --worktree feature-auth — у каждой сессии своё независимое дерево файлов. Чистый worktree удаляется при выходе (у именованной сессии Claude спросит).\n.worktreeinclude в корне — список git-ignored файлов (.env, локальный конфиг), которые копируются в каждый worktree.',
+              t: 'Resume или новая сессия (не из курса, Exam 1.7)',
+              d: '• claude --resume <id или имя> — продолжить; имя задаётся claude -n "имя" или /rename. --continue — последняя сессия в папке. --fork-session — при resume создать новую ветку сессии (сравнить два подхода).\n• Изменения за ночь мелкие (rename в нескольких файлах) → resume и скажи, что изменилось.\n• Большой рефакторинг в десятках файлов → новая сессия со сводкой + что изменилось: старые результаты tool calls устарели.\n• Никогда — resume без упоминания изменений.',
             },
             {
-              t: 'Сессии: resume и fork (не из курса, Exam 1.7)',
-              d: '• --resume <имя> — продолжить сессию с уже сделанной разведкой. Если код с тех пор менялся — скажи Claude, что именно: результаты старых tool calls устарели.\n• Результаты сильно устарели — надёжнее новая сессия со сводкой, чем resume.\n• fork_session — ветка от общей точки анализа, чтобы сравнить два подхода.',
+              t: 'Большой код (не из курса, Exam 5.4)',
+              d: '• Длинная сессия, ответы о структуре кода становятся противоречивыми → scratchpad-файл: Claude записывает туда найденное как source of truth.\n• Найти непокрытый тестами код в 45-файловом legacy-модуле, агент деградирует после 8 файлов → subagents по частям, каждый вернёт сводку.\n• Логика размазана по нескольким сервисам (authN/authZ) → параллельные агенты по сервисам, потом сводка.\n• Качество падает к концу работы → сводка сделанного, /clear, новая сессия со сводкой.',
+            },
+            {
+              t: 'Поиск по коду (не из курса, Exam 2.5)',
+              d: '• Glob — файлы по пути/имени; Grep — по содержимому. Переименовать функцию в 200+ файлах — Grep.\n• Функцию используют через обёртки → сначала прочитать wrapper, потом Grep по имени оригинала и всех обёрток.',
             },
             {
               t: 'Как запомнить',
-              d: '• Сложно и долго? — сначала plan mode.\n• Контекст кончается? — /compact + что сохранить.\n• Claude ушёл не туда? — Esc Esc → rewind.\n• «Готово» описать проще, чем шаги? — /goal.\n• Ждать внешнее (CI, deploy)? — /loop.\n• Несколько агентов в одном репо? — worktrees.',
+              d: '• Сложно — plan mode. Контекст кончается — /compact + что сохранить. Ушёл не туда — Esc Esc.\n• Мало изменений — resume + сказать; много — новая сессия + сводка.\n• Противоречия в длинной сессии — scratchpad. Не влезает — subagents.\n• По имени — Glob; по тексту — Grep.',
             },
             {
               t: 'Основная идея',
-              d: 'Сначала очерти работу, потом направляй: управляемый compact, rewind при отклонении, goal для автономии, worktrees для параллели — и длинному прогону можно доверять без присмотра за каждым шагом.',
+              d: 'Сначала очерти работу, потом направляй; длинную работу держи в файлах и subagents, а не в одном разговоре, — тогда прогону можно доверять.',
             },
           ],
           check: [
-            { q: 'What are the two habits for long Claude Code sessions?', a: 'Scope the work before Claude starts (plan mode), and steer it while it runs.' },
-            { q: 'Why add instructions after /compact?', a: 'The summary may drop something important; the text after the command shapes what the summary keeps.' },
-            { q: 'How do you open the rewind menu, and what creates a checkpoint?', a: 'Double-tap Esc on an empty prompt; every user prompt creates a checkpoint.' },
-            { q: 'What is the difference between "Summarize from here" and "Summarize up to here"?', a: 'From here compresses everything after the checkpoint; up to here compresses everything before it and keeps the later part intact.' },
+            { q: 'Why add instructions after /compact?', a: 'The summary may drop something important; the text after the command shapes what it keeps.' },
             { q: 'What constraint applies to a /goal condition?', a: 'The evaluator reads only the transcript, so the condition must be checkable from Claude\'s output (e.g. test results).' },
-            { q: 'When do you use /loop?', a: 'To run a prompt on an interval — e.g. polling a CI run or deploy and acting when its state changes.' },
-            { q: 'Why run parallel agents in worktrees, and what is .worktreeinclude for?', a: 'Each session gets its own file tree so they cannot clobber each other; .worktreeinclude lists git-ignored files (like .env) to copy into each worktree.' },
-            { q: 'You resume a session days later after teammates changed the code. What should you do?', a: 'Tell Claude what changed — earlier tool results are stale; if very stale, start a fresh session with a summary.' },
+            { q: 'Why run parallel agents in worktrees?', a: 'Each session gets its own file tree, so they cannot clobber each other\'s changes.' },
+            { q: 'What does --resume accept, and how do you name a session?', a: 'A session ID or name; name it with claude -n "name" or /rename.' },
+            { q: 'Overnight, teammates refactored dozens of files. Resume yesterday\'s analysis session?', a: 'Start a fresh session with a summary and tell Claude what changed; for a small rename, resume and mention the change.' },
+            { q: 'In a long exploration session the agent gives inconsistent answers about code structure. Best fix?', a: 'A persistent scratchpad file where the agent records findings as source of truth.' },
+            { q: 'Finding untested code in a 45-file legacy module degrades after 8 files. Best approach?', a: 'Spawn subagents to cover different parts and return summaries.' },
+            { q: 'A function is used through wrapper functions. How do you find all usages?', a: 'Read the wrapper first, then Grep for the original name and all wrapper names.' },
           ],
         },
       ],
@@ -10594,49 +10594,44 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'CLAUDE.md — guidance, а не enforced config',
-              d: 'Каждая строка конкурирует с остальными за внимание Claude. Чем длиннее файл, тем хуже выполняется каждое правило. Цель — не записать всё, а держать файл компактным: чем он короче, тем больше Claude из него выполняет.',
+              d: 'Каждая строка конкурирует с остальными за внимание Claude: чем длиннее файл, тем хуже выполняется каждое правило. Цель — компактный файл.',
             },
             {
               t: 'Жёсткие правила — в hooks',
-              d: '«Never push to main» в CLAUDE.md — надежда, что Claude прочитает и послушается: обычно да, но не всегда. Жёсткое правило — в PreToolUse hook: код до действия, который реально блокирует.\nCLAUDE.md — мягкие соглашения, hooks — то, что нельзя нарушать.',
+              d: '«Never push to main» в CLAUDE.md — просьба. Жёсткое правило — PreToolUse hook, который реально блокирует. CLAUDE.md — мягкие соглашения.',
             },
             {
-              t: 'Четыре места (грузятся все вместе, складываются)',
-              d: '• Managed policy — уровень организации, контролирует platform team. Отдельно не исключить, но с --bare загрузка CLAUDE.md выключена — поэтому жёсткие правила организации — deny rule или hook в managed settings.\n• User — ~/.claude/CLAUDE.md: твои предпочтения во всех проектах.\n• Project — CLAUDE.md в репозитории, общий для команды.\n• Local — CLAUDE.local.md: личное для этого репо, в .gitignore. Например, архитектурные решения для своего рефакторинга в ветке.',
+              t: 'Четыре места (грузятся все, складываются)',
+              d: '• Managed policy — уровень организации (с --bare не грузится → жёсткие правила организации — deny rule или hook в managed settings).\n• User — ~/.claude/CLAUDE.md: ты, все проекты.\n• Project — CLAUDE.md в репо, общий для команды.\n• Local — CLAUDE.local.md: личное для репо, в .gitignore.',
+            },
+            {
+              t: 'Командное — в git (не из курса, Exam 3.1)',
+              d: '«У троих работает, у новичка нет» → настройка лежит в user/local (только на их машинах), а не в project.\nДля команды коммитить: CLAUDE.md, .claude/settings.json, .claude/skills, .claude/agents, .mcp.json.',
             },
             {
               t: '@imports — организуют, но не уменьшают',
-              d: '@.claude/conventions/code-style.md\n@.claude/conventions/testing.md\nИмпорты разбивают большой файл на части, но всё грузится сразу при старте — контекста меньше не становится.',
-            },
-            {
-              t: 'Что реально уменьшает загрузку (не из курса, Exam 3.1–3.3)',
-              d: '• .claude/rules/*.md с paths: ["src/api/**"] — правило грузится, только когда Claude работает с подходящими файлами.\n• CLAUDE.md в подпапке — грузится, когда Claude работает в этой папке.\n• Skill — процедура, нужная изредка: грузится по требованию.\n/memory — посмотреть и открыть файлы памяти.',
+              d: '@.claude/conventions/testing.md — разбивает файл на части, но всё грузится сразу при старте.\nРеально уменьшают загрузку (не из курса, Exam 3.3): .claude/rules/*.md с paths — грузится только для подходящих файлов; CLAUDE.md в подпапке; skill для редкой процедуры. /memory — открыть файлы памяти.',
             },
             {
               t: 'Формулировки, которые работают',
-              d: '• Конкретно и проверяемо: не «Follow best practices for API routes», а «Put new API routes in src/api/handlers, one per file».\n• Назови замену: не «Don\'t use default exports», а «Use named exports, not default exports».\n• Спокойно, без крика: IMPORTANT и YOU MUST почти не помогают, а заставляют применять правило где не надо. Не гнётся — hook; теряется — сократи файл.',
-            },
-            {
-              t: 'Файл под постоянной правкой',
-              d: 'Claude сделал не то — это bug report на CLAUDE.md. Скажи: «add that to the CLAUDE.md file». Не можешь обосновать строку — удали.',
+              d: '• Конкретно и проверяемо: «Put new API routes in src/api/handlers, one per file», а не «follow best practices».\n• Назови замену: «Use named exports, not default exports».\n• Без крика: IMPORTANT / YOU MUST почти не помогают. Не гнётся — hook; теряется — сократи файл.\nClaude сделал не то — bug report на CLAUDE.md: «add that to the CLAUDE.md file».',
             },
             {
               t: 'Как запомнить',
-              d: '• Нельзя нарушать никогда? — hook.\n• Для команды? — project. Только мне здесь? — local. Мне везде? — user.\n• Импорт — порядок, не экономия. Экономия — rules с paths, подпапки, skills.\n• Можно проверить? Названа замена? — правило сработает.',
+              d: '• Нельзя нарушать — hook.\n• Для команды — project в git; только мне — user/local.\n• Импорт — порядок, не экономия. Экономия — rules с paths, подпапки, skills.',
             },
             {
               t: 'Основная идея',
-              d: 'Относись к CLAUDE.md как к production-коду: чем короче и конкретнее файл, тем больше из него Claude выполняет; жёсткое — в hooks.',
+              d: 'Относись к CLAUDE.md как к production-коду: короче и конкретнее — больше выполняется; жёсткое — в hooks, командное — в git.',
             },
           ],
           check: [
             { q: 'Why does Claude start ignoring parts of a long CLAUDE.md?', a: 'It is guidance, not enforced config: every line competes for attention, so the longer the file, the less reliably each rule is followed.' },
-            { q: 'Where should a rule like "never push to main" go?', a: 'A PreToolUse hook — it actually blocks the action; CLAUDE.md is only a request.' },
+            { q: 'Where should a rule like "never push to main" go?', a: 'A PreToolUse hook — it actually blocks the action.' },
             { q: 'Name the four CLAUDE.md locations.', a: 'Managed policy, user (~/.claude/CLAUDE.md), project (in the repo), local (CLAUDE.local.md, gitignored).' },
-            { q: 'Do @imports reduce the context Claude loads?', a: 'No — imported files load at launch with CLAUDE.md; imports only organize.' },
-            { q: 'How do you load a rule only when Claude works on API files?', a: '.claude/rules/*.md with a paths glob such as "src/api/**".' },
+            { q: 'Claude Code works for three developers but not for a new joiner. Most likely cause?', a: 'The setup lives in their user/local config instead of project config committed to the repo.' },
+            { q: 'Do @imports reduce the context Claude loads?', a: 'No — imported files load at launch; only path-scoped rules, subdirectory CLAUDE.md and skills load on demand.' },
             { q: 'Rewrite "Don\'t use default exports" so it sticks.', a: '"Use named exports, not default exports" — name the replacement.' },
-            { q: 'Does adding IMPORTANT or YOU MUST fix a rule Claude keeps missing?', a: 'Rarely — it causes over-application; make it a hook if it cannot bend, or shorten the file if it gets lost.' },
           ],
         },
         {
@@ -10689,49 +10684,39 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Permission modes (режимы прав)',
-              d: 'Решаешь один раз, что Claude может делать без вопроса, вместо одобрения каждого действия. Режим — базовая линия; permission rules в settings всё равно разрешают или блокируют конкретные tools, даже в manual.',
+              d: 'Решаешь один раз, что Claude может делать без вопроса. Режим — базовая линия; permission rules в settings всё равно разрешают или блокируют конкретные tools.',
             },
             {
               t: 'Шесть режимов',
-              d: '• Manual — без вопроса только чтение; всё остальное спрашивает.\n• Accept edits — чтение, правки файлов и обычные bash-команды файловой системы без вопроса; ревью после.\n• Plan — исследует и предлагает, ничего не правит. Если доступен auto, его classifier пропускает одобренные команды для исследования.\n• Auto — принимает всё, но отдельная classifier-модель проверяет большинство действий до выполнения.\n• Don\'t ask — чтение в рабочих папках и заранее разрешённые tools; всё, что вызвало бы вопрос, — автоматически отклоняется.\n• Bypass permissions — пропускает вопросы (кроме нескольких действий, которые не одобряет ни один режим) = --dangerously-skip-permissions. Только в изолированном контейнере или VM.',
-            },
-            {
-              t: 'Shift + Tab',
-              d: 'Переключает повседневные: manual → accept edits → plan → auto. Интерактивная сессия в терминале по умолчанию стартует в auto. Текущий режим — в status bar внизу.',
+              d: '• Manual — без вопроса только чтение.\n• Accept edits — чтение, правки, обычные файловые команды; ревью после.\n• Plan — исследует и предлагает, ничего не правит.\n• Auto — всё, но classifier проверяет большинство действий до выполнения.\n• Don\'t ask — чтение и заранее разрешённые tools; всё, что спросило бы, — отклоняется.\n• Bypass permissions (= --dangerously-skip-permissions) — без вопросов; только в изолированном контейнере или VM.\nShift + Tab переключает manual → accept edits → plan → auto; интерактивная сессия стартует в auto.',
             },
             {
               t: 'Auto: classifier следит за намерением',
-              d: 'Блокирует то, что выходит за рамки просьбы:\n• production deploy и миграции;\n• force push, скачанный код прямо в shell;\n• отправка чувствительных данных наружу;\n• необратимое удаление файлов, существовавших до сессии.\nПропускает: локальные правки, установку зависимостей из lock file, чтение, push в любую ветку текущего репо (включая default). Исключение — ветки-цели деплоя (production, gh-pages): их classifier оценивает отдельно.',
-            },
-            {
-              t: 'Чего classifier не может',
-              d: 'Он проверяет намерение, а не правильность: сломанная авторизация — не «опасно», он её пропустит.\nПоэтому auto + Stop hook с тестами:\n• auto — что Claude пытается сделать (до действия);\n• Stop hook — работает ли код (после).',
+              d: 'Блокирует выход за рамки просьбы: production deploy, force push, отправку чувствительных данных наружу, необратимое удаление существовавших файлов. Пропускает обычную работу: локальные правки, зависимости из lock file, чтение, push в ветки репо (кроме веток деплоя).\nНе проверяет правильность: сломанный код — не «опасно». Поэтому auto + Stop hook с тестами.',
             },
             {
               t: 'Don\'t ask — для запусков без человека',
-              d: 'CI, задачи по расписанию, ночные batch: вопрос задать некому, поэтому всё, что спросило бы, — отклоняется, и пайплайн не зависает. Не в цикле Shift + Tab:\nclaude --permission-mode dontAsk',
+              d: 'CI, расписание, ночные batch: вопрос задать некому → отклоняется, пайплайн не зависает.\nclaude --permission-mode dontAsk (не в цикле Shift + Tab).',
             },
             {
               t: 'Unattended-запуск (не из курса, Exam 3.6)',
-              d: 'Никто не ответит на вопрос → всё задаётся заранее: -p (headless), dontAsk, список разрешённых tools (только нужные), машиночитаемый вывод (--output-format json, --json-schema), лимит бюджета/ходов.',
+              d: 'Всё задаётся заранее: -p, dontAsk, только нужные tools (--allowedTools), машиночитаемый вывод (--output-format json, --json-schema), предел ходов (--max-turns).',
             },
             {
               t: 'Как запомнить',
-              d: '• Работаю рядом и смотрю — manual / accept edits / plan.\n• Отпускаю, но с охраной — auto (+ Stop hook с тестами).\n• Человека нет вообще — dontAsk.\n• Без правил — bypass, только в контейнере.\n• Classifier — намерение; тесты — правильность.',
+              d: '• Работаю рядом — manual / accept edits / plan.\n• Отпускаю с охраной — auto + Stop hook.\n• Человека нет — dontAsk.\n• Bypass — только в контейнере.\n• Classifier — намерение; тесты — правильность.',
             },
             {
               t: 'Основная идея',
-              d: 'Подбери режим под задачу: auto для работы без присмотра (classifier до, Stop hook после), dontAsk для пайплайнов, bypass — только в изоляции.',
+              d: 'Режим под задачу: auto без присмотра (classifier до, Stop hook после), dontAsk для пайплайнов, bypass — только в изоляции.',
             },
           ],
           check: [
             { q: 'Name the six permission modes.', a: 'Manual, accept edits, plan, auto, don\'t ask, bypass permissions.' },
-            { q: 'Which mode does an interactive terminal session start in by default?', a: 'Auto.' },
             { q: 'What does the auto-mode classifier check, and what does it miss?', a: 'It checks intent (escalation beyond what you asked); it does not check correctness — broken code passes.' },
-            { q: 'What do you pair with auto mode to check correctness?', a: 'A Stop hook that runs your tests after Claude finishes.' },
-            { q: 'Which mode fits a CI pipeline, and what happens to actions that would prompt?', a: 'Don\'t ask (--permission-mode dontAsk); anything that would prompt is auto-denied so the pipeline does not hang.' },
+            { q: 'What do you pair with auto mode to check correctness?', a: 'A Stop hook that runs your tests.' },
+            { q: 'Which mode fits a CI pipeline, and what happens to actions that would prompt?', a: 'Don\'t ask (--permission-mode dontAsk); they are auto-denied so the pipeline does not hang.' },
             { q: 'Where is bypass permissions acceptable?', a: 'Only inside an isolated container or VM.' },
-            { q: 'Name two actions the auto classifier is designed to block.', a: 'Production deploys/migrations, force pushes, piping downloaded code into a shell, sending sensitive data out, irreversibly deleting pre-existing files (any two).' },
           ],
         },
         {
@@ -10739,43 +10724,31 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Hook закрывает разрыв',
-              d: 'Правило в CLAUDE.md — просьба: обычно выполняется, но может быть пропущено. Hook — код в фиксированной точке цикла Claude, пропустить его нельзя. Для долгого прогона без присмотра «обычно» недостаточно.',
-            },
-            {
-              t: 'Три части',
-              d: 'В .claude/settings.json:\n• event — когда (PreToolUse — перед вызовом tool);\n• matcher — какие tools ("Bash|Monitor" — обе запускают shell; Monitor — в фоне, hook только на Bash его не перепишет);\n• command — что делать (скрипт, через ${CLAUDE_PROJECT_DIR}).\nСкрипт получает детали JSON-ом в stdin и отвечает exit code или JSON. /hooks — проверить, что hook зарегистрирован. "if": "Bash(curl *)" сужает до одной команды.',
+              d: 'Правило в CLAUDE.md — просьба, может быть пропущено. Hook — код в фиксированной точке цикла Claude, пропустить нельзя. Для прогона без присмотра «обычно» недостаточно.\nТри части в .claude/settings.json: event (когда) + matcher (какие tools, например "Bash") + command (скрипт). Скрипт получает JSON в stdin. /hooks — проверить регистрацию.',
             },
             {
               t: 'Какое событие',
-              d: 'Остановить действие может только hook до него. Самые частые из ~30:\n• PreToolUse — остановить или изменить вызов tool.\n• PostToolUse — format/lint после успешного вызова.\n• Stop — не дать закончить ход, пока проверка не пройдёт.\n• SubagentStop — то же для subagent.\n• SessionStart — подготовить среду, добавить контекст (срабатывает и после compaction; только новые — matcher startup).\n• InstructionsLoaded — какие CLAUDE.md/rules загрузились.\n• PreCompact / PostCompact — вокруг compaction.',
+              d: 'Остановить действие может только hook до него.\n• PreToolUse — остановить или изменить вызов tool.\n• PostToolUse — format/lint после вызова (уже выполнено — не остановить).\n• Stop — не дать закончить ход, пока проверка не пройдёт.\n• SubagentStop — то же для subagent.\n• SessionStart — подготовить среду, добавить контекст.\n• PreCompact / PostCompact — вокруг compaction.',
             },
             {
               t: 'Exit code',
-              d: '• 0 — успех, Claude Code читает напечатанный JSON.\n• 2 — заблокировать (где событие умеет блокировать).\n• Любой другой (включая 1!) — действие идёт дальше.\nЧто делает 2:\n• PreToolUse — вызов не выполняется, stderr — причина для Claude.\n• Stop — Claude продолжает работу, stderr — что осталось сделать.\n• PostToolUse — tool уже выполнен, ничего не остановить; stderr Claude читает.\n• SessionStart, Notification — ничего не блокируется.',
+              d: '• 0 — успех (Claude Code читает напечатанный JSON).\n• 2 — заблокировать: на PreToolUse вызов не выполнится, stderr — причина для Claude; на Stop — Claude продолжит работу.\n• 1 и любой другой — действие идёт дальше!\nStop hook с тестами блокируй JSON-ом — {"decision": "block", "reason": "..."} + exit 0: у exit 2 на Stop есть дыра (вывод «No such file» принимается за отсутствующий скрипт).',
             },
             {
-              t: 'Stop hook с тестами — блокируй JSON-ом',
-              d: 'У exit 2 на Stop/SubagentStop дыра: пустой stdout + в stderr «No such file» / «can\'t open» → Claude Code решит, что скрипта нет, и даст остановиться (даже если это вывод упавшего теста).\nПоэтому: {"decision": "block", "reason": "..."} и exit 0, больше ничего в stdout. Вывод тестов — через jq: tail -n 50 test.log | jq -Rs \'{decision: "block", reason: .}\'.',
-            },
-            {
-              t: 'JSON: allow / deny / ask + updatedInput',
-              d: 'PreToolUse печатает JSON и exit 0; поле permissionDecision:\n• allow — пропустить; deny — остановить; ask — решаешь ты.\npermissionDecisionReason — объяснение для Claude: «Don\'t push to main. Open a pull request instead.»\nupdatedInput — переписать вызов. Заменяет весь input: неизменённые поля тоже включи, иначе пропадут.',
-            },
-            {
-              t: 'Пример: убрать секрет из команды',
-              d: 'Скрипт ищет sk_live_… в tool_input.command, заменяет на REDACTED через updatedInput и возвращает ask (ты подтверждаешь); ничего не нашёл — ничего не печатает.\nВажно: упавший hook обычно не блокирует — неверный путь или нет jq, и команда уйдёт с ключом. Проверь: echo sk_live_test123 → в запросе REDACTED. Коммить скрипт и settings вместе.',
+              t: 'JSON: allow / deny / ask',
+              d: 'PreToolUse печатает permissionDecision: allow — пропустить, deny — остановить, ask — решаешь ты; permissionDecisionReason — объяснение Claude («Open a pull request instead»). updatedInput — переписать вызов (заменяет весь input).\nУпавший hook (неверный путь) обычно не блокирует — проверяй hook.',
             },
             {
               t: 'Контекст после compact',
-              d: 'SessionStart с matcher "compact" — текст из stdout попадает в контекст Claude (например, git status --short — какие файлы изменены). Вывод PostCompact — нет. Так же добавляют текст UserPromptSubmit и UserPromptExpansion.',
+              d: 'SessionStart с matcher "compact": stdout попадает в контекст Claude (например, git status --short). Вывод PostCompact — нет.',
             },
             {
               t: 'Hooks в Agent SDK (не из курса, Exam 1.4–1.5)',
-              d: '• PostToolUse — нормализовать данные из tool до того, как их увидит модель (даты, форматы).\n• PreToolUse — перехватить вызов, нарушающий бизнес-правило (refund > $500), и передать человеку.\nHook — гарантия; инструкция в промпте — только вероятность.',
+              d: '• PostToolUse — нормализовать данные из tool до того, как их увидит модель.\n• PreToolUse — перехватить вызов, нарушающий бизнес-правило (refund > $500), и передать человеку.\nHook — гарантия; промпт — вероятность.',
             },
             {
               t: 'Как запомнить',
-              d: '• Блок — exit 2, а не 1.\n• Stop hook с тестами — JSON decision: block + exit 0.\n• Тонкий ответ — permissionDecision allow/deny/ask; переписать — updatedInput (весь объект).\n• Вернуть контекст после compact — SessionStart + "compact".',
+              d: '• До действия / заблокировать — PreToolUse; после (формат, лог) — PostToolUse; не дать закончить — Stop.\n• Блок — exit 2, а не 1.\n• Вернуть контекст после compact — SessionStart + "compact".',
             },
             {
               t: 'Основная идея',
@@ -10784,13 +10757,11 @@ def fetch_doc(doc_id: str) -> str:
           ],
           check: [
             { q: 'What are the three parts of a hook?', a: 'An event (when), a matcher (which tools), a command (what runs).' },
+            { q: 'Which hook event can stop an action, and which cannot?', a: 'PreToolUse can (it runs before); PostToolUse cannot — the tool already ran.' },
             { q: 'Which exit code blocks an action, and what does exit 1 do?', a: 'Exit 2 blocks; exit 1 does not block — the action goes ahead.' },
-            { q: 'What does exit 2 do on a Stop hook?', a: 'Claude keeps working and reads stderr as what is left to do.' },
-            { q: 'Why should a Stop hook that runs tests block with JSON instead of exit 2?', a: 'Empty stdout plus "No such file"/"can\'t open" in stderr is treated as a missing script, letting Claude stop; print {"decision":"block","reason":...} and exit 0.' },
-            { q: 'What are the three permissionDecision values in a PreToolUse JSON answer?', a: 'allow, deny, ask.' },
-            { q: 'What is the catch with updatedInput?', a: 'It replaces the whole input object — include unchanged fields or they are lost.' },
-            { q: 'Does a hook that fails (wrong path, missing jq) block the call?', a: 'Usually not — the call goes ahead, so test the hook.' },
-            { q: 'How do you restore context after compaction with a hook?', a: 'SessionStart with matcher "compact" — its stdout goes into Claude\'s context (PostCompact output does not).' },
+            { q: 'How should a Stop hook that runs tests block?', a: 'Print {"decision":"block","reason":...} and exit 0 — exit 2 has a gap on Stop.' },
+            { q: 'What are the three permissionDecision values?', a: 'allow, deny, ask.' },
+            { q: 'How do you restore context after compaction with a hook?', a: 'SessionStart with matcher "compact" — its stdout goes into Claude\'s context.' },
           ],
         },
       ],
@@ -10801,59 +10772,48 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Спектр автоматизации',
-              d: 'Один и тот же промпт по повторяющемуся триггеру не нужно запускать руками.\nCloud scheduled tasks (раньше routines) — ничего не строишь, инфраструктура Anthropic → headless (-p) → --bare → Agent SDK — Claude Code из твоего кода.',
+              d: 'Cloud scheduled tasks — ничего не хостишь → headless (-p) → --bare → Agent SDK — Claude Code из твоего кода. Начинай слева, спускайся, когда нужно больше контроля.',
             },
             {
               t: 'Cloud scheduled tasks',
-              d: 'Prompt + репозиторий + connectors + trigger, запуск в облаке. Твой компьютер не нужен, workflow-файлов нет.\nТриггеры: cron (каждое утро в 9), HTTP POST в API endpoint, GitHub event (новый PR).\nСоздать: claude.ai/code/routines или /schedule daily dependency audit at 9am.\nПримеры: утренний аудит зависимостей, триаж новых PR, разбор Sentry-тикетов.',
-            },
-            {
-              t: 'Ограничения scheduled tasks',
-              d: '• Research preview — поведение и лимиты меняются.\n• Повтор — не чаще раза в час.\n• Старт с чистого клона default-ветки, push в ветку claude/… (если промпт не назвал другую). При триггере от PR — с head commit этого PR.\n• Куда можно пушить — branch protection / rulesets на GitHub; правило, которое твой доступ может обойти, push не остановит.',
+              d: 'Prompt + репозиторий + connectors + trigger (cron, HTTP POST, GitHub event), запуск на инфраструктуре Anthropic — твой компьютер и workflow-файлы не нужны. /schedule daily dependency audit at 9am.\nОграничения: research preview, не чаще раза в час, старт с чистого клона default-ветки, push в claude/….',
             },
             {
               t: 'Headless: -p',
-              d: 'Нужна своя среда или логика вокруг запуска → -p (--print), «non-interactive mode»: один запуск без UI, читает stdin, пишет stdout:\ngit diff | claude -p "summarize the changes in this diff"\nСам по себе -p грузит то же, что интерактивная сессия: hooks, skills, plugins, MCP, CLAUDE.md.',
+              d: 'Один запуск без UI: stdin → stdout.\ngit diff | claude -p "summarize the changes in this diff"\nСам по себе -p грузит hooks, skills, plugins, MCP и CLAUDE.md, как интерактивная сессия.',
             },
             {
               t: 'Structured output',
-              d: '--output-format json + --json-schema \'{...}\' → объект по схеме в поле structured_output:\nclaude -p "Extract the exported function names..." --output-format json --json-schema \'...\' | jq \'.structured_output.functions\'\nДальше — в базу или следующий скрипт.',
+              d: '--output-format json + --json-schema \'{...}\' → объект по схеме в поле structured_output; дальше jq в базу или скрипт.',
             },
             {
               t: 'Многошаговые сценарии',
-              d: 'Сохранить JSON → продолжить по session_id:\nclaude -p "Plan..." --output-format json > /tmp/plan.json\nclaude -p "Carry out the plan" --resume "$(jq -r .session_id /tmp/plan.json)" --permission-mode acceptEdits\nПервый проход — план, второй — выполнение с полным контекстом.',
+              d: 'claude -p "Plan..." --output-format json > plan.json\nclaude -p "Carry out the plan" --resume "$(jq -r .session_id plan.json)" --permission-mode acceptEdits\nПервый проход — план, второй — выполнение с полным контекстом.',
             },
             {
               t: '--bare для CI',
-              d: 'Пропускает auto-discovery hooks, skills, plugins, MCP и CLAUDE.md. Остаются Bash, чтение и правка файлов + то, что передал флагами (--settings, --mcp-config); hooks из --settings всё равно не запускаются. Быстрее и меньше зависит от машины, но settings (~/.claude/settings.json, permission rules) читаются. Нужен ANTHROPIC_API_KEY — подписка не используется.',
+              d: 'Пропускает auto-discovery hooks, skills, plugins, MCP и CLAUDE.md: остаются Bash, чтение и правка + то, что передал флагами. Меньше зависит от машины. Нужен ANTHROPIC_API_KEY.\nВажно: --bare пропускает и твои hooks — не используй, если проверки держатся на hooks.',
             },
             {
               t: 'Agent SDK',
-              d: 'Библиотека (TypeScript, Python): Claude Code внутри твоего приложения. Функция query + опции: allowedTools (без вопроса), system prompt, permission mode. Перебираешь сообщения, которые Claude стримит, и обрабатываешь как нужно.',
+              d: 'Библиотека (TypeScript, Python): Claude Code внутри твоего продукта. query + allowedTools, system prompt, permission mode; перебираешь стримящиеся сообщения.',
             },
             {
               t: 'Не путать с Batch API (не из курса, Exam 4.5)',
-              d: 'Message Batches API — другой инструмент: −50% цены, результат до 24 часов, без SLA. Подходит для неблокирующей работы (ночной разбор документов), не для проверки, которая блокирует merge. custom_id — чтобы сопоставить ответы с запросами.',
+              d: 'Message Batches API: −50% цены, до 24 часов, без SLA — для неблокирующей работы (ночной разбор документов), не для проверки, которая блокирует merge. custom_id — сопоставить ответы с запросами.',
             },
             {
               t: 'Как запомнить',
-              d: '• Ничего не хостить — cloud scheduled task.\n• Своя среда, pipe через скрипт — -p.\n• CI не должен зависеть от машины — --bare.\n• Внутри своего продукта — Agent SDK.\n• Нужен JSON по схеме — --output-format json + --json-schema.\nНачинай слева, спускайся только когда нужно больше контроля.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Повторяющийся промпт — автоматизировать: по умолчанию cloud scheduled task; -p, --bare и Agent SDK — когда нужна своя среда, независимость от машины или встраивание в продукт.',
+              d: '• Ничего не хостить — scheduled task.\n• Своя среда, pipe — -p.\n• CI не зависит от машины — --bare.\n• Внутри продукта — Agent SDK.\n• JSON по схеме — --output-format json + --json-schema.',
             },
           ],
           check: [
             { q: 'What does a cloud scheduled task bundle together?', a: 'A prompt, a repository, connectors and a trigger, run on Anthropic\'s infrastructure.' },
-            { q: 'Name the three trigger types for a scheduled task.', a: 'A cron schedule, an HTTP POST to its API endpoint, a GitHub event.' },
-            { q: 'Where does a scheduled task run start and push?', a: 'From a fresh clone of the default branch (or the PR head on a PR trigger), pushing to a claude/ branch unless the prompt names another.' },
-            { q: 'How often can a recurring scheduled task run at most?', a: 'Hourly.' },
-            { q: 'What does -p do, and what does it load by default?', a: 'Runs Claude Code one-shot without the UI (stdin → stdout); it loads hooks, skills, plugins, MCP servers and CLAUDE.md like an interactive session.' },
-            { q: 'How do you get output that matches a JSON schema, and where is it?', a: '--output-format json with --json-schema; the object is in the structured_output field.' },
+            { q: 'What does -p do, and what does it load by default?', a: 'Runs Claude Code one-shot without the UI; it loads hooks, skills, plugins, MCP and CLAUDE.md like an interactive session.' },
+            { q: 'How do you get output that matches a JSON schema, and where is it?', a: '--output-format json with --json-schema; the object is in structured_output.' },
             { q: 'How do you continue a headless session in a second script?', a: '--resume with the session_id from the first run\'s JSON output.' },
-            { q: 'What does --bare skip, and what does it require?', a: 'Auto-discovery of hooks, skills, plugins, MCP servers and CLAUDE.md; it needs ANTHROPIC_API_KEY.' },
-            { q: 'When do you use the Agent SDK?', a: 'When the work belongs inside your own TypeScript or Python product.' },
+            { q: 'What does --bare skip, and what does it require?', a: 'Auto-discovery of hooks, skills, plugins, MCP and CLAUDE.md; it needs ANTHROPIC_API_KEY.' },
+            { q: 'A PR system has a blocking check and a slow non-blocking review. Where does the Batch API fit?', a: 'Only the non-blocking review — Batch can take up to 24 hours.' },
           ],
         },
         {
@@ -10861,45 +10821,41 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Code Review или GitHub Action',
-              d: '• Code Review — комментарии к PR. Настраивает Owner организации Claude; нужен Team или Enterprise; поддерживать нечего.\n• GitHub Action — любая работа в CI, которую описал бы workflow. Настраивает админ репо; нужен способ входа (API key); поддерживаешь workflow-файл.',
+              d: '• Code Review — комментарии к PR, ничего не поддерживать (Team/Enterprise, включает Owner).\n• GitHub Action — любая работа Claude в CI (менять код, по расписанию); поддерживаешь workflow-файл.',
             },
             {
               t: 'Code Review',
-              d: 'Работает на инфраструктуре Anthropic. Owner включает переключатель, ставит Claude GitHub app и выбирает репо. Тайминг: на каждый push (по умолчанию, дороже), один раз при открытии PR или только по комментарию @claude review.\nНесколько review-агентов проверяют diff против всей кодовой базы, убирают дубли и ранжируют. Каждая находка — inline-комментарий с severity, объяснением и предложенным фиксом; check run — сводная таблица.\nТолько комментирует: не одобряет, не блокирует PR и не пушит фиксы — merge решают правила веток GitHub.\nПроверить фикс до push — /code-review в терминале (--fix применяет находки).',
+              d: 'Несколько review-агентов проверяют diff против всей кодовой базы, убирают дубли и ранжируют. Находка — inline-комментарий с severity, объяснением и фиксом. Запуск: на каждый push, при открытии PR или по @claude review.\nТолько комментирует: не одобряет, не блокирует, не пушит фиксы. Проверить свой фикс до push — /code-review (--fix применяет находки).',
             },
             {
               t: 'GitHub Action',
-              d: 'anthropics/claude-code-action@v1. /install-github-app (нужны права админа репо): ставит app, сохраняет API key в секрет, может добавить workflow-файлы.\nВход prompt решает, когда запускаться:\n• без prompt — ждёт @claude в комментариях PR и issues;\n• с prompt — сразу при событии (в том числе schedule в блоке on).\nПример: «@claude implement the spec in the linked GitHub issue» → Claude пушит коммиты и пишет, что сделал. id-token: write — вход как Claude GitHub app.',
+              d: 'anthropics/claude-code-action@v1, ставится через /install-github-app.\n• Без prompt — ждёт @claude в комментариях PR и issues («@claude implement the spec…» → Claude пушит коммиты).\n• С prompt — запускается сразу при событии (в том числе по schedule).',
             },
             {
               t: 'Ограничить запуск — claude_args',
-              d: 'Никого нет за клавиатурой → каждому job только нужное:\n• --max-turns — предел агентного цикла; превысил — запуск падает. Оставь запас: даже маленькая правка может занять больше 5 ходов.\n• --allowedTools — что можно без вопроса. Для job с prompt начни с read-only, добавь только нужное (например, tool для публикации результата).\n• --permission-mode dontAsk — всё остальное отклоняется, включая неперечисленные правки. Без него — auto mode, где safety review может пропустить неперечисленные tools.',
+              d: 'Никого нет за клавиатурой → каждому job только нужное:\n• --max-turns — предел цикла (оставь запас, превышение = падение).\n• --allowedTools — начни с read-only, добавь только нужное.\n• --permission-mode dontAsk — остальное отклоняется. Без него — auto, где safety review может пропустить неперечисленные tools.',
             },
             {
-              t: 'Под свою среду',
-              d: '• Подписка вместо API key — claude_code_oauth_token (секрет CLAUDE_CODE_OAUTH_TOKEN).\n• Без секретов — workload identity federation через service account в Claude Console.\n• Bedrock / Vertex / Foundry — use_bedrock / use_vertex / use_foundry: "true".\n• Другая идентичность — github_token; другая фраза — trigger_phrase (и поменять if в workflow).',
-            },
-            {
-              t: 'Ревью на экзамене (не из курса, Exam 4.6)',
-              d: '• Независимый reviewer (отдельная сессия/агент) лучше, чем самопроверка той же сессией: у автора предвзятость к своему коду.\n• Большой PR — несколько проходов: по каждому файлу отдельно (локальные баги) + отдельный проход по связям между файлами. Один проход по всему diff пропускает детали.',
+              t: 'Ревью для CI (не из курса, Exam 3.6 и 4.6)',
+              d: '• Ревьюит не та сессия, что писала код: у автора предвзятость к своему решению.\n• Несколько экземпляров Claude, у каждого своя тема: security, тесты, производительность.\n• Большой PR — по файлам (локальные баги) + отдельный проход по связям между файлами.\n• Повторный прогон — передай прошлые находки, чтобы не дублировать комментарии.\n• Вывод для CI — --output-format json, чтобы скрипт мог разобрать находки.',
             },
             {
               t: 'Как запомнить',
-              d: '• Нужны комментарии к PR, ничего не поддерживать — Code Review.\n• Claude должен менять код или работать по расписанию — GitHub Action.\n• Без prompt — ждёт @claude; с prompt — запускается сам.\n• Лимиты — --max-turns, --allowedTools, dontAsk.',
+              d: '• Комментарии к PR — Code Review; Claude меняет код — Action.\n• Без prompt — @claude; с prompt — сам.\n• Лимиты — --max-turns, --allowedTools, dontAsk.\n• Ревьюер — не автор; темы — разным экземплярам.',
             },
             {
               t: 'Основная идея',
-              d: 'Code Review — находки в PR без поддержки; GitHub Action — работа Claude в CI. Без человека за клавиатурой каждому запуску — только нужные tools и предел ходов.',
+              d: 'Code Review — находки в PR без поддержки; Action — работа Claude в CI с жёсткими лимитами. Хорошее ревью — независимое и многопроходное.',
             },
           ],
           check: [
-            { q: 'When do you use Code Review vs the GitHub Action?', a: 'Code Review for findings on pull requests with nothing to maintain; the GitHub Action when Claude should do work in CI (change code, run on a schedule).' },
-            { q: 'Does Code Review approve, block or fix a PR?', a: 'No — it only comments; GitHub branch rules decide what merges.' },
-            { q: 'What does each Code Review finding contain?', a: 'An inline comment with severity, explanation and a suggested fix.' },
+            { q: 'When do you use Code Review vs the GitHub Action?', a: 'Code Review for findings on PRs with nothing to maintain; the Action when Claude should do work in CI.' },
+            { q: 'Does Code Review approve, block or fix a PR?', a: 'No — it only comments; branch rules decide what merges.' },
             { q: 'How does the prompt input change when the action runs?', a: 'Without a prompt it waits for @claude; with a prompt it runs as soon as the event fires.' },
             { q: 'Which three claude_args limit an unattended run?', a: '--max-turns, --allowedTools, --permission-mode dontAsk.' },
-            { q: 'Why add dontAsk once your tool list is complete?', a: 'Without it the action uses auto mode, where the safety review can let unlisted tools through.' },
-            { q: 'A big PR gets a shallow single-pass review. Better approach?', a: 'Multiple passes: per-file review for local issues plus a separate cross-file pass, by an independent reviewer.' },
+            { q: 'Why should a different session review the code than the one that wrote it?', a: 'The authoring session is biased toward its own approach; a fresh context catches what it rationalized away.' },
+            { q: 'How do you set up a thorough automated review with several Claude instances?', a: 'Give each instance one focus (security, tests, performance); for big PRs do per-file passes plus a cross-file pass.' },
+            { q: 'A re-run of the CI review keeps posting the same comments. Fix?', a: 'Pass the previous findings into the review prompt so it reports only new issues.' },
           ],
         },
       ],
@@ -10956,45 +10912,21 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Plugin (плагин)',
-              d: 'Одна устанавливаемая единица, которая переносит настройку от человека к человеку: skills, subagents, hooks, MCP-конфиги (+ LSP-серверы, background monitors, themes). Одна версия, одна установка — вместо копипаста .claude между машинами.',
-            },
-            {
-              t: 'Установка и marketplace',
-              d: '• /plugin install github@claude-plugins-official — сначала покажет детали и scope, потом установит (при необходимости /reload-plugins).\n• Для команды — private marketplace один раз: /plugin marketplace add your-org/claude-plugins → /plugin install <plugin>@<marketplace>. Централизованный поиск, версии и обновления.\n• Discover tab — каталог; Installed tab (/plugin) — компоненты, disable, update, uninstall.',
+              d: 'Одна устанавливаемая версия настройки: skills, subagents, hooks, MCP-конфиги — вместо копипаста .claude между машинами. Для команды — private marketplace: /plugin marketplace add your-org/claude-plugins → /plugin install <plugin>@<marketplace>.\nСвой: папка с .claude-plugin/plugin.json (обязательно только name — namespace /plugin:skill), skills/, agents/, hooks/hooks.json, .mcp.json; скрипты hooks — через ${CLAUDE_PLUGIN_ROOT}.',
             },
             {
               t: 'Читать перед установкой',
-              d: 'Plugin запускает код на твоей машине с твоими правами; его hooks срабатывают на каждый подходящий вызов. Поставил ради skill — получил и его PreToolUse и Stop hooks (например, Stop hook, который каждый раз ходит в сеть).\nСписок в деталях не показывает, что запускает hook → читай исходники: hooks/hooks.json, .mcp.json, bin/, plugin.json.\nВ marketplace ≠ доверенный: в community попадают по заявке автора; official курируется отдельно. Ставь только из источников, которым доверяешь.',
+              d: 'Plugin запускает код с твоими правами; его hooks срабатывают на каждый подходящий вызов. Поставил ради skill — получил и его hooks. Читай hooks/hooks.json, .mcp.json, bin/, plugin.json. В marketplace ≠ доверенный.',
             },
             {
-              t: 'Работает рядом с твоей конфигурацией',
-              d: '• Hooks складываются: PreToolUse плагина и твой срабатывают оба.\n• Исключение — mod (код внутри Claude Code): может не дать твоему hook сработать и даже одобрить вызов, который твой hook заблокировал.\n• Skills, agents, commands — в namespace плагина, не конфликтуют с твоими.',
-            },
-            {
-              t: 'Упаковать свой',
-              d: 'Структура: .claude-plugin/plugin.json, skills/<name>/SKILL.md, agents/<name>.md, hooks/hooks.json, .mcp.json — остальное находится по соглашению.\n• Hooks — из settings.json в hooks/hooks.json; скрипты — в hooks/, путь ${CLAUDE_PROJECT_DIR}/.claude/hooks/ → ${CLAUDE_PLUGIN_ROOT}/hooks/ (иначе hook упадёт и вызов пройдёт).\n• Проверить: claude --plugin-dir ./my-plugin (одна сессия).\n• После публикации удали оригиналы из .claude и hooks из settings.json — иначе каждый hook сработает дважды.\n• Облачные сессии не грузят твои плагины — security hook держи в репо.',
-            },
-            {
-              t: 'Manifest',
-              d: '.claude-plugin/plugin.json — name, version, description, author. Необязателен; обязательно только name. Name задаёт namespace: /plugin-name:skill-name. Version — как у любой зависимости, для обновлений в команде.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Ставлю чужой — читаю hooks, agents, MCP.\n• Hooks плагина и мои — оба работают.\n• Свой скрипт в плагине — ${CLAUDE_PLUGIN_ROOT}.\n• Опубликовал — убрал дубли из .claude.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Plugin — одна установка, и проверенная настройка доходит до всей команды. Чужой — читай перед установкой; свой — упакуй, как только заработал.',
+              t: 'Рядом с твоей конфигурацией',
+              d: 'Hooks плагина и твои складываются — срабатывают оба. Skills и agents — в namespace плагина. Опубликовал свой — убери оригиналы из .claude, иначе hooks сработают дважды.',
             },
           ],
           check: [
-            { q: 'What does a plugin bundle?', a: 'Skills, subagents, hooks and MCP server configs (plus LSP servers, monitors, themes) as one installable, versioned unit.' },
-            { q: 'Why add a private marketplace for a team?', a: 'Centralized discovery, version tracking and updates instead of files scattered across laptops.' },
-            { q: 'A community plugin gives you a skill you want. What should you do before enabling it?', a: 'Inspect its hooks, agents and MCP servers (hooks/hooks.json, .mcp.json, bin/, plugin.json) — it runs code with your privileges.' },
-            { q: 'Do plugin hooks replace your own hooks?', a: 'No — they stack and both fire; only a mod can stop your hook from running.' },
-            { q: 'What path should a plugin hook script use?', a: '${CLAUDE_PLUGIN_ROOT}/hooks/ instead of ${CLAUDE_PROJECT_DIR}/.claude/hooks/.' },
-            { q: 'Which manifest field is required, and what does it do?', a: 'name — it namespaces skills as /plugin-name:skill-name.' },
-            { q: 'Why remove the originals from .claude after publishing your plugin?', a: 'Otherwise each hook runs twice.' },
+            { q: 'A community plugin gives you a skill you want. What should you do before enabling it?', a: 'Inspect its hooks, agents and MCP servers — it runs code with your privileges.' },
+            { q: 'Do plugin hooks replace your own hooks?', a: 'No — they stack and both fire.' },
+            { q: 'Which manifest field is required?', a: 'name — it namespaces skills as /plugin-name:skill-name.' },
           ],
         },
       ],
