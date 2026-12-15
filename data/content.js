@@ -5402,95 +5402,57 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Why do we need AI Fluency?',
           points: [
             {
-              t: 'Что значит быть fluent с AI',
-              d: 'AI Fluency — это практические skills, knowledge, insights и values, которые помогают работать с AI-системами effectively, efficiently, ethically и safely.\nЭто не знание одного инструмента, а умение взаимодействовать с AI в целом.',
+              t: 'AI Fluency',
+              d: 'Умение грамотно работать с искусственным интеллектом: эффективно, продуктивно, этично и безопасно (effectively, efficiently, ethically, safely).',
             },
             {
-              t: 'Три способа работы с AI',
-              d: 'Урок вводит три режима взаимодействия человека с AI: Automation, Augmentation и Agency. Они различаются тем, кто ведёт работу и насколько AI самостоятелен.',
+              t: 'Три способа взаимодействия с AI',
+              d: '• Automation (автоматизация) — AI выполняет конкретную задачу по твоим инструкциям. Например, генерирует unit-тесты.\n• Augmentation (сотрудничество) — ты и AI работаете вместе, обсуждаете идеи и находите решения. Например, вместе проектируете архитектуру приложения.\n• Agency (автономность) — ты задаёшь AI цель, правила поведения и нужные знания, а он сам решает, какие действия выполнить. Например, AI-агент находит ошибки в коде, исправляет их и запускает тесты.',
             },
             {
-              t: 'Automation',
-              d: 'AI выполняет конкретные задачи по вашим инструкциям. Вы говорите, что сделать, — AI делает.',
+              t: 'Главное отличие',
+              d: '• Automation — AI выполняет задачу.\n• Augmentation — AI работает вместе с тобой.\n• Agency — AI самостоятельно работает от твоего имени.',
             },
             {
-              t: 'Augmentation',
-              d: 'Вы и AI работаете вместе как партнёры — и в творческом мышлении, и в выполнении задач. Результат рождается в диалоге, а не по одной команде.',
-            },
-            {
-              t: 'Agency',
-              d: 'Вы настраиваете AI так, чтобы он работал самостоятельно от вашего имени. Вы задаёте ему знания и модели поведения (knowledge and behavior patterns), а не выдаёте отдельные задачи.',
-            },
-            {
-              t: 'Основа курса',
-              d: 'Курс построен на The AI Fluency Framework Рика Дакана (Rick Dakan) и Джозефа Феллера (Joseph Feller), сделан вместе с Anthropic, лицензия CC BY-NC-SA 4.0.',
+              t: 'Основная идея',
+              d: 'AI Fluency — не просто уметь писать промпты, а понимать, когда и какой способ взаимодействия с AI лучше использовать.',
             },
           ],
           check: [
-            { q: 'What is AI Fluency?', a: 'Practical skills, knowledge, insights, and values for interacting with AI effectively, efficiently, ethically, and safely.' },
+            { q: 'What is AI Fluency?', a: 'Interacting with AI effectively, efficiently, ethically, and safely.' },
             { q: 'What are the three ways people engage with AI?', a: 'Automation, Augmentation, and Agency.' },
-            { q: 'How does Agency differ from Automation?', a: 'In Automation the AI completes specific tasks on your instructions; in Agency you configure the AI to work independently on your behalf, setting its knowledge and behavior patterns instead of giving specific tasks.' },
-            { q: 'Which mode treats AI as a creative thinking and task execution partner?', a: 'Augmentation.' },
+            { q: 'How does Agency differ from Automation?', a: 'Automation: AI completes a specific task on your instructions. Agency: you set the AI\'s knowledge and behavior, and it works independently on your behalf.' },
           ],
         },
         {
           lesson: 'The 4D Framework',
           points: [
             {
-              t: 'Четыре компетенции — 4Ds',
-              d: 'В основе AI Fluency четыре core competencies, «4Ds»: Delegation, Description, Discernment и Diligence.',
+              t: '4D — четыре навыка AI Fluency',
+              d: '• Delegation (делегирование) — решить, что делать с AI, а что самому. Например, тесты отдать AI, а решение по архитектуре оставить себе.\n• Description (описание) — ясно объяснить AI задачу. Например, указать стек, ограничения и формат ответа.\n• Discernment (оценка) — критически проверять ответ AI. Например, запустить код и тесты, а не верить на слово.\n• Diligence (ответственность) — работать с AI ответственно. Например, не отправлять секреты и честно говорить, что код сгенерирован.',
             },
             {
-              t: 'Delegation',
-              d: 'Обдуманно решать, какую работу делать с AI, а какую — самому.',
+              t: 'Главное отличие',
+              d: '• Delegation — что отдать AI.\n• Description — как объяснить.\n• Discernment — как проверить.\n• Diligence — как отвечать за результат.',
             },
             {
-              t: 'Description',
-              d: 'Ясно и эффективно общаться с AI-системами.',
+              t: 'Как это связано со способами работы',
+              d: '4D нужны во всех трёх способах: Automation, Augmentation и Agency. Эти навыки не устаревают — они пригодятся, как бы AI ни развивался дальше.',
             },
             {
-              t: 'Discernment',
-              d: 'Критически оценивать выводы и поведение AI (outputs and behavior).',
+              t: 'Упражнения',
+              d: '• Пройти по 4D на сценарии: письма для маркетинга, анализ данных для статьи или персонажи для истории.\n• Поговорить с Claude о теме, которую хорошо знаешь, — заметить, где он помогает, а где его надо поправить.\n• Попросить Claude научить новой теме — заметить, что хочется перепроверить.\n• Подумать, какой из 4D у тебя сильнее, а какой надо развивать.',
             },
             {
-              t: 'Diligence',
-              d: 'Следить, чтобы работа с AI была ответственной.',
-            },
-            {
-              t: 'Как 4D работают вместе',
-              d: 'Компетенции применяются во всех трёх способах работы с AI — Automation, Augmentation и Agency.\nИх развитие готовит к тому, что принесёт дальнейшая эволюция AI, а не только к сегодняшним инструментам.',
-            },
-            {
-              t: 'Key takeaways',
-              d: '• AI Fluency — работа с AI effectively, efficiently, ethically и safely.\n• Три режима: Automation (AI выполняет задачи по инструкциям), Augmentation (партнёрство в мышлении и работе), Agency (вы направляете AI работать самостоятельно, формируя его knowledge и behavior, а не конкретные действия).\n• Четыре компетенции 4D работают во всех трёх режимах и готовят к развитию AI.',
-            },
-            {
-              t: 'Exercise 1: Apply the 4D\'s',
-              d: 'Выбрать сценарий и пройти по 4D: что делегировать, как описать задачу, как оценить результат, что важно для прозрачности и ответственности.\n• Communication project — серия писем для маркетинговой кампании.\n• Research project — анализ большого датасета для статьи (как проверить точность, этика публикации).\n• Creative project — персонажи для истории (что оставить, изменить, выбросить; как указать вклад AI).',
-            },
-            {
-              t: 'Exercise 2: Explore something you love',
-              d: '5–10 минут поговорить с Claude о теме, которую хорошо знаешь и любишь. Замечать моменты, когда Claude усиливает твоё мышление, когда его приходится поправлять и когда твоя экспертиза помогает оценить его ответы.\nКурс советует пробовать упражнения и с другими AI-ассистентами, чтобы почувствовать разницу.',
-            },
-            {
-              t: 'Exercise 3: Learn something new',
-              d: '5–10 минут попросить Claude научить незнакомой теме, не думая о «правильном» prompting. Замечать полезные объяснения, конкретные примеры, естественные ответы на вопросы — и места, которые хочется перепроверить.\nСравнить с разговором о знакомой теме.',
-            },
-            {
-              t: 'Reflection',
-              d: 'Какая из 4D уже сильная, а какую надо развивать? Где недавно помог бы фреймворк? Какие навыки 4D больше всего усилят твою работу или проекты?',
-            },
-            {
-              t: 'What\'s next',
-              d: 'Дальше Deep Dive 1 «What is Generative AI?» — два технических урока: как устроен современный AI, чем он отличается от прежних технологий, его возможности и ограничения. Это особенно укрепит Delegation.',
+              t: 'Дальше',
+              d: 'Deep Dive 1 «What is Generative AI?» — как устроен генеративный AI, что он умеет и где ошибается. Это помогает прежде всего в Delegation.',
             },
           ],
           check: [
             { q: 'What are the 4Ds of AI Fluency?', a: 'Delegation, Description, Discernment, and Diligence.' },
             { q: 'Which competency is about deciding what work to do with AI vs. yourself?', a: 'Delegation.' },
-            { q: 'What is the difference between Discernment and Diligence?', a: 'Discernment is critically evaluating AI outputs and behavior; Diligence is ensuring you interact with AI responsibly.' },
+            { q: 'What is the difference between Discernment and Diligence?', a: 'Discernment: critically evaluating AI outputs. Diligence: interacting with AI responsibly.' },
             { q: 'In which ways of working with AI do the 4Ds apply?', a: 'In all three: Automation, Augmentation, and Agency.' },
-            { q: 'Which competency does Deep Dive 1 "What is Generative AI?" especially strengthen?', a: 'Delegation.' },
           ],
         },
       ],
