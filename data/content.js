@@ -10409,6 +10409,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why can a CLI (like gh or aws) be better than an MCP server?', a: 'It is more context-efficient because it does not add a listing for each tool.' },
           ],
         },
+        {
+          lesson: 'Hooks',
+          points: [
+            {
+              t: 'Hooks (хуки)',
+              d: 'Команды, которые запускаются в определённые моменты жизненного цикла Claude Code.\nГлавное отличие от всего остального в курсе: hooks детерминированы — они срабатывают всегда.\nПример: в CLAUDE.md написано «запускай Prettier после правки» — Claude обычно делает, но не всегда. Hook не зависит от памяти Claude.',
+            },
+            {
+              t: 'Зачем',
+              d: '• Автоформатирование после правки файлов.\n• Логирование всех команд (compliance).\n• Блокировка опасного — например, правки production-файлов.\n• Уведомление, когда Claude закончил задачу.',
+            },
+            {
+              t: 'Как устроены',
+              d: 'Настраиваются в settings.json: event (событие) + необязательный matcher (к каким tools) + command.\nЧастые события:\n• PreToolUse — до вызова tool.\n• PostToolUse — после вызова tool.\n• UserPromptSubmit — после отправки промпта, до обработки.\n• Stop — когда Claude закончил отвечать.\n• Notification — когда Claude шлёт уведомление.\n/hooks — список настроенных hooks только для чтения (проверить, что новый появился).',
+            },
+            {
+              t: 'Пример: автоформат',
+              d: 'PostToolUse с matcher "Edit|Write" → после Edit или Write запускается форматтер. Для Prettier в .claude/settings.json (нужен jq):\n"command": "file=$(jq -r \'.tool_input.file_path\') && npx prettier --write --ignore-unknown -- \\"$file\\""\nВажно: правки через shell (например, sed) этот hook не запускают.',
+            },
+            {
+              t: 'Блокировка через PreToolUse',
+              d: 'Hook получает имя tool и input как JSON в stdin. Решает exit code:\n• 0 — продолжить.\n• 2 — заблокировать; stderr уходит Claude как объяснение, и он подстраивается.\n• Любой другой — ошибка, показывается тебе, но ничего не останавливает.\nПримеры: запрет записи в production config, bash с rm -rf, коммитов в main.',
+            },
+            {
+              t: 'Делиться с командой',
+              d: '.claude/settings.json — уровень проекта, кладётся в git: вся команда получает те же hooks.\nВ командах используй CLAUDE_PROJECT_DIR, чтобы скрипты из проекта находились независимо от текущей папки Claude.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Нужно до действия / заблокировать? — PreToolUse.\n• После действия (формат, лог)? — PostToolUse.\n• Exit 2 — стоп, exit 0 — дальше.\n• Должно случаться всегда? — hook, а не промпт.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Если что-то должно происходить каждый раз без исключений — не пиши это в промпт, сделай hook.',
+            },
+          ],
+          check: [
+            { q: 'What is the key difference between hooks and CLAUDE.md instructions?', a: 'Hooks are deterministic — Claude Code always runs them when the event happens, instead of relying on Claude remembering.' },
+            { q: 'Where are hooks configured and how do you view them?', a: 'In settings.json; /hooks shows a read-only list of configured hooks.' },
+            { q: 'Which event and matcher would you use to auto-format after edits?', a: 'PostToolUse with matcher "Edit|Write".' },
+            { q: 'What do exit codes 0 and 2 mean in a PreToolUse hook?', a: '0 — proceed normally; 2 — block the action, and stderr is fed back to Claude. Any other code is a non-blocking error shown to you.' },
+            { q: 'How do you share hooks with your team?', a: 'Put them in .claude/settings.json and check it into the repo; use CLAUDE_PROJECT_DIR to reference project scripts.' },
+            { q: 'Will an edit made with sed trigger an Edit|Write PostToolUse hook?', a: 'No — shell-command edits do not trigger it.' },
+          ],
+        },
       ],
         lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
