@@ -9608,7 +9608,53 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
-      { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
+      { title: 'Hands-on with MCP servers', notes: [
+        {
+          lesson: 'Defining tools with MCP',
+          points: [
+            {
+              t: 'Python SDK',
+              d: 'Официальный Python SDK упрощает MCP server: вместо ручных JSON schemas — декораторы, остальное SDK делает сам.\nПример курса: сервер для документов с двумя tools — прочитать и изменить. Документы лежат в памяти, в dict: ключ — doc ID, значение — текст.',
+            },
+            {
+              t: 'Версия SDK',
+              d: 'Курс использует версию 1. Для своего проекта: pip install "mcp[cli]<2".\nВ версии 2 FastMCP переименован в MCPServer — импорт из курса там не сработает.',
+            },
+            {
+              t: 'Создание сервера',
+              d: 'Одна строка:\nfrom mcp.server.fastmcp import FastMCP\nfrom pydantic import Field\nmcp = FastMCP("DocumentMCP", log_level="ERROR")',
+            },
+            {
+              t: 'Tool через декоратор',
+              d: '@mcp.tool(name="read_doc_contents", description="Read the contents of a document...")\ndef read_document(doc_id: str = Field(description="Id of the document to read")):\n    if doc_id not in docs:\n        raise ValueError(f"Doc with id {doc_id} not found")\n    return docs[doc_id]\n• Декоратор — name и description tool.\n• Параметры функции — аргументы.\n• Field (Pydantic) — описание аргумента для Claude.',
+            },
+            {
+              t: 'Второй tool: edit_document',
+              d: 'Find-and-replace: doc_id, old_str (должен совпасть точно, с пробелами), new_str.\nНет документа → ValueError; иначе docs[doc_id] = docs[doc_id].replace(old_str, new_str).',
+            },
+            {
+              t: 'Плюсы подхода',
+              d: '• Не нужно писать JSON schema руками.\n• Type hints — автоматическая валидация.\n• Описания параметров помогают Claude.\n• Ошибки — обычные Python exceptions.\n• Регистрация tool — автоматически через декоратор.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Что делает tool? — description в @mcp.tool.\n• Что значит аргумент? — Field(description=...).\n• Какой тип? — type hint (str).',
+            },
+            {
+              t: 'Основная идея',
+              d: 'С SDK tool — это обычная Python-функция с декоратором; схему для Claude SDK генерирует сам.',
+            },
+          ],
+          check: [
+            { q: 'What is the easiest way to define an MCP tool with the Python SDK?', a: 'Use the @mcp.tool() decorator on a Python function.' },
+            { q: 'How do you create an MCP server with the SDK (v1)?', a: 'mcp = FastMCP("DocumentMCP", log_level="ERROR") — imported from mcp.server.fastmcp.' },
+            { q: 'What does Pydantic Field provide in a tool definition?', a: 'Argument descriptions that help Claude understand what each parameter expects.' },
+            { q: 'Why does the course code fail on MCP Python SDK v2?', a: 'Version 2 renamed FastMCP to MCPServer; install "mcp[cli]<2".' },
+            { q: 'Name three benefits of the SDK approach.', a: 'No manual JSON schemas, automatic validation from type hints, automatic tool registration via decorators (also: clear parameter descriptions, natural Python exceptions).' },
+          ],
+        },
+      ],
+        lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
       { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
     ],
