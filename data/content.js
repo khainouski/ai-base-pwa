@@ -7404,7 +7404,7 @@ def fetch_doc(doc_id: str) -> str:
       ] },
     ],
   }),
-  'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки.', {
+  'cx-vertex': stub('Claude on Google Cloud', 'Конспект курса Partner Academy. В экзамене нет — для справки. Темы те же, что в Building with the Claude API, только через Vertex AI: конспект — там. Для экзамена достаточно знать, что Claude доступен через API, Bedrock и Vertex AI.', {
     share: { value: '0%', note: 'сверх курса API ничего: темы те же, а настройка облаков (AWS, GCP, Azure) — в Out-of-Scope' },
     curriculum: [
       { title: 'Accessing Claude with the API', lessons: [
@@ -7412,14 +7412,11 @@ def fetch_doc(doc_id: str) -> str:
         'Vertex AI Setup',
         'Making a request',
         'Multi-turn conversations',
-        'Chat exercise',
         'System prompts',
-        'System prompts exercise',
         'Temperature',
         'Response streaming',
         'Controlling model output',
         'Structured data',
-        'Structured data exercise',
         'Quiz on accessing Claude with the API',
       ] },
       { title: 'Prompt evaluation', lessons: [
@@ -7429,7 +7426,6 @@ def fetch_doc(doc_id: str) -> str:
         'Running the eval',
         'Model based grading',
         'Code based grading',
-        'Exercise on prompt evals',
         'Quiz on prompt evaluation',
       ] },
       { title: 'Prompt engineering techniques', lessons: [
@@ -7438,7 +7434,6 @@ def fetch_doc(doc_id: str) -> str:
         'Being specific',
         'Structure with XML tags',
         'Providing examples',
-        'Exercise on prompting',
         'Quiz on prompt engineering techniques',
       ] },
       { title: 'Tool use with Claude', lessons: [
@@ -7970,7 +7965,7 @@ def fetch_doc(doc_id: str) -> str:
           check: [],
         },
       ],
-        lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
+        lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough'] },
       { title: 'Transports and communication', notes: [
         {
           lesson: 'JSON message types',
