@@ -10339,6 +10339,36 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What tells Claude when to call a subagent?', a: 'Its generated name, description, and prompt — mainly the description.' },
           ],
         },
+        {
+          lesson: 'Skills',
+          points: [
+            {
+              t: 'Slash commands → Skills',
+              d: 'В видео сказано, что slash commands запускаются только когда ты их вводишь. Сейчас это не так: custom commands объединены со skills.',
+            },
+            {
+              t: 'Как запускаются',
+              d: '• Сам — набери /name, и skill или custom command запустится.\n• Claude — запустит любой из них сам, когда узнает подходящую ситуацию.\nПример: skill /commit-message — ты зовёшь его руками, а Claude может вызвать сам, увидев, что ты собираешься коммитить.',
+            },
+            {
+              t: 'Запретить автозапуск',
+              d: 'Добавь в frontmatter: disable-model-invocation: true — тогда skill запускается только по /name.\nПолезно для того, что нельзя делать без спроса (например, deploy).',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Хочу запустить сам? — /name.\n• Хочу, чтобы Claude не запускал сам? — disable-model-invocation: true.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Skill и custom command — теперь одно и то же: их можно вызвать самому через /name, а Claude может вызвать сам, если не запрещено.',
+            },
+          ],
+          check: [
+            { q: 'What happened to custom slash commands?', a: 'They have been merged into skills.' },
+            { q: 'What are the two ways a skill or custom command can run?', a: 'You type /name, or Claude runs it on its own when it recognizes the situation.' },
+            { q: 'How do you stop Claude from running a skill on its own?', a: 'Add disable-model-invocation: true to its frontmatter.' },
+          ],
+        },
       ],
         lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
