@@ -5627,7 +5627,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['A closer look at Description'] },
-      { title: 'Deep Dive 2: Effective prompting techniques', lessons: ['Effective prompting techniques'] },
+      { title: 'Deep Dive 2: Effective prompting techniques', notes: [
+        {
+          lesson: 'Effective prompting techniques',
+          points: [
+            {
+              t: 'Prompt engineering',
+              d: 'Практика составления эффективных инструкций для AI. Это обычные принципы понятного общения плюс приёмы, специфичные для AI.',
+            },
+            {
+              t: 'Шесть базовых техник',
+              d: '• Give context (дать контекст) — что нужно, зачем и какой фон. Например, «Node 20, Express, это API для мобильного приложения».\n• Show examples (показать примеры) — образец нужного стиля или формата. Например, пример уже существующего теста.\n• Specify constraints (задать ограничения) — формат, длина и другие требования. Например, «без новых зависимостей, до 50 строк».\n• Break into steps (разбить на шаги) — провести AI через многошаговое рассуждение.\n• Ask to think first (попросить сначала подумать) — дать AI место продумать решение до ответа.\n• Define role or tone (задать роль или тон) — как AI должен общаться. Например, «ты senior reviewer, будь строгим».',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Context — Знает ли AI, зачем и для чего?\n• Examples — Показал ли я, как должно выглядеть?\n• Constraints — Задал ли я рамки?\n• Steps — Разбита ли сложная задача?\n• Think first — Дал ли я AI подумать?\n• Role/tone — Сказал ли я, как общаться?',
+            },
+            {
+              t: '«Секретное оружие» и итерации',
+              d: 'Secret weapon — попросить сам AI помочь улучшить твой промпт.\nПромптинг итеративен: результат почти всегда уточняют за несколько заходов, и это нормально.',
+            },
+            {
+              t: 'Что обычно работает',
+              d: 'Успешные промпты содержат: ясный обзор задачи, требования к формату, явные ограничения и нужный фон.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Prompting — это техника для Description: ясно сказать, что, как и в каком виде нужно, а затем уточнять по результату.',
+            },
+          ],
+          check: [
+            { q: 'What is prompt engineering?', a: 'The practice of designing effective instructions for AI systems.' },
+            { q: 'Name the six foundational prompting techniques.', a: 'Give context, show examples, specify constraints, break complex tasks into steps, ask the AI to think first, define the AI\'s role or tone.' },
+            { q: 'What is the "secret weapon" of prompting?', a: 'Asking the AI itself to help improve your prompt.' },
+            { q: 'What should you expect from the prompting process?', a: 'It is iterative: you refine the prompt based on results.' },
+            { q: 'What do successful prompts commonly include?', a: 'A clear task overview, format specifications, explicit constraints, and relevant background information.' },
+          ],
+        },
+      ],
+        lessons: ['Effective prompting techniques'] },
       { title: 'Discernment', lessons: ['A closer look at Discernment'] },
       { title: 'The Description-Discernment loop', lessons: ['The Description-Discernment loop'] },
       { title: 'Diligence', lessons: ['A closer look at Diligence'] },
