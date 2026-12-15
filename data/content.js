@@ -68,7 +68,7 @@ export const SECTIONS = [
         id: 'optional',
         title: 'Materials (optional)',
         subtitle: 'Дополнительные курсы вне основного плана',
-        topics: ['cx-mcp-adv'],
+        topics: ['cx-mcp-adv', 'cx-cc-101'],
       },
     ],
   },
@@ -9985,6 +9985,15 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Assessment on MCP concepts'] },
+    ],
+  }),
+  'cx-cc-101': stub('Claude Code 101', 'Конспект курса Partner Academy.', {
+    curriculum: [
+      { title: 'What is Claude Code?', lessons: ['What is Claude Code?', 'How Claude Code works'] },
+      { title: 'Your first prompt', lessons: ['Installing Claude Code', 'Your first prompt'] },
+      { title: 'Daily workflows', lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
+      { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
+      { title: 'Quiz', lessons: ['Course quiz'] },
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
