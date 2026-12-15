@@ -5920,6 +5920,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What is the difference between Memory and Skills?', a: 'Memory automatically saves context from conversations (role, preferences, decisions); Skills are reusable instructions for specific tasks and workflows.' },
           ],
         },
+        {
+          lesson: 'Getting better results',
+          points: [
+            {
+              t: 'Частые проблемы и как их чинить',
+              d: '• Слишком общий ответ — мало контекста. Добавь аудиторию, роль, ограничения.\n• Слишком длинно или коротко — Claude угадывает длину. Скажи явно: «два абзаца», «до 100 слов».\n• Не тот формат — покажи пример или опиши структуру: «списком с жирными заголовками».\n• Уверенно, но неверно — Claude иногда выдаёт правдоподобные ошибки, особенно в фактах и нишевых темах. Проверяй ключевые факты, проси источники и уровень уверенности, используй web search.\n• Не тот тон — по умолчанию Claude вежливо-профессиональный. Опиши тон словами или дай пример текста.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Generic — добавь контекст.\n• Length — назови длину.\n• Format — покажи пример.\n• Wrong facts — проверь и попроси источники.\n• Tone — опиши тон.',
+            },
+            {
+              t: 'Iteration mindset (настрой на итерации)',
+              d: 'Первый промпт редко даёт идеальный результат — это начало разговора, а не разовый запрос.\n• Первый ответ — черновик: посмотри, что работает, и уточни.\n• Давай конкретный feedback: не «короче», а «убери первые два абзаца, вывод сделай про действия».\n• Если разговор ушёл не туда, иногда быстрее начать новый чат с более ясным промптом.',
+            },
+            {
+              t: 'AI Fluency и 4D',
+              d: 'AI Fluency — умение эффективно работать с AI, то есть не знание кнопок, а суждение, как использовать AI в разных ситуациях. Основа — 4D: Delegation, Description, Discernment, Diligence.\nСхема промпта из прошлого урока — это Description, а приёмы исправления выше — Discernment и Diligence.',
+            },
+            {
+              t: 'Evals (оценки)',
+              d: 'Систематическая проверка, насколько хорошо Claude справляется с твоими конкретными задачами. Помогает понять, где Claude приносит больше пользы, где нужен контекст и примеры, и когда можно доверять результату в повторяющихся задачах.',
+            },
+            {
+              t: 'Простой eval — 4 шага',
+              d: '• Gather examples — собрать 5–10 своих примеров задачи (письма, отчёты, анализы).\n• Create test prompts — написать промпты, которые должны дать похожий результат.\n• Compare outputs — сравнить с твоими: есть ли ключевое, подходит ли тон, чего не хватает.\n• Refine — поправить промпты, добавить примеры, отметить, где нужна проверка человеком.\nНапример, с данными: взять датасет, который анализировал сам, и сравнить — Claude может дать верные числа, но упустить общие закономерности.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Плохой ответ — повод уточнить промпт, а не бросить задачу. А чтобы понять, подходит ли Claude для твоей работы, проверь его на своих же примерах.',
+            },
+          ],
+          check: [
+            { q: 'Claude\'s response is too generic. What is the likely cause and fix?', a: 'The prompt lacked context about your situation; add details about audience, role, or constraints.' },
+            { q: 'Claude didn\'t follow your format. What should you do?', a: 'Show, don\'t just tell: provide an example of the format or describe the structure explicitly.' },
+            { q: 'How should you handle confident-sounding information that may be wrong?', a: 'For high-stakes work, verify key facts independently, ask Claude to cite sources or indicate confidence, and use web search.' },
+            { q: 'What are evals?', a: 'Systematic ways to test how well Claude performs on specific tasks that matter to you.' },
+            { q: 'What are the four steps of a simple eval?', a: 'Gather examples, create test prompts, compare outputs, refine your approach.' },
+          ],
+        },
       ],
         lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
       { title: 'Organizing your work and knowledge', lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
