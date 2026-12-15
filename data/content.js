@@ -6307,6 +6307,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Name a finance use case from the lesson.', a: 'Build financial models, draft investment memos, or understand and extend an inherited spreadsheet.' },
           ],
         },
+        {
+          lesson: 'Other ways to work with Claude',
+          points: [
+            {
+              t: 'Claude — это интеллект, а не одно приложение',
+              d: 'Claude.ai — лишь один способ работать с Claude. Есть специализированные инструменты, которые встречают тебя там, где ты уже работаешь.',
+            },
+            {
+              t: 'Claude Code',
+              d: 'Agentic coding tool в терминале, IDE, браузере и даже Slack: понимает кодовую базу, выполняет команды, ведёт весь процесс разработки естественным языком.\nКогда: фича по описанию (код, тесты, коммиты); отладка по тексту ошибки; разобраться в незнакомом коде; рутина — lint, merge conflicts, release notes.',
+            },
+            {
+              t: 'Claude Tag',
+              d: 'Claude в Slack: тегнуть в любом треде или подтянуть контекст Slack в разговор.\nКогда: черновики ответов и выжимки длинных тредов; подготовка к встрече; онбординг по истории каналов; передать задачу из bug report — Claude запустит сессию Claude Code с этим контекстом.',
+            },
+            {
+              t: 'Claude Design',
+              d: 'Из описания, скетча или скриншота делает интерактивный прототип-artifact: править, делиться, передать в Claude Code. Работает в любом разговоре и во вкладке Artifacts, на всех планах.\nКогда: UI-прототип без кода; сравнить несколько вариантов; итерации по макету; прототип в твоём design system.',
+            },
+            {
+              t: 'Claude for Microsoft 365',
+              d: 'Сайдбар в офисных приложениях, контекст переносится между ними.\n• Excel — разобрать формулы в многолистовой книге, обновить допущения, найти причину #REF! / #VALUE! / циклических ссылок, pivot tables и графики.\n• PowerPoint — из заметок черновик презентации в твоём шаблоне, правка текста и структуры, единое форматирование.\n• Word — черновик в шаблоне команды, правки, работа с tracked changes и комментариями, опора на подключённые источники.\n• Outlook — разбор почты, ответы с учётом тредов и календаря, выжимки длинных цепочек (ставится из Microsoft AppSource).',
+            },
+            {
+              t: 'Claude in Chrome',
+              d: 'Расширение-сайдбар в Chrome: видит, что ты делаешь, и действует в браузере. Выжимки страниц, почта, повторяющиеся формы, тестирование сайтов и многошаговые сценарии, контекст между вкладками (внутренние CRM, дашборды).\nТолько платные планы. Для низкорисковых задач на доверенных сайтах; частота подтверждений зависит от permission mode, высокорисковые сайты недоступны.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Claude.ai — общие задачи, тексты, анализ.\n• Claude Code — код и git.\n• Claude Cowork — многошаговые задачи с файлами.\n• Claude Tag — Slack.\n• Claude Design — прототипы UI.\n• Claude for Microsoft 365 — Excel, PowerPoint, Word, Outlook.\n• Claude in Chrome — браузер.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Не переносить работу к Claude, а взять Claude туда, где работа уже идёт: в терминал, Slack, офисный документ или браузер.',
+            },
+          ],
+          check: [
+            { q: 'Which tool would you use to fix lint errors and resolve merge conflicts from the terminal?', a: 'Claude Code.' },
+            { q: 'How can Claude Tag hand off a coding task from a Slack bug report?', a: 'Tag Claude in the thread and it can spin up a Claude Code session using the surrounding context.' },
+            { q: 'Which tool helps trace #REF! and circular reference errors in a workbook?', a: 'Claude for Excel.' },
+            { q: 'What does Claude Design produce?', a: 'An interactive UI prototype as an artifact, from a description, sketch, or screenshot.' },
+            { q: 'What does Anthropic recommend about using Claude in Chrome?', a: 'Use it for low-risk tasks on trusted websites; it is only on paid plans and cannot access certain high-risk sites.' },
+          ],
+        },
       ],
         lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
       { title: 'Conclusion & certificate', lessons: ["What's next?", 'Certificate of completion'] },
