@@ -10639,6 +10639,51 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Does adding IMPORTANT or YOU MUST fix a rule Claude keeps missing?', a: 'Rarely — it causes over-application; make it a hook if it cannot bend, or shorten the file if it gets lost.' },
           ],
         },
+        {
+          lesson: 'Verification Skills',
+          points: [
+            {
+              t: 'Зачем verification skill первым',
+              d: 'Обычно проверка зависит от того, вспомнишь ли ты попросить: прогнать тесты, прочитать diff. Пропустил раз — плохой код проскочил. Verification skill убирает эту зависимость.',
+            },
+            {
+              t: 'Как работает',
+              d: 'Claude закончил рефакторинг → изменение подходит под description skill → skill срабатывает сам:\n1. Прогоняет тесты.\n2. Читает diff.\n3. Проверяет, что ни один тест не ослаблен ради прохождения.\n4. Сообщает pass/fail с доказательствами.\n«Готово» — не «код выглядит правильно», а проверки запущены, результат виден и назван явно.',
+            },
+            {
+              t: 'Правило большого пальца',
+              d: 'Набрал одну и ту же многошаговую инструкцию дважды — это skill. Release checklist, рецепт миграции, pre-PR проверка.',
+            },
+            {
+              t: 'Папка skill — не только SKILL.md',
+              d: '• reference.md рядом со SKILL.md — подробности; Claude читает, только когда нужна глубина.\n• Скрипты (check.sh, прогоняющий все проверки) — Claude их выполняет, а не грузит в контекст.\nSKILL.md держи коротким: что делать. Глубина и инструменты — в соседних файлах.',
+            },
+            {
+              t: 'Кто за какое правило отвечает',
+              d: '• CLAUDE.md — соглашения, действующие всегда (имена, куда класть файлы).\n• Skill — процедура и справка для определённого типа задачи.\n• Hook — правило, которое Claude не должен иметь возможности пропустить: это код, а не инструкция.',
+            },
+            {
+              t: 'Frontmatter (не из курса, Exam 3.2)',
+              d: '• context: fork — skill работает в отдельном subagent: длинный вывод тестов не засоряет основной контекст, а свежий взгляд не предвзят к своему коду.\n• allowed-tools — в Exam Guide: ограничить tools, пока работает skill (в документации: перечисленные tools работают без запроса разрешения).\n• argument-hint — подсказка к аргументам при автодополнении.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Всегда — CLAUDE.md; для типа задачи — skill; нельзя пропустить — hook.\n• Повторил дважды — оформи skill.\n• Зелёные тесты ≠ готово: проверь, не ослаблены ли тесты.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Skill — папка с SKILL.md (name, description-триггер, процедура); в контексте до вызова только descriptions. Положи verification skill в .claude/skills — вся команда проверяется одинаково и автоматически.',
+            },
+          ],
+          check: [
+            { q: 'What problem does a verification skill solve?', a: 'Checking no longer depends on you remembering to ask — the skill fires on its own when a change matches its description.' },
+            { q: 'What four steps does the verification skill run?', a: 'Run the tests, read the diff, check no test was weakened, report pass/fail with evidence.' },
+            { q: 'Why is "all tests green" not enough?', a: 'A test can be loosened to pass no matter what; the diff must confirm tests were not weakened.' },
+            { q: 'What happens to scripts in a skill folder?', a: 'Claude executes them instead of loading their contents into context.' },
+            { q: 'Which surface owns: a naming convention, a release procedure, a rule that must never be skipped?', a: 'CLAUDE.md; a skill; a hook.' },
+            { q: 'Why is there little cost to packaging every repeated procedure as a skill?', a: 'Only skill descriptions load into context until a skill is needed.' },
+          ],
+        },
       ],
         lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
       { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
