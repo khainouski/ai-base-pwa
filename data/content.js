@@ -6978,416 +6978,142 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Introducing MCP',
           points: [
             {
-              t: 'Что такое MCP',
-              d: 'Model Context Protocol — слой связи, который даёт Claude контекст и tools без кучи рутинного интеграционного кода.\nОн переносит определение и выполнение tools с твоего сервера на специализированные MCP servers.',
+              t: 'MCP',
+              d: 'MCP client (твоё приложение) подключается к MCP servers, которые дают tools, resources и prompts. Schemas и выполнение tools переезжают из твоего кода в server — не нужно писать сотни GitHub-tools самому. MCP не заменяет tool use: tool use — как Claude вызывает tools, MCP — кто их пишет и выполняет. Подробно — в курсе «Introduction to Model Context Protocol».',
             },
             {
-              t: 'Базовая архитектура',
-              d: 'MCP Client (твой сервер) подключается к MCP Servers, в которых есть tools, prompts и resources.\nКаждый MCP server — интерфейс к какому-то внешнему сервису.',
-            },
-            {
-              t: 'Understanding MCP Through a Real Example — GitHub',
-              d: 'Чат, где пользователь спрашивает Claude о своих данных в GitHub: «What open pull requests are there across all my repositories?». Для ответа Claude нужны tools к API GitHub.\nБез MCP все эти интеграционные tools пишешь сам: schema и функцию на каждую нужную возможность.',
-            },
-            {
-              t: 'The Tool Function Problem — слишком много tools',
-              d: 'У GitHub огромный функционал: репозитории, pull requests, issues, projects и многое другое. Для полноценного чат-бота нужно невероятное количество tools.\nКаждому — schema и реализация: много кода, который ты пишешь, тестируешь и поддерживаешь.',
-            },
-            {
-              t: 'How MCP Solves This — решение',
-              d: 'Определение и выполнение tools переезжает в MCP server: GitHub-tools написаны и выполняются внутри отдельного MCP server — обёртки над функционалом GitHub.\nMCP servers дают доступ к данным и функциям внешних сервисов и упаковывают сложные интеграции в переиспользуемые компоненты, к которым может подключиться любое приложение.',
-            },
-            {
-              t: 'Who Authors MCP Servers? — кто пишет',
-              d: 'Кто угодно. Часто сами провайдеры сервисов выпускают официальные MCP-реализации — например, AWS может выпустить официальный MCP server с tools для своих сервисов.',
-            },
-            {
-              t: 'MCP vs Direct API Calls — отличие от прямого API',
-              d: 'MCP server даёт уже готовые tool schemas и функции. При прямом вызове API определения tools пишешь сам. MCP экономит эту работу.',
-            },
-            {
-              t: 'Isn\'t MCP Just Tool Use? — не то же самое',
-              d: 'Частое заблуждение. MCP и tool use дополняют друг друга, но это разные вещи.\nMCP — о том, кто делает работу по созданию и поддержке tools: кто-то уже написал функции и schemas и упаковал их в MCP server.\nГлавное: MCP servers дают готовые tool schemas и функции — не нужно строить и поддерживать сложные интеграции.',
+              t: 'Готовый или свой (не из курса, Exam 2.4)',
+              d: 'Стандартная интеграция (Jira, GitHub) → готовый community-server. Свой — только под специфику команды.',
             },
           ],
           check: [
-            { q: 'What problem does MCP solve for a developer building a GitHub chatbot?', a: 'You don\'t have to write and maintain schemas and functions for a huge number of GitHub tools — an MCP server provides them ready-made.' },
-            { q: 'Name the three things an MCP server can provide.', a: 'Tools, prompts and resources.' },
-            { q: 'Is MCP just tool use? Explain.', a: 'No — they\'re complementary. Tool use is how Claude calls tools; MCP is about who authors, executes and maintains them (the MCP server, not you).' },
-            { q: 'Who can author MCP servers?', a: 'Anyone; often service providers publish official ones (e.g. AWS).' },
+            { q: 'Is MCP just tool use?', a: 'No — tool use is how Claude calls tools; MCP is who authors and executes them (the server).' },
+            { q: 'Your team needs a standard Jira integration. Build an MCP server or use an existing one?', a: 'Use an existing community server; build custom ones only for team-specific needs.' },
           ],
         },
         {
           lesson: 'MCP clients',
           points: [
             {
-              t: 'MCP client — мост к MCP server',
-              d: 'MCP client — связующее звено между твоим сервером и MCP servers, точка доступа ко всем tools, которые даёт MCP server.\nВсю передачу сообщений и детали протокола client берёт на себя.',
-            },
-            {
-              t: 'Transport Agnostic Communication — любой транспорт',
-              d: 'MCP не привязан к транспорту: client и server могут общаться разными способами.\nСамый частый вариант — оба на одной машине, общаются через standard input/output (stdio).\nНо можно и по HTTP, WebSockets и другим сетевым протоколам.',
-            },
-            {
-              t: 'Message Types — типы сообщений',
-              d: 'Типы сообщений заданы в спецификации MCP. Основные:\n• ListToolsRequest / ListToolsResult — client спрашивает «какие tools у тебя есть?» и получает список;\n• CallToolRequest / CallToolResult — client просит выполнить конкретный tool с аргументами и получает результат.',
-            },
-            {
-              t: 'Complete Flow Example — начало: список tools',
-              d: 'Пользователь спрашивает «What repositories do I have?».\n1. Запрос приходит на твой сервер; перед вызовом Claude нужно дать ему список tools.\n2. Сервер просит MCP client → ListToolsRequest к MCP server → ListToolsResult.\n3. Теперь есть всё для первого запроса к Claude: вопрос + tools.',
-            },
-            {
-              t: 'Complete Flow Example — вызов tool',
-              d: '4. Claude смотрит на tools и отвечает tool use запросом.\n5. Сервер просит MCP client выполнить tool → CallToolRequest к MCP server → тот делает реальный запрос к GitHub.\n6. Данные GitHub идут обратно: MCP server → CallToolResult → MCP client → твой сервер.',
-            },
-            {
-              t: 'Complete Flow Example — финальный ответ',
-              d: '7. Сервер отправляет tool results Claude в follow-up сообщении — у Claude есть всё для ответа.\n8. Claude отвечает готовым текстом, сервер передаёт его пользователю.\nШагов много, но у каждого компонента своя ясная роль; MCP client прячет сложность общения с сервером, и ты занят логикой приложения.',
+              t: 'Поток',
+              d: 'Транспорт любой; чаще всего client и server на одной машине через stdio. ListToolsRequest → список tools → вместе с вопросом в Claude → Claude просит tool → CallToolRequest → server вызывает внешний API → результат обратно Claude.',
             },
           ],
           check: [
-            { q: 'What does "transport agnostic" mean for MCP, and what is the most common setup?', a: 'Client and server can communicate over different transports (stdio, HTTP, WebSockets…); most commonly both run on the same machine over standard input/output.' },
-            { q: 'Which MCP message pair gets the list of available tools, and which runs a tool?', a: 'ListToolsRequest/ListToolsResult lists tools; CallToolRequest/CallToolResult runs a tool.' },
-            { q: 'Before your server\'s first request to Claude, why does it talk to the MCP client?', a: 'To get the tool list (ListToolsRequest) so it can pass the tools to Claude together with the user\'s question.' },
-            { q: 'Who actually calls the GitHub API in the MCP flow?', a: 'The MCP server, after receiving a CallToolRequest from the MCP client.' },
+            { q: 'Who actually calls the GitHub API in the MCP flow?', a: 'The MCP server, after a CallToolRequest from the client.' },
           ],
         },
         {
           lesson: 'Project setup',
           points: [
             {
-              t: 'Проект — CLI-чатбот с MCP',
-              d: 'Строим CLI-чатбот, чтобы на практике понять, как работают вместе MCP client и server — обе стороны архитектуры.\nПосле настройки нужно уметь: сказать, что делает client, а что server, и отличить ответ через tool от ответа модели напрямую.',
-            },
-            {
-              t: 'What We\'re Building — что строим',
-              d: 'Чатбот для работы с набором документов через командную строку:\n• MCP client — обрабатывает взаимодействие с пользователем;\n• свой MCP server — управляет операциями с документами.\nУ server два tools: чтение содержимого документа и его обновление. Документы хранятся в памяти — без базы данных.',
-            },
-            {
-              t: 'Important Architecture Note — обычно что-то одно',
-              d: 'В реальных проектах обычно пишут либо MCP client, либо MCP server, а не оба:\n• MCP server — чтобы открыть свой сервис другим разработчикам;\n• MCP client — чтобы подключаться к существующим MCP servers.\nЗдесь делаем оба только в учебных целях — чтобы увидеть, как они общаются.',
-            },
-            {
-              t: 'Project Setup — настройка',
-              d: 'Скачать cli_project.zip, распаковать, открыть папку в редакторе. По README:\n1. Добавить Anthropic API key в .env;\n2. Установить зависимости через UV (рекомендуется) или pip;\n3. Запустить стартовое приложение и проверить, что работает.',
-            },
-            {
-              t: 'Running the Application — запуск',
-              d: 'В папке проекта — main.py, mcp_client.py, mcp_server.py.\nЗапуск: uv run main.py (UV) или python main.py. При успехе появляется приглашение чата.',
-            },
-            {
-              t: 'Проверить baseline',
-              d: 'Спроси то, что проверишь на глаз: «what\'s 1+1?» — и убедись, что ответ действительно 2, а не просто что ответ пришёл. Верный ответ доказывает: API key, зависимости и цикл чата работают.\nВторой вопрос: «what do the documents say?». Что бы ни пришло — это не из document tools, их ещё нет: модель отвечает сама. Потом эту работу возьмут server (операции с документами) и client (твоя сторона диалога).\nПривычка: тщательность проверки соразмерна цене ошибки — сломанная настройка стоит всех следующих уроков, проверка — двух вопросов.',
-            },
-            {
-              t: 'A check worth keeping — привычка на будущее',
-              d: 'Каждый раз, добавляя в API-проект новый слой (tool, источник данных, MCP server), задай работающей системе вопрос с заранее известным ответом — и только потом строй следующий слой.\nОтлаживать можно только относительно проверенного baseline.',
+              t: 'Проект',
+              d: 'Учебный проект строит и client, и server (документы с tools чтения и правки). В реальности обычно одно из двух.',
             },
           ],
-          check: [
-            { q: 'In this project, what does the MCP client do and what does the MCP server do?', a: 'The client handles user interaction (your side of the conversation); the server manages document operations via read and update tools.' },
-            { q: 'In real projects, do you usually build both an MCP client and an MCP server?', a: 'No — usually one: a server to expose your service, or a client to connect to existing servers. Both here is only for learning.' },
-            { q: 'Before building the document tools, you ask "what do the documents say?" and get an answer. Where did it come from?', a: 'From the model answering on its own — the document tools don\'t exist yet.' },
-            { q: 'What verification habit does the lesson recommend when adding a new layer to an API project?', a: 'Ask the running system a question whose answer you already know before building the next layer, so you have a verified baseline to debug against.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Defining tools with MCP',
           points: [
             {
-              t: 'MCP server на Python SDK',
-              d: 'С официальным Python SDK сервер пишется гораздо проще: вместо ручных JSON schemas для tools — декораторы и type hints, всю сложность SDK берёт на себя.\nПример: MCP server для документов в памяти с двумя tools — чтение содержимого и правка через find-and-replace.',
-            },
-            {
-              t: 'Setting Up the MCP Server — FastMCP',
-              d: 'Проект на версии 1 MCP Python SDK (ставится при настройке). В своём проекте: "mcp[cli]<2" — в версии 2 FastMCP переименован в MCPServer, и импорт ниже не сработает.\nСервер — одной строкой:\nfrom mcp.server.fastmcp import FastMCP; from pydantic import Field\nmcp = FastMCP("DocumentMCP", log_level="ERROR")',
-            },
-            {
-              t: 'Документы — словарь в памяти',
-              d: 'docs = {"deposition.md": "…testimony of Angela Smith, P.E.", "report.pdf": "…20m condenser tower.", "financials.docx": …, "outlook.pdf": …, "plan.md": …, "spec.txt": …}\nКлюч — ID документа, значение — содержимое.',
-            },
-            {
-              t: 'Tool Definition with Decorators — декораторы',
-              d: 'SDK превращает многословное создание tool в чистый читаемый код: вместо длинных JSON schemas — декораторы Python и type hints.',
-            },
-            {
-              t: 'Document Reader Tool — read_doc_contents',
-              d: '@mcp.tool(name="read_doc_contents", description="Read the contents of a document and return it as a string.")\ndef read_document(doc_id: str = Field(description="Id of the document to read")): …return docs[doc_id]\n@mcp.tool сам генерирует JSON schema для Claude; Field из Pydantic даёт описания параметров — Claude понимает, что ждёт каждый аргумент.',
-              ref: '2.1',
-            },
-            {
-              t: 'Document Editor Tool — edit_document',
-              d: '@mcp.tool(name="edit_document", description="Edit a document by replacing a string…")\nТри параметра: doc_id, old_str («The text to replace. Must match exactly, including whitespace.»), new_str.\nРеализация — встроенный str.replace(): docs[doc_id] = docs[doc_id].replace(old_str, new_str).',
-            },
-            {
-              t: 'Error Handling — ошибки',
-              d: 'Оба tools проверяют, есть ли документ: при неверном ID — raise ValueError(f"Doc with id {doc_id} not found").\nПонятное сообщение Claude может прочитать и, возможно, на него среагировать.',
-              ref: '2.2',
-            },
-            {
-              t: 'Key Benefits of the SDK Approach — плюсы',
-              d: '• JSON schema автоматически из type hints;\n• чистый, легко поддерживаемый код;\n• встроенная валидация параметров через Pydantic;\n• меньше boilerplate, чем при ручных schemas;\n• типобезопасность и поддержка IDE.\nТы пишешь бизнес-логику, SDK — детали протокола.',
+              t: 'Tool на server',
+              d: '@mcp.tool(name, description) над функцией; type hints и Field(description=...) превращаются в JSON schema. Нет документа → raise с понятным сообщением — клиент получит isError, Claude поймёт ошибку.',
             },
           ],
           check: [
-            { q: 'How do you define a tool on an MCP server with the Python SDK?', a: 'Decorate a function with @mcp.tool(name=..., description=...); type hints and Pydantic Field descriptions are turned into the JSON schema automatically.' },
-            { q: 'What does pydantic Field(description=...) add to a tool parameter?', a: 'A parameter description in the generated schema, telling Claude what the argument expects.' },
-            { q: 'Why does the lesson pin "mcp[cli]<2"?', a: 'In version 2 FastMCP was renamed to MCPServer, so the FastMCP import fails.' },
-            { q: 'What happens when Claude asks for a document ID that doesn\'t exist?', a: 'The tool raises ValueError with a descriptive message ("Doc with id … not found") that Claude can understand and act on.' },
+            { q: 'How do you define a tool on an MCP server with the Python SDK?', a: '@mcp.tool decorator; type hints and Field descriptions become the schema.' },
           ],
         },
         {
           lesson: 'The server inspector',
           points: [
             {
-              t: 'MCP Inspector — зачем',
-              d: 'Функции MCP server нужно проверять, не подключая полное приложение. В Python MCP SDK есть встроенный inspector в браузере — отлаживать и тестировать сервер в реальном времени.',
-            },
-            {
-              t: 'Starting the Inspector — запуск',
-              d: 'Активировать Python-окружение (команда — в README), затем:\n• uv: mcp dev mcp_server.py\n• pip без uv: npx @modelcontextprotocol/inspector mcp run mcp_server.py\nПоднимается dev-сервер на порту 6274 с локальным URL — открыть в браузере, загрузится дашборд MCP Inspector.',
-            },
-            {
-              t: 'Important Note About the Interface — версии',
-              d: 'Шаги и картинки урока — для inspector версии 2 (нужен Node.js 22.19+).\nВ видео — версия 1: там «Connect» вместо переключателя, «List Tools» чтобы увидеть tools и «Run Tool» вместо «Execute Tool».',
-            },
-            {
-              t: 'Connecting and Testing Tools — проверка tools',
-              d: 'Включить переключатель на карточке сервера — MCP server запускается, появляется навигация: Tools, Prompts, Resources и др.\n1. Открыть раздел Tools — список всех tools;\n2. Выбрать tool — откроется форма проверки;\n3. Заполнить параметры;\n4. Нажать «Execute Tool» и посмотреть результат.',
-            },
-            {
-              t: 'Testing Document Operations — пример',
-              d: 'Для read_doc_contents ввести ID документа (например, "deposition.md") и запустить — inspector покажет результат: содержимое или сообщение об успехе.\nОперации можно сцеплять: после edit_document сразу снова запустить чтение и убедиться, что правка применилась.',
-            },
-            {
-              t: 'Development Workflow — цикл разработки',
-              d: '1. Изменить код MCP server;\n2. Проверить отдельные tools в inspector;\n3. Убедиться в результате без полного приложения;\n4. Отлаживать проблемы изолированно.\nНе нужно подключать сервер к Claude или другому приложению ради проверки базовой функциональности — разработка быстрее и сфокусированнее.',
+              t: 'MCP Inspector',
+              d: 'mcp dev mcp_server.py — проверить tools, resources и prompts в браузере без Claude и приложения.',
             },
           ],
           check: [
-            { q: 'How do you start the MCP Inspector for mcp_server.py with uv?', a: 'mcp dev mcp_server.py (it serves the inspector on port 6274).' },
-            { q: 'What is the MCP Inspector for?', a: 'Testing and debugging an MCP server\'s tools, prompts and resources in the browser without wiring it to Claude or a full app.' },
-            { q: 'How do you verify that edit_document actually changed a document in the inspector?', a: 'Run edit_document, then immediately run read_doc_contents for the same ID and check the content.' },
+            { q: 'How do you test MCP server tools before connecting them to Claude?', a: 'With the MCP Inspector (mcp dev).' },
           ],
         },
         {
           lesson: 'Implementing a client',
           points: [
             {
-              t: 'Клиентская сторона',
-              d: 'MCP server работает — теперь client: через него приложение общается с MCP server и получает доступ к его функциям.\nНапоминание: в реальных проектах обычно делают либо client, либо server; оба здесь — только чтобы увидеть, как они работают вместе.',
-            },
-            {
-              t: 'Understanding the Client Architecture — два компонента',
-              d: '• MCP Client — наш собственный класс, чтобы с session было проще работать;\n• Client Session — собственно соединение с сервером (часть MCP Python SDK).\nSession требует корректного освобождения ресурсов по завершении — поэтому её оборачивают в свой класс MCP Client, который делает cleanup автоматически.',
-            },
-            {
-              t: 'How the Client Fits Into Our Application — что нужно приложению',
-              d: 'CLI-коду от MCP server нужны две вещи:\n1. получить список доступных tools, чтобы отправить их Claude;\n2. выполнять tools, когда Claude их запрашивает.\nClient даёт это простыми вызовами методов.',
-            },
-            {
-              t: 'List Tools Method — list_tools()',
-              d: 'async def list_tools(self) -> list[types.Tool]:\n    result = await self.session().list_tools()\n    return result.tools\nБерём session, вызываем встроенный list_tools(), возвращаем tools из результата.',
-            },
-            {
-              t: 'Call Tool Method — call_tool()',
-              d: 'async def call_tool(self, tool_name: str, tool_input: dict) -> types.CallToolResult | None:\n    return await self.session().call_tool(tool_name, tool_input)\nИмя tool и входные параметры (их даёт Claude) передаются серверу, результат возвращается.',
-            },
-            {
-              t: 'Testing the Client — проверка',
-              d: 'Внизу файла — простой тестовый блок:\nasync with MCPClient(command="uv", args=["run", "mcp_server.py"]) as client:\n    result = await client.list_tools(); print(result)\nДолжны напечататься определения tools, включая read_doc_contents и edit_document.',
-            },
-            {
-              t: 'Putting It All Together — полный поток',
-              d: '1. Код через client получает доступные tools;\n2. tools уходят Claude вместе с вопросом;\n3. Claude решает использовать read_doc_contents;\n4. код через client выполняет tool;\n5. результат возвращается Claude, он отвечает пользователю.\n«What is the contents of the report.pdf document?» → Claude читает документ и рассказывает про 20m condenser tower.\nClient — мост между логикой приложения и MCP server, детали соединения скрыты.',
+              t: 'Client',
+              d: 'Обёртка над ClientSession: list_tools() — tools для Claude, call_tool(name, input) — выполнить запрошенный.',
             },
           ],
-          check: [
-            { q: 'What are the two parts of the client side, and why wrap ClientSession in a custom MCPClient class?', a: 'A custom MCPClient class and the SDK\'s ClientSession (the connection); the wrapper handles resource cleanup automatically.' },
-            { q: 'Which two client methods does the application need, and what do they call?', a: 'list_tools() → session.list_tools() to get tools for Claude; call_tool(name, input) → session.call_tool() to run a tool Claude requested.' },
-            { q: 'The user asks "What is the contents of the report.pdf document?". Walk through what happens.', a: 'The app gets tools via the client, sends them with the question to Claude, Claude requests read_doc_contents, the app runs it via the client, sends the result back, Claude answers.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Defining resources',
           points: [
             {
-              t: 'Что такое resources',
-              d: 'Resources в MCP server открывают клиентам данные — как GET-обработчики в обычном HTTP-сервере.\nПодходят, когда нужно получить информацию, а не выполнить действие.',
-              ref: '2.4',
+              t: 'Resources',
+              d: 'Отдают данные (как GET), tools — действия. Direct URI (docs://documents) и templated (docs://documents/{doc_id}). Читаются ReadResourceRequest.',
             },
             {
-              t: 'Пример — упоминание документа через @',
-              d: 'Фича: пользователь пишет @document_name, чтобы сослаться на файл. Нужны две операции:\n• список всех документов — для автодополнения, когда пользователь набрал @;\n• содержимое конкретного документа — при отправке сообщения его содержимое автоматически вставляется в промпт для Claude.',
-            },
-            {
-              t: 'How Resources Work — запрос по URI',
-              d: 'Схема запрос–ответ: client шлёт ReadResourceRequest с URI, MCP server отвечает данными.\nURI — это адрес нужного resource.',
-            },
-            {
-              t: 'Types of Resources — два типа',
-              d: '• Direct Resources — статичные URI, не меняются: docs://documents;\n• Templated Resources — URI с параметрами: docs://documents/{doc_id}.\nДля templated Python SDK сам разбирает параметры из URI и передаёт их в функцию как keyword-аргументы.',
-            },
-            {
-              t: 'Implementing Resources — @mcp.resource()',
-              d: 'Direct — список документов:\n@mcp.resource("docs://documents", mime_type="application/json")\ndef list_docs() -> list[str]: return list(docs.keys())\nTemplated — один документ:\n@mcp.resource("docs://documents/{doc_id}", mime_type="text/plain")\ndef fetch_doc(doc_id: str) -> str: …ValueError, если нет; иначе docs[doc_id]',
-            },
-            {
-              t: 'MIME Types — тип данных',
-              d: 'Resource может вернуть что угодно: строки, JSON, бинарные данные. mime_type подсказывает клиенту формат:\n• application/json — структурированный JSON;\n• text/plain — простой текст;\n• любой другой корректный MIME type.\nSDK сам сериализует возвращаемое значение — вручную в JSON-строку переводить не нужно.',
-            },
-            {
-              t: 'Testing Resources — в Inspector',
-              d: 'uv run mcp dev mcp_server.py (или npx @modelcontextprotocol/inspector mcp run mcp_server.py), подключиться, открыть раздел Resources:\n• URIs — direct/статичные resources;\n• Templates — templated resources с параметрами.\nКлик по resource — видна точная структура ответа, которую получит client.',
-            },
-            {
-              t: 'Key Points — итог',
-              d: '• resources открывают данные, tools выполняют действия;\n• direct — для статичных данных, templated — для запросов с параметрами;\n• MIME types помогают клиенту понять формат;\n• SDK сериализует автоматически;\n• имена параметров в templated URI становятся аргументами функции.\nПрименения: упоминания документов, просмотр файлов — любые сценарии получения данных с сервера.',
-              ref: '2.4',
+              t: 'Resources как каталог (не из курса, Exam 2.4)',
+              d: 'Каталог контента (список issues, иерархия документов, схема БД) через resource → агент сразу видит, что есть, и делает меньше пробных tool-вызовов.',
             },
           ],
           check: [
-            { q: 'What is the difference between MCP resources and tools?', a: 'Resources expose data (like GET handlers); tools perform actions.' },
-            { q: 'What are direct and templated resources? Give an example URI of each.', a: 'Direct: static URI, e.g. docs://documents. Templated: URI with parameters, e.g. docs://documents/{doc_id}, whose parameters become function arguments.' },
-            { q: 'Which message does a client send to read a resource?', a: 'A ReadResourceRequest with the resource URI.' },
-            { q: 'What is the mime_type parameter of @mcp.resource for, and do you need to serialize JSON yourself?', a: 'It hints the data format to the client (e.g. application/json, text/plain); no — the SDK serializes return values automatically.' },
+            { q: 'Resources vs tools?', a: 'Resources expose data; tools perform actions.' },
+            { q: 'The agent makes many exploratory calls just to find what data exists. What MCP feature helps?', a: 'Expose a content catalog (e.g. schema, issue summaries) as a resource.' },
           ],
         },
         {
           lesson: 'Accessing resources',
           points: [
             {
-              t: 'Resources — данные прямо в промпт',
-              d: 'Resources позволяют серверу отдавать данные, которые кладутся прямо в промпт, а не достаются через вызовы tools. Это более эффективный способ дать Claude контекст.',
-              ref: '2.4',
-            },
-            {
-              t: 'Understanding Resource Requests — роль client',
-              d: 'Client — мост между приложением и MCP server: берёт на себя общение и разбор данных.\nПользователь пишет «@report.pdf» → приложение через MCP client запрашивает resource у server → его содержимое вставляется прямо в промпт для Claude.',
-            },
-            {
-              t: 'Implementing Resource Reading — read_resource()',
-              d: 'async def read_resource(self, uri: str) -> Any:\n    result = await self.session().read_resource(AnyUrl(uri))\n    resource = result.contents[0]\nВ ответе сервера — список contents; обычно нужен первый элемент: сами данные плюс метаданные вроде MIME type.',
-            },
-            {
-              t: 'Handling Different Content Types — разбор по MIME type',
-              d: 'if isinstance(resource, types.TextResourceContents):\n    if resource.mimeType == "application/json": return json.loads(resource.text)\n    return resource.text\nJSON превращается в Python-объекты, plain text возвращается строкой. MIME type — подсказка, как разбирать.',
-            },
-            {
-              t: 'Required Imports — импорты',
-              d: 'import json — разбор JSON-ответов;\nfrom pydantic import AnyUrl — правильный тип для параметра URI.',
-            },
-            {
-              t: 'Testing Resource Access — проверка',
-              d: 'В CLI: «What\'s in the @report.pdf document?» Система должна:\n1. показать доступные resources в автодополнении;\n2. дать выбрать resource;\n3. автоматически получить его содержимое;\n4. вставить его в промпт для Claude.\nГлавный плюс: Claude получает документ прямо в промпте — без tool calls, быстрее и эффективнее.',
-            },
-            {
-              t: 'Integration with Your Application — разделение ответственности',
-              d: 'Код MCP client используют другие части приложения: read_resource — строительный блок, чтобы получать документы, перечислять resources, встраивать данные в промпты.\nClient отвечает за общение с сервером, логика приложения — за то, как использовать данные.',
+              t: 'Resource в промпт',
+              d: 'Приложение само берёт содержимое resource и кладёт в промпт (@report.pdf), Claude не нужно вызывать tool.',
             },
           ],
-          check: [
-            { q: 'How do resources differ from tools in how Claude gets the data?', a: 'Resource content is fetched by the app and put directly into the prompt; with tools Claude has to request a tool call to get it.' },
-            { q: 'What does read_resource return from the server\'s response, and how does it parse it?', a: 'It takes result.contents[0]; if the MIME type is application/json it returns json.loads(text), otherwise the text string.' },
-            { q: 'A user types "What\'s in the @report.pdf document?". What does the app do?', a: 'Shows resources for autocomplete, lets the user pick one, fetches its content via the MCP client and includes it in the prompt to Claude.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Defining prompts',
           points: [
             {
-              t: 'Что такое prompts в MCP',
-              d: 'Готовые качественные инструкции, которые клиенты используют вместо того, чтобы писать промпт с нуля. Тщательно продуманные шаблоны, дающие лучший результат, чем то, что придумает пользователь.',
-            },
-            {
-              t: 'Why Use Prompts? — зачем',
-              d: 'Переформатировать документ в markdown: «convert report.pdf to markdown» сработает. Но проверенный промпт с конкретными инструкциями по форматированию, структуре и требованиям к выводу даст намного лучше.\nПользователь справится и сам, но с промптами от авторов MCP server результат стабильнее и качественнее.',
-            },
-            {
-              t: 'How Prompts Work — как устроены',
-              d: 'Prompt задаёт набор user и assistant сообщений, которые client использует напрямую: по запросу сервер возвращает список сообщений, готовых к отправке Claude.\n• определяется декоратором @mcp.prompt();\n• у каждого — name и description;\n• возвращает список сообщений — полный промпт;\n• должен быть качественным, проверенным и соответствовать назначению сервера.',
-            },
-            {
-              t: 'Building a Format Command — prompt "format"',
-              d: 'from mcp.server.fastmcp.prompts import base\n@mcp.prompt(name="format", description="Rewrites the contents of the document in Markdown format.")\ndef format_document(doc_id: str = Field(description="Id of the document to format")) -> list[base.Message]:\nТекст: переформатировать документ {doc_id} в markdown — заголовки, списки, таблицы; править через tool edit_document; в конце вернуть итоговую версию, не объясняя изменений.\nreturn [base.UserMessage(prompt)]',
-            },
-            {
-              t: 'Testing Your Prompts — в Inspector',
-              d: 'Раздел Prompts → выбрать prompt → заполнить параметры → «Get Prompt». Inspector покажет сгенерированные сообщения, которые уйдут Claude.\nТак до реального приложения проверяется, что переменные подставляются правильно и структура сообщений ожидаемая.',
-            },
-            {
-              t: 'Best Practices',
-              d: '• задачи, центральные для назначения сервера;\n• подробные, конкретные инструкции, а не расплывчатые просьбы;\n• тщательно тестировать на разных входах;\n• понятные descriptions — чтобы пользователь знал, что делает prompt;\n• продумать, как prompt работает с tools и resources сервера.\nPrompts должны давать то, что пользователь сам легко не получит, — твою экспертизу в домене сервера.',
+              t: 'Prompts',
+              d: 'Готовый проверенный шаблон на server (@mcp.prompt), возвращает список сообщений. Стабильнее, чем текст пользователя.',
             },
           ],
-          check: [
-            { q: 'What is an MCP prompt, and why would a client use one instead of the user\'s own text?', a: 'A pre-built, tested template on the server that returns ready-to-send messages; it gives more consistent, higher-quality results than ad-hoc user prompts.' },
-            { q: 'How do you define a prompt on an MCP server with the Python SDK, and what does it return?', a: 'With @mcp.prompt(name=..., description=...); the function returns a list of messages, e.g. [base.UserMessage(prompt)].' },
-            { q: 'How can you check a prompt\'s output before using it in an app?', a: 'In MCP Inspector: Prompts → select it → fill parameters → Get Prompt, and inspect the generated messages.' },
-            { q: 'Compare MCP tools, resources and prompts in one line each.', a: 'Tools perform actions; resources expose data; prompts provide pre-built message templates for common tasks.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Prompts in the client',
           points: [
             {
-              t: 'Prompts со стороны client',
-              d: 'Prompts в MCP — набор user и assistant сообщений для client. Они должны быть качественными, проверенными и соответствовать назначению MCP server.',
-            },
-            {
-              t: 'Implementing List Prompts — list_prompts()',
-              d: 'async def list_prompts(self) -> list[types.Prompt]:\n    result = await self.session().list_prompts()\n    return result.prompts\nПолучает с сервера все доступные prompts.',
-            },
-            {
-              t: 'Getting Individual Prompts — get_prompt()',
-              d: 'async def get_prompt(self, prompt_name, args: dict[str, str]):\n    result = await self.session().get_prompt(prompt_name, args)\n    return result.messages\nПолучает конкретный prompt с подставленными аргументами; messages — готовый диалог, который можно сразу отдать Claude.',
-            },
-            {
-              t: 'How Prompt Arguments Work — аргументы',
-              d: 'Функция prompt на сервере принимает параметры, например format_document(doc_id: str) — doc_id подставляется в шаблон.\nВ словаре args у client должны быть ожидаемые ключи: MCP server передаёт их в функцию как keyword-аргументы, и в шаблон вставляется динамическое содержимое.',
-            },
-            {
-              t: 'Testing Prompts in the CLI — проверка',
-              d: 'Набрать «/» — доступные prompts появятся как команды. Выделить prompt стрелками и нажать пробел (не Enter), чтобы увидеть варианты (например, ID документов). Enter до выбора варианта роняет приложение — сначала выдели вариант, потом Enter.\n1. Пользователь выбирает prompt («format»);\n2. система спрашивает аргументы (какой документ);\n3. prompt с подставленными значениями уходит Claude;\n4. Claude использует tools, чтобы получить данные и выполнить задачу.',
-            },
-            {
-              t: 'Prompt Best Practices',
-              d: '• соответствуют назначению сервера;\n• тщательно протестированы до деплоя;\n• ясные, конкретные инструкции;\n• хорошо работают с доступными tools;\n• продумано, какие аргументы будет вводить пользователь.\nPrompts дают Claude структурированную отправную точку для сложных задач, а параметры сохраняют гибкость.',
+              t: 'В клиенте',
+              d: 'list_prompts() и get_prompt(name, args) — аргументы подставляются в шаблон; дальше Claude работает через tools server-а.',
             },
           ],
-          check: [
-            { q: 'Which two client methods work with prompts, and what does each return?', a: 'list_prompts() returns the available prompts; get_prompt(name, args) returns the prompt\'s messages with arguments interpolated.' },
-            { q: 'How do the args passed to get_prompt reach the server\'s prompt function?', a: 'The server passes the dict entries as keyword arguments to the prompt function (e.g. doc_id), which interpolates them into the template.' },
-            { q: 'After the client sends the "format" prompt to Claude, how does Claude get the document content?', a: 'It uses the server\'s tools (e.g. read/edit_document) to fetch and edit the document.' },
-          ],
+          check: [],
         },
         {
           lesson: 'MCP review',
           points: [
             {
-              t: 'MCP Server Primitives — три примитива',
-              d: 'У MCP server три примитива — tools, resources, prompts. Различаются тем, кто решает, когда их использовать, и кто использует результат.',
+              t: 'Кто управляет',
+              d: '• Tools — model-controlled: Claude сам решает, когда вызвать.\n• Resources — app-controlled: приложение добавляет данные в контекст (@-упоминание).\n• Prompts — user-controlled: slash command, кнопка.',
             },
             {
-              t: 'Tools — Model-controlled',
-              d: 'Claude решает, когда их вызывать. Результаты использует Claude.\nДля чего: дать Claude дополнительные возможности.',
-              ref: '2.1',
+              t: 'Annotations — только подсказки (не из курса, D2-Q14)',
+              d: 'readOnlyHint, destructiveHint и другие — подсказки от автора server-а, а не гарантия. Для внешних server-ов им не доверять: не пропускать подтверждение автоматически по аннотации. Доверять можно только проверенным server-ам.',
             },
             {
-              t: 'Resources — App-controlled',
-              d: 'Наше приложение решает, когда их вызывать. Результаты использует в первую очередь приложение.\nДля чего: получить данные в приложение; добавить контекст в сообщения.',
-              ref: '2.4',
-            },
-            {
-              t: 'Prompts — User-controlled',
-              d: 'Пользователь решает, когда их использовать.\nДля чего: workflows, запускаемые по действию пользователя, — slash-команда, нажатие кнопки, пункт меню.',
+              t: 'Как запомнить',
+              d: '• Claude решает — tool.\n• Приложение подкладывает данные — resource.\n• Пользователь запускает — prompt.\n• Аннотация — подсказка, не разрешение.',
             },
           ],
           check: [
-            { q: 'Who controls each MCP primitive: tools, resources, prompts?', a: 'Tools — model-controlled (Claude); resources — app-controlled (your app); prompts — user-controlled (the user).' },
-            { q: 'You want to inject a document\'s content into the message when the user @-mentions it. Which primitive fits?', a: 'A resource — app-controlled, used to get data into the app and add context to messages.' },
-            { q: 'You want a "/format" slash command that runs a tested workflow. Which primitive fits?', a: 'A prompt — user-controlled, triggered by slash commands, buttons or menu options.' },
-            { q: 'You want Claude to decide on its own when to look up data during a conversation. Which primitive fits?', a: 'A tool — model-controlled; Claude decides when to call it and uses the result.' },
+            { q: 'Who controls each MCP primitive?', a: 'Tools — the model; resources — the app; prompts — the user.' },
+            { q: 'You want a "/format" slash command that runs a tested workflow. Which primitive?', a: 'A prompt.' },
+            { q: 'External MCP servers mark tools with readOnlyHint: true. Can you auto-approve those tools based on it?', a: 'No — annotations are untrusted hints unless the server itself is trusted.' },
           ],
         },
         {
@@ -7421,148 +7147,51 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Anthropic apps',
           points: [
             {
-              t: 'Модуль — Claude Code и Computer Use',
-              d: 'Два приложения Anthropic: Claude Code и Computer Use. Они полезны сами по себе и при этом — отличные примеры AI-агентов в действии: основа, чтобы потом строить своих агентов.',
-            },
-            {
-              t: 'Our Plan — план модуля',
-              d: '1. Claude Code — агентный coding-ассистент в терминале;\n2. Computer Use — набор tools, через которые Claude работает с десктопными приложениями;\n3. Agents — что делает эти приложения успешными агентами.',
-            },
-            {
-              t: 'Claude Code — ассистент в терминале',
-              d: 'Coding-ассистент в командной строке:\n• правит файлы и исправляет баги;\n• отвечает на вопросы по коду;\n• помогает с процессами разработки.\nДальше — полная настройка и работа с Claude Code на небольшом учебном проекте.',
-            },
-            {
-              t: 'Computer Use — работа с компьютером',
-              d: 'Набор tools, с которыми Claude работает в полноценной десктопной среде:\n• открывает сайты и ходит по интернету;\n• взаимодействует с десктопными приложениями;\n• выполняет задачи, где нужна навигация по визуальному интерфейсу.\nВозможностей намного больше, чем в чисто текстовом общении.',
-              off: true,
-            },
-            {
-              t: 'Why These Matter for Agents — чем полезны',
-              d: 'Оба приложения — хорошие кейсы агентов. Они показывают ключевые принципы:\n• интеграция и использование tools;\n• выполнение задач в несколько шагов;\n• взаимодействие со средой;\n• автономное решение проблем.\nРазбор этих реализаций даёт понимание для разработки своих агентов.',
+              t: 'Claude Code и Computer Use',
+              d: 'Claude Code — агентный coding-ассистент в терминале. Computer Use — tools для работы с десктопом (Out-of-Scope экзамена). Оба — примеры агентов: tools, многошаговые задачи, взаимодействие со средой.',
             },
           ],
-          check: [
-            { q: 'What is Claude Code, and what can it do?', a: 'A terminal-based agentic coding assistant: edits files, fixes bugs, answers coding questions, helps with development workflows.' },
-            { q: 'What is Computer Use?', a: 'A set of tools that lets Claude interact with a full desktop environment: browse websites, use desktop apps, navigate visual interfaces.' },
-            { q: 'Which agent principles do Claude Code and Computer Use demonstrate?', a: 'Tool integration and usage, multi-step task execution, environmental interaction, autonomous problem-solving.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Claude Code setup',
           points: [
             {
-              t: 'Claude Code — Claude в терминале',
-              d: 'Coding-ассистент, который работает прямо в командной строке: Claude под рукой в терминале для любой задачи по коду.',
-            },
-            {
-              t: 'What Claude Code Can Do — набор tools',
-              d: '• File operations — искать, читать и править файлы проекта;\n• Terminal access — запускать команды прямо из диалога;\n• Web access — искать документацию, получать примеры кода и т.д.;\n• MCP Server support — добавлять tools, подключая MCP servers.\nMCP особенно мощно: можно расширить Claude Code специализированными tools для баз данных, API и любых сервисов.\nРаботает на macOS, Windows (нативно или в WSL) и Linux.',
-              ref: '2.5',
-            },
-            {
-              t: 'Installation — два шага',
-              d: '1. Установить Claude Code по Step 1 из Claude Code quickstart;\n2. Запустить claude в терминале и залогиниться.\nПри первом запуске claude попросит войти в аккаунт Anthropic. Полная инструкция — на docs.anthropic.com.',
-            },
-            {
-              t: 'Без терминала — desktop app',
-              d: 'Claude Code есть и в Claude desktop app, во вкладке Code, на планах Pro, Max, Ultra, Team или Enterprise.\nНо дальше в курсе используется команда claude — поставь его в терминал, чтобы повторять уроки.',
+              t: 'Возможности',
+              d: 'Файлы, терминал, веб, MCP servers (свои tools для БД и внутренних API).',
             },
           ],
-          check: [
-            { q: 'Name the four groups of capabilities Claude Code comes with.', a: 'File operations, terminal access, web access, MCP server support.' },
-            { q: 'How do you extend Claude Code with tools for your database or internal APIs?', a: 'Connect MCP servers that provide those tools.' },
-            { q: 'How do you start Claude Code and log in the first time?', a: 'Run claude in the terminal; it prompts you to log in to your Anthropic account.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Claude Code in action',
           points: [
             {
-              t: 'Партнёр на всех этапах проекта',
-              d: 'Claude Code — не только инструмент для написания кода. Он работает рядом с тобой на каждом этапе проекта — как ещё один инженер в команде: от начальной настройки до деплоя и поддержки.',
-            },
-            {
-              t: 'The /init Command — CLAUDE.md',
-              d: 'Первое, что стоит сделать в проекте, — /init: Claude сканирует весь код и разбирается в структуре, зависимостях, стиле и архитектуре.\nВсё узнанное записывается в специальный файл CLAUDE.md, который автоматически включается в контекст всех будущих диалогов.\nПри /init можно дать особые указания, на чём сосредоточиться. В файле — команды сборки, правила кода, паттерны проекта.',
-              ref: '3.1',
-            },
-            {
-              t: 'Три уровня CLAUDE.md',
-              d: '• Project — общий для всех инженеров проекта;\n• Local — личные заметки, не попадают в git;\n• User — для всех твоих проектов.\nДобавить заметку: попросить Claude — «Add "Always use descriptive variable names" to CLAUDE.md». Или /memory — открыть файл самому.',
-              ref: '3.1',
-            },
-            {
-              t: 'Common Workflows — множитель усилий',
-              d: 'Claude лучше всего работает как effort multiplier: чем больше контекста и структуры даёшь, тем лучше результат.\nШаг 1. Feed Context — найти файлы, относящиеся к фиче, и попросить Claude их прочитать и проанализировать: он увидит твои паттерны и существующую функциональность.',
-            },
-            {
-              t: 'Шаги 2–3 — Plan, потом Implement',
-              d: 'Шаг 2. Plan — вместо немедленной реализации попросить продумать задачу и составить план; прямо сказать: код пока не писать, только подход и шаги.\nШаг 3. Implement — когда план хороший, попросить реализовать: Claude пишет код с опорой на собранный контекст и план.',
-              ref: '3.4',
-            },
-            {
-              t: 'Test-Driven Development Workflow — через тесты',
-              d: '1. Дать контекст — показать нужные файлы;\n2. попросить придумать test cases для новой фичи;\n3. выбрать самые нужные и попросить написать эти тесты;\n4. попросить написать код, который их проходит, — Claude итерирует, пока все тесты не пройдут.\nКод обычно надёжнее: у Claude есть чёткие критерии успеха.',
-              ref: '3.5',
-            },
-            {
-              t: 'Practical Example — document_path_to_markdown',
-              d: '1. «Read the math.py and document.py files»;\n2. «Plan to implement document_path_to_markdown tool»: функция принимает путь, проверяет, что файл есть, определяет тип по расширению, читает байты, использует существующую binary_document_to_markdown, возвращает markdown; документация; регистрация tool в MCP server; тесты;\n3. «Implement the plan».\nClaude создаёт функцию, обновляет файлы, пишет тесты и сам запускает их для проверки.',
-            },
-            {
-              t: 'Additional Commands — команды',
-              d: '• /clear — очищает историю диалога и сбрасывает контекст;\n• /init — сканирует код и создаёт CLAUDE.md;\n• /memory — открывает файлы CLAUDE.md для правки.\nClaude берёт и рутину: stage и commit в git, запуск тестов, управление зависимостями — без переключений между редактором и терминалом.\nГлавное: Claude Code — партнёр, а не просто генератор кода; больше контекста и структуры — лучше помощь.',
+              t: 'CLAUDE.md и workflow',
+              d: '/init — Claude изучает код и пишет CLAUDE.md, который грузится в каждый разговор.\n• Project — общий для команды (в git).\n• Local — личный, не в git.\n• User (~/.claude/CLAUDE.md) — для всех твоих проектов, команде не виден.\nWorkflow: контекст → план без кода → реализация. TDD: тесты → код, пока не пройдут. /clear — сбросить контекст, /memory — открыть CLAUDE.md.',
             },
           ],
           check: [
-            { q: 'What does /init do, and where does the result go?', a: 'Claude scans the codebase (structure, dependencies, style, architecture) and writes a summary to CLAUDE.md, which is included as context in future conversations.' },
-            { q: 'Name the three CLAUDE.md scopes and who each is for.', a: 'Project — shared with all engineers; Local — personal, not checked into git; User — across all your projects.' },
-            { q: 'Describe the three-step common workflow for building a feature with Claude Code.', a: 'Feed context (read relevant files), ask for a plan without writing code, then ask to implement the plan.' },
-            { q: 'What are the four steps of the test-driven workflow, and why does it give more robust code?', a: 'Feed context, brainstorm test cases, implement selected tests, write code until they pass — Claude has clear success criteria.' },
-            { q: 'Which commands clear the context and open CLAUDE.md for editing?', a: '/clear clears history and context; /memory opens CLAUDE.md files.' },
+            { q: 'Name the three CLAUDE.md scopes.', a: 'Project (shared), local (personal, not in git), user (all your projects).' },
+            { q: 'A teammate does not get the conventions you put in your CLAUDE.md. Likely cause?', a: 'They are in user-level ~/.claude/CLAUDE.md, not the project file.' },
           ],
         },
         {
           lesson: 'Enhancements with MCP servers',
           points: [
             {
-              t: 'В Claude Code встроен MCP client',
-              d: 'Поэтому к нему можно подключать MCP servers и сильно расширять то, что умеет Claude, — настраивая процесс разработки под себя.',
-              ref: '2.4',
+              t: 'Подключить server',
+              d: 'claude mcp add documents -- uv run main.py; «--» отделяет команду server-а от опций Claude Code.',
             },
             {
-              t: 'How MCP Extends Claude — что даёт MCP',
-              d: 'Через MCP servers Claude Code подключается к внешним сервисам и tools — не ограничен встроенными возможностями.\nКаждый server может дать три вида функциональности: Tools — действия, Prompts — шаблоны, Resources — доступ к данным.',
-            },
-            {
-              t: 'Setting Up an MCP Server — claude mcp add',
-              d: 'claude mcp add [server-name] -- [command-to-start-server]\n«--» отмечает, где начинается команда сервера. Без него команда вроде npx -y не сработает: Claude Code примет -y за свою опцию.\nПример: claude mcp add documents -- uv run main.py\nПосле регистрации Claude Code сам подключается к серверу при запуске.',
-              ref: '2.4',
-            },
-            {
-              t: 'Где хранится конфиг (не из урока, а из Exam Guide 2.4)',
-              d: 'Гайд спрашивает про области: .mcp.json в проекте — общий для команды, ~/.claude.json — личный; секреты подставляются через переменные окружения ${ENV}, а не пишутся в файл.',
-              ref: '2.4',
-            },
-            {
-              t: 'Example: Document Processing — пример',
-              d: 'MCP server с tool document_path_to_markdown позволяет Claude читать PDF и Word.\n«Convert the tests/fixtures/mcp_docs.docx file to markdown» → Claude сам использует твой tool, читает документ и возвращает markdown.',
-            },
-            {
-              t: 'Popular MCP Integrations — популярные servers',
-              d: '• sentry-mcp — находить и чинить баги из Sentry;\n• playwright-mcp — автоматизация браузера для тестов и отладки;\n• figma-context-mcp — дизайны Figma;\n• mcp-atlassian — Confluence и Jira;\n• firecrawl-mcp-server — веб-скрапинг;\n• slack-mcp — сообщения и ответы в треды Slack.\nЭто названия проектов: пакет с тем же именем может быть чужим — ставь только командой со страницы автора.',
-            },
-            {
-              t: 'Building Your Development Workflow — свой набор',
-              d: 'Сила — в комбинации servers под твой процесс: Sentry — детали ошибок в проде; Jira — требования тикета; Slack — уведомить команду о готовности; свои servers — для внутренних tools и API.\nClaude работает со всеми инструментами, которыми ты уже пользуешься, — ассистент под твой workflow.',
+              t: 'Области конфига (не из курса, Exam 2.4)',
+              d: '• .mcp.json в проекте — общий для команды (в git); секреты через ${GITHUB_TOKEN}, не в файле.\n• ~/.claude.json — личные и экспериментальные server-ы.\n• Tools всех server-ов подключаются сразу при старте.\n• Агент берёт встроенный Grep вместо твоего MCP-tool → улучшить описание tool: что умеет и что возвращает.',
             },
           ],
           check: [
-            { q: 'How do you register an MCP server with Claude Code that starts with "uv run main.py"?', a: 'claude mcp add documents -- uv run main.py' },
-            { q: 'Why is the "--" needed in claude mcp add?', a: 'It marks where the server\'s command starts; otherwise flags like -y in "npx -y" would be read as Claude Code\'s own options.' },
-            { q: 'Which three kinds of functionality can an MCP server expose to Claude Code?', a: 'Tools (actions), prompts (templates), resources (data).' },
-            { q: 'A popular MCP server name appears on npm. What should you check before installing it?', a: 'That the package is the real project — install only with the command from its maker\'s own page, since a same-named package may be someone else\'s.' },
+            { q: 'Where do you configure an MCP server the whole team should use, and how do you handle its token?', a: 'In project .mcp.json with ${ENV_VAR} expansion — no secrets committed.' },
+            { q: 'Where do personal or experimental MCP servers go?', a: 'User-level ~/.claude.json.' },
+            { q: 'The agent prefers built-in Grep over your more capable MCP search tool. Fix?', a: 'Improve the MCP tool description to explain its capabilities and outputs.' },
           ],
         },
       ],
