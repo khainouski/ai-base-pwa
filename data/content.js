@@ -10142,7 +10142,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Installing Claude Code', 'Your first prompt'] },
-      { title: 'Daily workflows', lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
+      { title: 'Daily workflows', notes: [
+        {
+          lesson: 'The explore → plan → code → commit workflow',
+          points: [
+            {
+              t: 'Главный workflow курса',
+              d: 'Explore → Plan → Code → Commit. Без него обычно сразу просят писать код — и потом много исправлений.',
+            },
+            {
+              t: 'Explore и Plan',
+              d: 'Быстрее всего — Plan Mode (Shift + Tab до «plan mode on»): Claude не может править файлы, только читает, запускает команды и ищет в вебе. Например: «добавь конвертацию в WebP в загрузку картинок — где в пайплайне, нужны ли зависимости, как подойти».\nПроверь план и попроси переделать нужные части — это лучшее место для правок, кода ещё нет.\nДля общей сводки по коду без изменений можно запустить explore subagent и без plan mode.',
+            },
+            {
+              t: 'Code',
+              d: 'Принять план одним из вариантов «Yes» — он же задаёт режим: спрашивать перед каждой правкой или auto mode (если auto недоступен — auto-accept правок). Claude сам пытается чинить проблемы, но иногда нужно вмешаться; контекст плана помогает направлять его.\n• Define success criteria — явно опиши, что значит «правильно».\n• Add tools — например, Claude in Chrome, чтобы Claude Code сам тестировал UI в браузере.\n• Include a test suite — тесты, по которым Claude проверяет себя (может и написать их); убедись, что тесты надёжны, иначе будут ложные «всё ок».\nЕсли Claude постоянно наступает на одно и то же — попроси сохранить решение в CLAUDE.md.',
+            },
+            {
+              t: 'Commit',
+              d: 'Сам проверил изменения → запусти subagent code reviewer: у него свежий взгляд без предвзятости основной сессии → попроси Claude написать commit message в твоём стиле → и так по кругу.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Explore — Какой контекст нужен?\n• Plan — Как будем делать и что считается успехом?\n• Code — Делаем и проверяем по тестам.\n• Commit — Ревью свежим взглядом и коммит.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Исправлять план дешевле, чем код: сначала исследуй и спланируй, потом пиши, а перед коммитом дай проверить «чужим глазам».',
+            },
+          ],
+          check: [
+            { q: 'What are the four steps of the core Claude Code workflow?', a: 'Explore, Plan, Code, Commit.' },
+            { q: 'Why is the planning step the best place to course-correct?', a: 'Because no code has been written yet.' },
+            { q: 'Name three tips for a smoother coding phase.', a: 'Define success criteria, add tools (e.g. Claude in Chrome), include a reliable test suite.' },
+            { q: 'Why run a subagent code reviewer before committing?', a: 'It gets a fresh pair of eyes without the bias the main agent may have from the session.' },
+            { q: 'What should you do if Claude keeps running into the same issue?', a: 'Ask it to save the solution to its CLAUDE.md file.' },
+          ],
+        },
+      ],
+        lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
       { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
     ],
