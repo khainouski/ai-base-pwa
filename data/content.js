@@ -9915,7 +9915,21 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
-      { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
+      { title: 'Assessment and wrap Up', notes: [
+        {
+          lesson: 'Final assessment on MCP',
+          check: [
+            { q: 'You\'re building an MCP client to connect your application to an MCP server. What are the two main components you need?', a: 'An MCP Client class and a Client Session.' },
+            { q: 'Your MCP client needs to find out what tools are available from an MCP server. What message type should it send?', a: 'ListToolsRequest.' },
+            { q: 'You\'ve built an MCP server and want to test if your tools work correctly before connecting to a full application. What\'s the easiest way to do this?', a: 'Use the built-in MCP Inspector with mcp dev mcp_server.py.' },
+            { q: 'You\'re building a chat app where users ask Claude about their GitHub data. Without MCP, what\'s the main problem you\'d face?', a: 'You\'d have to write and maintain all the GitHub tool code yourself.' },
+            { q: 'You\'re deciding how to implement a new feature in your MCP server. Users should be able to click a button to trigger a "summarize document" workflow. Which MCP primitive should you use?', a: 'Prompts — because users control when to start the workflow.' },
+            { q: 'You\'re using the Python MCP SDK to create a tool that reads files. What\'s the easiest way to define this tool?', a: 'Use the @mcp.tool() decorator on a Python function.' },
+            { q: 'You want to create a resource that fetches different documents based on their ID, like docs://documents/report.pdf. What type of resource should you use?', a: 'A templated resource with parameters in the URI.' },
+          ],
+        },
+      ],
+        lessons: ['Final assessment on MCP', 'MCP review'] },
     ],
   }),
   'cx-mcp-adv': stub('Model Context Protocol: Advanced Topics', 'Конспект курса Partner Academy.', {
