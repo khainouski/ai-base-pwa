@@ -6238,6 +6238,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Can Enterprise Search show data you cannot access in the original tool?', a: 'No — it only shows what you already have permission to access; data is not indexed or stored separately.' },
           ],
         },
+        {
+          lesson: 'Research for deep dives',
+          points: [
+            {
+              t: 'Research (исследование)',
+              d: 'Превращает Claude в систематического исследователя: собирает информацию из многих источников (web и connected integrations), сравнивает точки зрения и сводит в отчёт.\nРаботает agentically: много поисков, которые опираются друг на друга, и Claude сам решает, что искать дальше. Занимает несколько минут и больше. Только платные планы.',
+            },
+            {
+              t: 'Как работает — 4 шага',
+              d: '• Plan — с помощью Thinking разбивает запрос на части и планирует, что искать.\n• Search — много поисков, каждый следующий зависит от найденного; закрывает пробелы.\n• Synthesize — сводит найденное (web, Gmail, Calendar, Drive) в структурированный отчёт.\n• Cite — каждое утверждение со ссылкой на источник, легко проверить.',
+            },
+            {
+              t: 'Когда что использовать',
+              d: '• Research — подробный отчёт из многих источников, сравнение конкурентов или вендоров, то, что вручную заняло бы часы. Например, сравнить три облачных провайдера под твою нагрузку.\n• Web search — быстрый конкретный факт из 1–2 источников, скорость важнее полноты.\n• Effort / Thinking — глубокое рассуждение без внешних данных: математика, отладка кода, логика.\n• Enterprise search — внутренние знания компании: политики, процессы, прошлые решения.',
+            },
+            {
+              t: 'Как включить',
+              d: 'Кнопка + внизу слева → Research (подсвечивается) → промпт → Claude работает в фоне и показывает прогресс. Нужен web search; в new Claude experience переключателя нет — Claude ищет сам.',
+            },
+            {
+              t: 'Хороший Research prompt',
+              d: '• Конкретная цель: не «расскажи про рынок EV», а «ключевые игроки, тренды и проблемы поставок для инвестиционного решения».\n• Структура отчёта: перечисли нужные разделы.\n• Ограничения: бюджет, сроки, география.\n• Попроси Claude сначала помочь сформулировать промпт.\nС интеграциями можно направлять: «возьми контекст из моего Google Drive».',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Нужен один факт? — Web search.\n• Нужно подумать? — Thinking.\n• Нужно знание компании? — Enterprise search.\n• Нужен отчёт из многих источников? — Research.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Research — это часы ручного поиска за несколько минут, с источниками; поэтому стоит потратить время на хороший промпт.',
+            },
+          ],
+          check: [
+            { q: 'How does Research differ from a single web search?', a: 'It works agentically: many searches that build on each other, with Claude deciding what to investigate next, then synthesizing a cited report.' },
+            { q: 'What are the four steps of how Research works?', a: 'Plan the approach (with Thinking), conduct multiple searches, synthesize findings, provide citations.' },
+            { q: 'When should you use web search instead of Research?', a: 'For a quick, specific fact from one or two sources, when speed matters more than comprehensiveness.' },
+            { q: 'When should you use Thinking/effort instead of Research?', a: 'For deep reasoning that does not require external information: math, code debugging, logical analysis.' },
+            { q: 'Name two tips for effective Research prompts.', a: 'Be specific about goals; specify the structure; include constraints; ask Claude to help refine the prompt.' },
+          ],
+        },
       ],
         lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
       { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
