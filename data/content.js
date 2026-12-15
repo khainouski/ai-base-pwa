@@ -5705,7 +5705,44 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['A closer look at Discernment'] },
-      { title: 'The Description-Discernment loop', lessons: ['The Description-Discernment loop'] },
+      { title: 'The Description-Discernment loop', notes: [
+        {
+          lesson: 'The Description-Discernment loop',
+          points: [
+            {
+              t: 'О чём урок',
+              d: 'Практика на 30–60 минут: выполнить проект, спланированный в уроке Project planning and Delegation, используя Description и Discernment. Цель — результат, которого ни человек, ни AI не добились бы в одиночку.',
+            },
+            {
+              t: 'Step 1–2: Подготовка',
+              d: '• Пересмотреть план проекта и решения по делегированию, при необходимости поправить.\n• До начала работы обсудить с Claude, как будешь описывать задачи: Product (что на выходе, формат, стиль, длина), Process (методы и шаги), Performance (кратко или подробно, спорить или поддерживать).',
+            },
+            {
+              t: 'Step 3: Петля для каждой задачи',
+              d: '• Describe (описать) — что нужно, как подойти, как взаимодействовать.\n• Discern (оценить) — результат, процесс и поведение AI.\n• Refine (уточнить) — дать обратную связь, поправить описание, повторять до нужного результата.\n• Integrate (добавить своё) — экспертиза и суждение человека; финальное решение, что оставить, изменить или выбросить, и ответственность за результат — на тебе.',
+            },
+            {
+              t: 'Как запомнить',
+              d: 'Описал → оценил → уточнил → добавил своё. И так по кругу для каждой задачи.\nНапример, попросил функцию → увидел, что нет обработки ошибок → попросил добавить → сам проверил и решил, что мёрджить.',
+            },
+            {
+              t: 'Дальше — Diligence',
+              d: 'Delegation, Description и Discernment отвечают в основном за эффективность. Diligence — за этику и безопасность: ответственность, прозрачность и подотчётность работы с AI.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Хороший результат получается не с первого промпта, а за несколько кругов петли Description–Discernment, и последнее слово всегда за человеком.',
+            },
+          ],
+          check: [
+            { q: 'What are the four parts of the Description-Discernment loop for each task?', a: 'Describe what you need, discern the quality of what you receive, refine based on your discernment, and integrate your own expertise and judgment.' },
+            { q: 'Who makes the final decisions and takes responsibility for the output?', a: 'You, the human.' },
+            { q: 'What should you agree on with Claude before executing the project?', a: 'Your Product, Process, and Performance Description for the collaboration.' },
+            { q: 'How does Diligence differ from the other three Ds?', a: 'Delegation, Description, and Discernment focus mainly on effectiveness and efficiency; Diligence addresses ethics and safety.' },
+          ],
+        },
+      ],
+        lessons: ['The Description-Discernment loop'] },
       { title: 'Diligence', lessons: ['A closer look at Diligence'] },
       { title: 'Conclusion & certificate', lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
     ],
