@@ -5835,7 +5835,49 @@ def fetch_doc(doc_id: str) -> str:
   'cx-claude-101': stub('Claude 101', 'Конспект курса Partner Academy.', {
     share: { value: '0%', note: 'Projects, artifacts, connectors и enterprise search в Exam Guide не упоминаются' },
     curriculum: [
-      { title: 'Meet Claude', lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
+      { title: 'Meet Claude', notes: [
+        {
+          lesson: 'What is Claude?',
+          points: [
+            {
+              t: 'Claude — AI-ассистент, а не просто чатбот',
+              d: 'AI-ассистент для жизни и работы — thinking partner (партнёр по мышлению): помогает разбирать сложные задачи, а не только отвечает на простые вопросы.\nВ основе — Constitutional AI: Claude обучен следовать принципам, избегать токсичных и дискриминирующих ответов, не помогать в незаконном и неэтичном и вести себя безопасно и прозрачно.',
+            },
+            {
+              t: 'Steerable (управляемый)',
+              d: 'Claude можно направлять: задать личность, тон и поведение. Клиенты отмечают, что с ним проще общаться, он реже выдаёт вредное и быстрее даёт нужный результат.',
+            },
+            {
+              t: 'Что Claude умеет',
+              d: '• Writing (тексты) — письма, посты, отчёты; итерации по структуре и тону.\n• Research and analysis (исследование и анализ) — загружаешь документы, Claude помогает разобраться. Context window — 200K+ токенов (~500 страниц), до 1M на платных планах с поддерживаемыми моделями.\n• Coding (код) — одна из главных сильных сторон: писать, отлаживать, объяснять код на разных языках.\n• Problem-solving (рассуждения) — Claude может ответить сразу или сначала подумать: это Thinking, пошаговый разбор сложной задачи.\n• Learning (обучение) — подстраивается под твой темп; можно попросить направлять рассуждение, а не давать готовый ответ.',
+            },
+            {
+              t: 'Где доступен',
+              d: 'Приложения Claude есть на всех планах: Free, Pro, Max, Ultra, Team, Enterprise. Web, desktop и mobile; разговоры, проекты, память и настройки синхронизируются между устройствами.',
+            },
+            {
+              t: 'Интерфейсы Claude',
+              d: '• Claude.ai (+ desktop и mobile) — основной: разговоры, тексты, исследования, анализ, файлы. Фокус этого курса.\n• Claude Code — agentic coding tool: сам правит файлы, запускает команды, делает коммиты.\n• Claude Tag — Claude в Slack: чат в шапке или упоминание в треде, поиск по каналам, личкам и файлам.\n• Claude Design — из описания, скетча или скриншота делает интерактивный прототип интерфейса.\n• Claude for Microsoft 365 — сайдбар в Excel, PowerPoint, Word и Outlook.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Claude.ai — поговорить и создать.\n• Claude Code — работа с кодом и файлами.\n• Claude Tag — Claude в Slack.\n• Claude Design — прототип интерфейса.\n• Claude for Microsoft 365 — внутри офисных документов.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Claude — один и тот же «интеллект» в разных интерфейсах: выбираешь тот, что подходит под задачу.',
+            },
+          ],
+          check: [
+            { q: 'What is Constitutional AI?', a: 'Claude\'s training approach: guided by principles to avoid harmful, toxic, or unethical outputs, align with human values, and operate transparently.' },
+            { q: 'What does it mean that Claude is steerable?', a: 'It can take direction on personality, tone, and behavior.' },
+            { q: 'How large is Claude\'s context window?', a: '200K+ tokens (about 500 pages); up to 1M tokens on Pro, Max, Ultra, Team, and Enterprise plans with supported models.' },
+            { q: 'What is Thinking?', a: 'Claude\'s ability to reason step by step before answering instead of responding near-instantly.' },
+            { q: 'Which interface brings Claude into Slack?', a: 'Claude Tag.' },
+          ],
+        },
+      ],
+        lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
       { title: 'Organizing your work and knowledge', lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
       { title: "Expanding Claude's reach", lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
       { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
