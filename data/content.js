@@ -5523,7 +5523,41 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
-      { title: 'Delegation', lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
+      { title: 'Delegation', notes: [
+        {
+          lesson: 'A closer look at Delegation',
+          points: [
+            {
+              t: 'Delegation (делегирование)',
+              d: 'Обдуманное решение: что делать самому, что делать вместе с AI, а что отдать AI целиком — и как распределить эти задачи.',
+            },
+            {
+              t: 'Три компонента Delegation',
+              d: '• Problem Awareness (понимание задачи) — ясно понимать цель и какая работа нужна, ещё до подключения AI. Например, сначала решить, что фича должна делать, а потом звать AI.\n• Platform Awareness (знание платформ) — понимать возможности и ограничения разных AI-систем. Например, для рефакторинга по репозиторию — Claude Code, для обсуждения идеи — чат.\n• Task Delegation (распределение задач) — делить работу между собой и AI так, чтобы использовать сильные стороны каждого.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Problem Awareness — Чего я хочу добиться?\n• Platform Awareness — Что умеет этот AI?\n• Task Delegation — Кто что делает?',
+            },
+            {
+              t: 'Что для этого нужно',
+              d: 'Две вещи сразу: экспертиза в своей области (domain expertise) и понимание возможностей AI. Без первой не оценишь результат, без второй не поймёшь, что можно отдать AI.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Цель не автоматизировать всё подряд, а выстроить самое эффективное партнёрство человека и AI для конкретной задачи.',
+            },
+          ],
+          check: [
+            { q: 'What is Delegation in AI Fluency?', a: 'Deciding what work to do yourself, what to do together with AI, or what to let AI handle independently, and how to distribute those tasks.' },
+            { q: 'What are the three components of Delegation?', a: 'Problem Awareness, Platform Awareness, and Task Delegation.' },
+            { q: 'What is the difference between Problem Awareness and Platform Awareness?', a: 'Problem Awareness: understanding your goals and the work involved. Platform Awareness: understanding what different AI systems can and cannot do.' },
+            { q: 'What two things does effective delegation require?', a: 'Domain expertise and an understanding of AI capabilities.' },
+            { q: 'Is the goal of Delegation to automate everything?', a: 'No — the goal is the most effective human-AI partnership for the task.' },
+          ],
+        },
+      ],
+        lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
       { title: 'Description', lessons: ['A closer look at Description'] },
       { title: 'Deep Dive 2: Effective prompting techniques', lessons: ['Effective prompting techniques'] },
       { title: 'Discernment', lessons: ['A closer look at Discernment'] },
