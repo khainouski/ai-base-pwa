@@ -401,15 +401,15 @@ export const QUESTIONS = [
   },
   {
     id: 'D3-09', domain: 'D3', topic: 'Subagents and skills',
-    q: 'A custom sub-agent must follow the team accessibility skill. What is required?',
+    q: 'A custom sub-agent must apply the team accessibility skill from its very first step. What is the most reliable setup?',
     options: [
-      'List the skill explicitly in the sub-agent configuration',
-      'Nothing — sub-agents inherit all project skills',
-      'Move the skill content into CLAUDE.md',
-      'Install the skill as a plugin',
+      'List the skill in the sub-agent\'s `skills` frontmatter field',
+      'Nothing — sub-agents inherit the skills already invoked in the main conversation',
+      'Rely on the sub-agent to find the skill through the Skill tool when it seems relevant',
+      'Mention the skill name in the request to the main agent',
     ],
     answer: 0,
-    why: 'Sub-agents start with a clean context: built-in ones cannot use skills at all, and custom ones only get what is named for them.',
+    why: 'The `skills` field preloads the full skill content into the sub-agent at startup. Sub-agents start without the parent\'s history or invoked skills; they can still call unlisted skills via the Skill tool, but only if they decide to — not guaranteed. Built-in sub-agents do not preload skills.',
   },
   {
     id: 'D3-10', domain: 'D3', topic: 'Headless automation',
