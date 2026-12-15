@@ -5320,43 +5320,43 @@ def fetch_doc(doc_id: str) -> str:
     curriculum: [
       { title: 'D1 · Agentic Architecture & Orchestration', share: '27%', lessons: [
         '1.1 Agentic loops: stop_reason tool_use / end_turn — API (Tool use, Agents and workflows)',
-        '1.2 Coordinator и subagents (hub-and-spoke) — нет в курсах',
-        '1.3 Вызов subagents: Task tool, AgentDefinition, передача контекста — нет в курсах',
-        '1.4 Программные проверки и handoff человеку — частично: hooks в Claude Code in Action',
-        '1.5 Agent SDK hooks: PostToolUse, перехват вызова — частично: hooks в Claude Code in Action',
+        '1.2 Coordinator и subagents (hub-and-spoke) — API: Workflows vs agents, Routing (не из курса)',
+        '1.3 Вызов subagents: Task tool, AgentDefinition, передача контекста — API: Workflows vs agents, Parallelization (не из курса)',
+        '1.4 Программные проверки и handoff человеку — API: Agents and tools (не из курса); Claude Code in Action: Hooks',
+        '1.5 Agent SDK hooks: PostToolUse, перехват вызова — API: Agents and tools (не из курса); Claude Code in Action: Hooks',
         '1.6 Декомпозиция: prompt chaining против адаптивной — API (Agents and workflows)',
-        '1.7 Сессии: --resume, fork_session — частично: Claude Code in Action (--resume)',
+        '1.7 Сессии: --resume, fork_session — Claude Code in Action: Steering Long Sessions',
       ] },
       { title: 'D2 · Tool Design & MCP Integration', share: '18%', lessons: [
         '2.1 Описания инструментов и их границы — API (Tool use), MCP',
-        '2.2 Структурированные ошибки MCP: isError, errorCategory, isRetryable — нет в курсах',
-        '2.3 Распределение инструментов между агентами, tool_choice — частично: API',
-        '2.4 MCP-серверы в Claude Code: .mcp.json против ~/.claude.json, ${ENV}, resources — частично: MCP',
+        '2.2 Структурированные ошибки MCP: isError, errorCategory, isRetryable — API: Tool functions; MCP Advanced: JSON message types (не из курса)',
+        '2.3 Распределение инструментов между агентами, tool_choice — API: Implementing multiple turns (не из курса)',
+        '2.4 MCP-серверы в Claude Code: .mcp.json против ~/.claude.json, ${ENV}, resources — API: Enhancements with MCP servers, Defining resources (не из курса); MCP',
         '2.5 Встроенные инструменты: Read, Write, Edit, Bash, Grep, Glob — Claude Code 101',
       ] },
       { title: 'D3 · Claude Code Configuration & Workflows', share: '20%', lessons: [
         '3.1 CLAUDE.md: иерархия, @import, /memory — Claude Code in Action',
-        '3.2 Slash commands и skills: context: fork, allowed-tools, argument-hint — частично: Claude Code in Action, Claude Code 101',
-        '3.3 Path-specific rules: .claude/rules/ с paths-глобами — в конспектах курсов не подтверждено',
+        '3.2 Slash commands и skills: context: fork, allowed-tools, argument-hint — Claude Code in Action: Verification Skills; Claude Code 101',
+        '3.3 Path-specific rules: .claude/rules/ с paths-глобами — Claude Code 101: The CLAUDE.md file; Claude Code in Action: A CLAUDE.md That Follows',
         '3.4 Plan mode против direct execution, Explore subagent — Claude Code 101, Claude Code in Action',
-        '3.5 Итеративная доработка: примеры, тесты сначала, interview pattern — частично: API (Prompt engineering)',
+        '3.5 Итеративная доработка: примеры, тесты сначала, interview pattern — Claude Code in Action: Verification Skills (не из курса); API: Providing examples',
         '3.6 Claude Code в CI/CD: -p, --output-format json, --json-schema — Claude Code in Action',
       ] },
       { title: 'D4 · Prompt Engineering & Structured Output', share: '20%', lessons: [
         '4.1 Явные критерии против «будь осторожнее» — API (Prompt engineering)',
         '4.2 Few-shot для неоднозначных случаев и формата — API (Providing examples)',
         '4.3 Structured output через tool_use и JSON Schema, tool_choice — API (Structured data, Tool use)',
-        '4.4 Validation-retry с текстом ошибки — частично: API (Prompt evaluation)',
-        '4.5 Message Batches API: −50%, до 24 часов, custom_id — нет в курсах',
-        '4.6 Независимый ревьюер и многопроходное ревью — частично: Claude Code in Action (Code Review), API',
+        '4.4 Validation-retry с текстом ошибки — API: Code based grading (не из курса)',
+        '4.5 Message Batches API: −50%, до 24 часов, custom_id — API: Prompt caching; Claude Code in Action: Scheduled tasks (не из курса)',
+        '4.6 Независимый ревьюер и многопроходное ревью — Claude Code in Action: GitHub Actions and Code Review; API: Chaining workflows',
       ] },
       { title: 'D5 · Context Management & Reliability', share: '15%', lessons: [
-        '5.1 Контекст длинного диалога: case facts, обрезка вывода инструментов — частично: API',
-        '5.2 Эскалация к человеку и разрешение неоднозначности — нет в курсах',
-        '5.3 Ошибки в multi-agent: структурированный контекст, пустой результат против сбоя — нет в курсах',
+        '5.1 Контекст длинного диалога: case facts, обрезка вывода инструментов — API: Multi-Turn conversations, Introducing RAG (не из курса)',
+        '5.2 Эскалация к человеку и разрешение неоднозначности — API: Agents and tools (не из курса)',
+        '5.3 Ошибки в multi-agent: структурированный контекст, пустой результат против сбоя — API: Workflows vs agents, Tool functions (не из курса)',
         '5.4 Контекст при разведке большого кода: scratchpad, subagents, /compact — Claude Code in Action, Claude Code 101',
-        '5.5 Human review и калибровка уверенности — нет в курсах',
-        '5.6 Provenance: claim–source, конфликтующие данные, даты — частично: API (Citations)',
+        '5.5 Human review и калибровка уверенности — Claude Code in Action: Trust It (не из курса)',
+        '5.6 Provenance: claim–source, конфликтующие данные, даты — API: Citations',
       ] },
     ],
     points: [
@@ -5364,13 +5364,13 @@ def fetch_doc(doc_id: str) -> str:
       { t: '4 сценария из 6', d: 'Customer Support Resolution Agent, Code Generation with Claude Code, Multi-Agent Research System, Developer Productivity with Claude, Claude Code for CI, Structured Data Extraction. На экзамене выпадают четыре случайных.' },
       { t: 'Проходной балл — 720 по шкале 100–1000', d: 'Шкалированный балл, результат — сдал или нет. Сертификат действует 12 месяцев, сдача стоит $125.' },
       { t: 'Out-of-Scope: этого не спросят', d: 'Fine-tuning; аутентификация, биллинг и аккаунты API; хостинг MCP-серверов; устройство и обучение модели; Constitutional AI и RLHF; embeddings и векторные базы; computer use; vision; streaming и SSE; rate limits и цены; OAuth и ротация ключей; настройка AWS, GCP, Azure; бенчмарки; детали prompt caching (достаточно знать, что он есть); токенизация.' },
-      { t: 'Как читать пометки у пунктов', d: 'Курс указан по оглавлению на Skilljar и старым конспектам, а не по полному тексту уроков. «Частично» — тема в курсе есть, но не всё, что спрашивает гайд.' },
+      { t: 'Как читать пометки у пунктов', d: 'После тире — курс и урок конспекта, где тема разобрана. «Не из курса» — в самом курсе темы нет, она добавлена в конспект по Exam Guide.' },
     ],
   },
   'cx-gaps': {
     title: 'Not covered by courses',
     intro: 'Пункты Exam Guide, которых в курсах нет или есть только частично. Учить по документации Agent SDK и по самому гайду. Номера — см. Exam domains.',
-    share: { value: '25–40%', note: 'пункты с пометкой «нет в курсах» плюс непокрытые половины «частично»' },
+    share: { value: '25–40%', note: 'столько экзамена нет в самих курсах. Все эти темы теперь добавлены в конспекты с пометкой «не из курса» — см. Exam domains' },
     points: [
       { t: '1.2 Coordinator и subagents', d: 'Hub-and-spoke: coordinator ведёт всю связь между subagents, решает, кого звать по сложности запроса, и следит, чтобы декомпозиция не была слишком узкой.' },
       { t: '1.3 Вызов subagents', d: 'Task tool, "Task" в allowedTools координатора, AgentDefinition. Контекст subagent не наследует — всё нужное передаётся в промпте. Параллельные subagents — несколько вызовов Task в одном ответе.' },
@@ -6103,9 +6103,9 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.', {
-    share: { value: '30–40%', note: 'после чистки под экзамен: 1.1–1.6, 2.1–2.4, 4.1–4.5, 5.6; частично 3.5, 4.6, 5.1. Оценка предварительная' },
+    share: { value: '55–65%', note: 'с дополнениями конспекта: 1.1–1.6, 2.1–2.4, 4.1–4.5, 5.1–5.3, 5.6; частично 4.6. Оценка предварительная' },
     curriculum: [
-      { title: 'Accessing Claude with the API', share: '2–4%', notes: [
+      { title: 'Accessing Claude with the API', share: '4–6%', notes: [
         {
           lesson: 'Accessing the API',
           points: [
@@ -6297,7 +6297,7 @@ def fetch_doc(doc_id: str) -> str:
         'Structured data',
         'Quiz on accessing Claude with the API',
       ] },
-      { title: 'Prompt evaluation', share: '1–3%', notes: [
+      { title: 'Prompt evaluation', share: '3–4%', notes: [
         {
           lesson: 'Prompt evaluation',
           points: [
@@ -6426,7 +6426,7 @@ def fetch_doc(doc_id: str) -> str:
         'Code based grading',
         'Quiz on prompt evaluation',
       ] },
-      { title: 'Prompt engineering techniques', share: '6–9%', notes: [
+      { title: 'Prompt engineering techniques', share: '6–7%', notes: [
         {
           lesson: 'Prompt engineering',
           points: [
@@ -6530,7 +6530,7 @@ def fetch_doc(doc_id: str) -> str:
         'Providing examples',
         'Quiz on prompt engineering techniques',
       ] },
-      { title: 'Tool use with Claude', share: '6–9%', notes: [
+      { title: 'Tool use with Claude', share: '12–15%', notes: [
         {
           lesson: 'Introducing tool use',
           points: [
@@ -6739,7 +6739,7 @@ def fetch_doc(doc_id: str) -> str:
         'The web search tool',
         'Quiz on tool use with Claude',
       ] },
-      { title: 'RAG and Agentic Search', share: '0–1%', note: 'embeddings и векторные базы вне экзамена', notes: [
+      { title: 'RAG and Agentic Search', share: '1–2%', note: 'embeddings и векторные базы вне экзамена', notes: [
         {
           lesson: 'Introducing Retrieval Augmented Generation',
           points: [
@@ -6839,7 +6839,7 @@ def fetch_doc(doc_id: str) -> str:
         'BM25 lexical search',
         'A Multi-Index RAG pipeline',
       ] },
-      { title: 'Features of Claude', share: '2–3%', note: 'citations и источники — 5.6; Message Batches — 4.5; prompt caching — только знать, что он есть; vision вне экзамена', notes: [
+      { title: 'Features of Claude', share: '4–5%', note: 'citations и источники — 5.6; Message Batches — 4.5; prompt caching — только знать, что он есть; vision вне экзамена', notes: [
         {
           lesson: 'Extended thinking',
           points: [
@@ -6973,7 +6973,7 @@ def fetch_doc(doc_id: str) -> str:
         'Code execution and the Files API',
         'Quiz on features of Claude',
       ] },
-      { title: 'Model Context Protocol', share: '5–10%', note: 'то же, что курс Introduction to MCP', notes: [
+      { title: 'Model Context Protocol', share: '3–4%', note: 'основное — в курсе Introduction to MCP; здесь 2.4 и аннотации', notes: [
         {
           lesson: 'Introducing MCP',
           points: [
@@ -7142,7 +7142,7 @@ def fetch_doc(doc_id: str) -> str:
         'MCP review',
         'Quiz on Model Context Protocol',
       ] },
-      { title: 'Anthropic apps - Claude Code and computer use', note: 'пересекается с Claude Code in Action; computer use вне экзамена', notes: [
+      { title: 'Anthropic apps - Claude Code and computer use', share: '2–3%', note: 'пересекается с Claude Code in Action; computer use вне экзамена', notes: [
         {
           lesson: 'Anthropic apps',
           points: [
@@ -7201,7 +7201,7 @@ def fetch_doc(doc_id: str) -> str:
         'Claude Code in action',
         'Enhancements with MCP servers',
       ] },
-      { title: 'Agents and workflows', share: '10–15%', note: 'координатор, subagents, hooks, декомпозиция — 1.2–1.6', notes: [
+      { title: 'Agents and workflows', share: '18–20%', note: 'координатор, subagents, hooks, декомпозиция, эскалация, ошибки — 1.2–1.6, 5.2, 5.3', notes: [
         {
           lesson: 'Agents and workflows',
           points: [
@@ -7287,12 +7287,19 @@ def fetch_doc(doc_id: str) -> str:
               t: 'Передача человеку (не из курса, Exam 1.4)',
               d: 'При эскалации — структурированная сводка: ID клиента, причина, сумма, что рекомендуется. У человека нет доступа к переписке.',
             },
+            {
+              t: 'Эскалация к человеку (не из курса, Exam 5.2)',
+              d: '• Когда передавать: клиент просит человека; политика молчит или неоднозначна (просят сравнять цену с конкурентом, а правило только про свой сайт); агент не может продвинуться.\n• Клиент прямо просит человека → передать сразу, не пытаясь сначала решить самому.\n• Клиент раздражён, но задача простая → признать недовольство и предложить решение; эскалировать, если он повторит просьбу.\n• Sentiment и самооценка уверенности — ненадёжные сигналы: сложность случая они не отражают.\n• Tool вернул несколько совпадений → спросить дополнительный идентификатор, а не выбирать «похожего».\n• Критерии эскалации — явно в system prompt, с few-shot примерами «эскалировать / решить самому».',
+            },
           ],
           check: [
             { q: 'Why does Claude Code use bash/read/write/edit/glob/grep instead of tools like "refactor code"?', a: 'Abstract, combinable tools handle tasks nobody planned for.' },
             { q: 'The agent sometimes issues refunds before verifying the customer, despite prompt instructions. Fix?', a: 'A programmatic prerequisite that blocks process_refund until identity is verified — prompts have a non-zero failure rate.' },
             { q: 'MCP tools return dates as Unix timestamps, ISO 8601 and custom strings. Where do you normalize?', a: 'In a PostToolUse hook, before the model sees the results.' },
             { q: 'What should a handoff to a human agent contain?', a: 'A structured summary: customer ID, root cause, amounts, recommended action — the human has no transcript.' },
+            { q: 'A customer says "Get me a human now." What should the agent do?', a: 'Hand off immediately, without first trying to resolve it.' },
+            { q: 'The team wants to escalate when sentiment is negative or the model\'s confidence is low. Problem?', a: 'Both are unreliable proxies for case complexity; use explicit criteria with few-shot examples.' },
+            { q: 'get_customer returns three customers named "John Smith". What should the agent do?', a: 'Ask for an additional identifier instead of picking one heuristically.' },
           ],
         },
         {
@@ -7320,6 +7327,10 @@ def fetch_doc(doc_id: str) -> str:
               d: '• Hub-and-spoke: координатор раскладывает задачу, делегирует, собирает результаты. Subagents общаются только через него — наблюдаемость и единая обработка ошибок.\n• Контекст subagent изолирован: историю координатора он не наследует → всё нужное передать в его промпт явно (полные находки прошлых шагов).\n• Передавать структурой: содержание отдельно от метаданных (URL, документ, страница) — источники не теряются.\n• Spawn через Task tool: "Task" должен быть в allowedTools координатора. Тип subagent — AgentDefinition: description, system prompt, ограничение tools.\n• Промпт subagent: цель и критерии качества, а не пошаговая инструкция.\n• Итерации: координатор проверяет синтез на пробелы и до-делегирует.',
             },
             {
+              t: 'Ошибки в multi-agent (не из курса, Exam 5.3)',
+              d: '• Subagent возвращает координатору структурированный контекст ошибки: тип сбоя, что пытались сделать, частичные результаты, возможные альтернативы.\n• Общий статус «search unavailable» прячет то, что нужно координатору для решения.\n• Сбой доступа (таймаут — решать про повтор) ≠ пустой результат (запрос прошёл, совпадений нет).\n• Два антипаттерна: молча вернуть пустой результат как успех; валить весь процесс из-за одного сбоя.\n• Временные сбои subagent чинит сам (повтор); наверх — только то, что не смог.\n• В итоговом отчёте отметить, какие темы подтверждены, а где пробелы из-за сбоев.',
+            },
+            {
               t: 'Как запомнить',
               d: '• Шаги известны — workflow; неизвестны — agent.\n• Subagent ничего не знает сам — передай явно.\n• Всё общение — через координатора.\n• Правило «всегда» — hook, а не промпт.',
             },
@@ -7329,6 +7340,8 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'The synthesis subagent produces answers missing facts the search subagent found. Likely cause?', a: 'Subagents do not inherit context — the coordinator must pass the findings explicitly in the synthesis prompt.' },
             { q: 'Should subagents communicate directly with each other?', a: 'No — route everything through the coordinator for observability and consistent error handling.' },
             { q: 'The coordinator cannot spawn subagents. What configuration is missing?', a: '"Task" in the coordinator\'s allowedTools.' },
+            { q: 'A search subagent times out. What should it return to the coordinator?', a: 'Structured error context: failure type, attempted query, partial results and alternatives — not a generic status or an empty success.' },
+            { q: 'Name the two anti-patterns for handling a subagent failure.', a: 'Silently returning empty results as success, and terminating the whole workflow on a single failure.' },
           ],
         },
         {
@@ -7505,7 +7518,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.', {
-    share: { value: '5–10%', note: 'частично 2.1 и 2.4 (resources); isError и области .mcp.json в курсе не подтверждены' },
+    share: { value: '5–10%', note: 'частично 2.1 и 2.4 (resources); isError — в конспектах API и MCP Advanced, области .mcp.json — в API (Enhancements with MCP servers)' },
     curriculum: [
       { title: 'Introduction', notes: [
         {
@@ -8059,6 +8072,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-cc-101': stub('Claude Code 101', 'Конспект курса Partner Academy.', {
+    share: { value: '15–20%', note: '3.1–3.4, 2.5, 5.4; частично 2.4. Оценка предварительная' },
     curriculum: [
       { title: 'What is Claude Code?', notes: [
         {
@@ -8488,7 +8502,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
-    share: { value: '25–40%', note: 'закрывает 3.1, 3.6, 4.6; в конспекте добавлены 1.7 (resume), 5.4 (scratchpad, subagents), 2.5 (Grep/Glob), 3.3, 4.5; частично 1.4, 1.5, 3.2. Остальное из D3 — в Claude Code 101' },
+    share: { value: '30–35%', note: 'закрывает 3.1, 3.6, 4.6; в конспекте добавлены 1.7, 2.5, 3.3, 3.5, 4.5, 5.4, 5.5; частично 1.4, 1.5, 3.2. Остальное из D3 — в Claude Code 101. Оценка предварительная' },
     curriculum: [
       { title: 'Steer the Work', notes: [
         {
@@ -8618,6 +8632,10 @@ def fetch_doc(doc_id: str) -> str:
               d: '• context: fork — skill работает в отдельном subagent: длинный вывод тестов не засоряет основной контекст, а свежий взгляд не предвзят к своему коду.\n• allowed-tools — в Exam Guide: ограничить tools, пока работает skill (в документации: перечисленные tools работают без запроса разрешения).\n• argument-hint — подсказка к аргументам при автодополнении.',
             },
             {
+              t: 'Итеративная доработка (не из курса, Exam 3.5)',
+              d: '• Описание словами понимают по-разному → дать 2–3 конкретных примера «вход → ожидаемый выход».\n• Test-driven: сначала тесты на ожидаемое поведение и граничные случаи, потом итерации, передавая Claude упавшие тесты.\n• Interview pattern: в незнакомой области попросить Claude сначала задать вопросы — всплывут моменты, о которых ты не подумал.\n• Проблемы связаны между собой → все в одном сообщении; независимые → по очереди.',
+            },
+            {
               t: 'Как запомнить',
               d: '• Всегда — CLAUDE.md; для типа задачи — skill; нельзя пропустить — hook.\n• Повторил дважды — оформи skill.\n• Зелёные тесты ≠ готово: проверь, не ослаблены ли тесты.',
             },
@@ -8633,6 +8651,9 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What happens to scripts in a skill folder?', a: 'Claude executes them instead of loading their contents into context.' },
             { q: 'Which surface owns: a naming convention, a release procedure, a rule that must never be skipped?', a: 'CLAUDE.md; a skill; a hook.' },
             { q: 'Why is there little cost to packaging every repeated procedure as a skill?', a: 'Only skill descriptions load into context until a skill is needed.' },
+            { q: 'Claude interprets your prose description of a data transformation inconsistently. Best fix?', a: 'Give 2–3 concrete input/output examples.' },
+            { q: 'You are implementing something in an unfamiliar domain. How can Claude help surface what you missed?', a: 'The interview pattern: have Claude ask clarifying questions before implementing.' },
+            { q: 'You have several issues to fix. When do you send them together, and when one by one?', a: 'Interacting issues together in one message; independent ones sequentially.' },
           ],
         },
         {
