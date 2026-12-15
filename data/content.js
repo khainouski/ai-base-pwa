@@ -9613,44 +9613,36 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Defining tools with MCP',
           points: [
             {
-              t: 'Python SDK',
-              d: 'Официальный Python SDK упрощает MCP server: вместо ручных JSON schemas — декораторы, остальное SDK делает сам.\nПример курса: сервер для документов с двумя tools — прочитать и изменить. Документы лежат в памяти, в dict: ключ — doc ID, значение — текст.',
-            },
-            {
-              t: 'Версия SDK',
-              d: 'Курс использует версию 1. Для своего проекта: pip install "mcp[cli]<2".\nВ версии 2 FastMCP переименован в MCPServer — импорт из курса там не сработает.',
-            },
-            {
-              t: 'Создание сервера',
-              d: 'Одна строка:\nfrom mcp.server.fastmcp import FastMCP\nfrom pydantic import Field\nmcp = FastMCP("DocumentMCP", log_level="ERROR")',
-            },
-            {
-              t: 'Tool через декоратор',
-              d: '@mcp.tool(name="read_doc_contents", description="Read the contents of a document...")\ndef read_document(doc_id: str = Field(description="Id of the document to read")):\n    if doc_id not in docs:\n        raise ValueError(f"Doc with id {doc_id} not found")\n    return docs[doc_id]\n• Декоратор — name и description tool.\n• Параметры функции — аргументы.\n• Field (Pydantic) — описание аргумента для Claude.',
-            },
-            {
-              t: 'Второй tool: edit_document',
-              d: 'Find-and-replace: doc_id, old_str (должен совпасть точно, с пробелами), new_str.\nНет документа → ValueError; иначе docs[doc_id] = docs[doc_id].replace(old_str, new_str).',
+              t: 'Tool через Python SDK',
+              d: 'Вместо ручных JSON schemas — декоратор; схему для Claude SDK генерирует сам.\n@mcp.tool(name="read_doc_contents", description="Read the contents of a document and return it as a string.")\ndef read_document(doc_id: str = Field(description="Id of the document to read")): ...\n• Декоратор — name и description tool.\n• Параметры функции + type hints — аргументы и их валидация.\n• Field (Pydantic) — описание аргумента для Claude.',
             },
             {
               t: 'Плюсы подхода',
               d: '• Не нужно писать JSON schema руками.\n• Type hints — автоматическая валидация.\n• Описания параметров помогают Claude.\n• Ошибки — обычные Python exceptions.\n• Регистрация tool — автоматически через декоратор.',
             },
             {
+              t: 'Description решает выбор tool (не из курса, Exam 2.1)',
+              d: 'Claude выбирает tool по description. В нём: что делает, какие входы, когда брать его, а когда соседний.\n• Короткое описание проигрывает знакомым общим командам — модель продолжит пользоваться ими.\n• Tools с пересекающимися описаниями путают модель — разделить или переименовать.',
+            },
+            {
+              t: 'Ошибка в tool (не из курса, Exam 2.2)',
+              d: 'В курсе: нет документа → raise ValueError. SDK не роняет цикл, а возвращает результат с isError: true — Claude видит ошибку и может отреагировать.\nНа экзамене добавляют структуру: категория (transient, validation, permission, business) и isRetryable. Общее «Operation failed» — плохой ответ: агент не поймёт, повторять или нет.',
+            },
+            {
               t: 'Как запомнить',
-              d: '• Что делает tool? — description в @mcp.tool.\n• Что значит аргумент? — Field(description=...).\n• Какой тип? — type hint (str).',
+              d: '• Что делает tool и когда его брать? — description.\n• Что значит аргумент? — Field(description=...).\n• Tool упал? — isError: true + категория + isRetryable.',
             },
             {
               t: 'Основная идея',
-              d: 'С SDK tool — это обычная Python-функция с декоратором; схему для Claude SDK генерирует сам.',
+              d: 'Tool — обычная Python-функция с декоратором. Качество description определяет, выберет ли его Claude.',
             },
           ],
           check: [
             { q: 'What is the easiest way to define an MCP tool with the Python SDK?', a: 'Use the @mcp.tool() decorator on a Python function.' },
-            { q: 'How do you create an MCP server with the SDK (v1)?', a: 'mcp = FastMCP("DocumentMCP", log_level="ERROR") — imported from mcp.server.fastmcp.' },
             { q: 'What does Pydantic Field provide in a tool definition?', a: 'Argument descriptions that help Claude understand what each parameter expects.' },
-            { q: 'Why does the course code fail on MCP Python SDK v2?', a: 'Version 2 renamed FastMCP to MCPServer; install "mcp[cli]<2".' },
-            { q: 'Name three benefits of the SDK approach.', a: 'No manual JSON schemas, automatic validation from type hints, automatic tool registration via decorators (also: clear parameter descriptions, natural Python exceptions).' },
+            { q: 'You added a specialized tool, but the agent keeps using generic commands instead. Most likely cause?', a: 'A minimal description — it must state what the tool does and when to prefer it over the alternatives.' },
+            { q: 'A tool raises ValueError for a missing document. What does the client get?', a: 'A tool result with isError: true — the loop continues and Claude can react.' },
+            { q: 'Why is a generic "Operation failed" error a bad tool response?', a: 'The agent cannot tell whether to retry; return a category (transient, validation, permission, business) and isRetryable.' },
           ],
         },
         {
@@ -9658,42 +9650,19 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'MCP Inspector (инспектор)',
-              d: 'Встроенный в Python SDK инструмент в браузере: тестировать и отлаживать сервер в реальном времени, без подключения к полноценному приложению.',
+              d: 'Встроенный в Python SDK инструмент в браузере: проверить и отладить сервер без подключения к полноценному приложению.\nЗапуск: mcp dev mcp_server.py → во вкладке Tools выбрать tool, ввести аргументы, Execute Tool, проверить статус и данные.',
             },
             {
-              t: 'Как запустить',
-              d: 'Активируй Python-окружение (см. README); нужен Node.js 22.19+.\n• mcp dev mcp_server.py — нужен uv.\n• Без uv: npx @modelcontextprotocol/inspector mcp run mcp_server.py\nОткроется локальный URL http://127.0.0.1:6274… — если не открылся сам, скопируй полный URL в браузер.',
-            },
-            {
-              t: 'Интерфейс (версия 2)',
-              d: 'В видео версия 1, она выглядит иначе.\n• Переключатель на карточке сервера — подключиться (Disconnected → Connected).\n• После подключения — вкладки Tools, Prompts, Resources.\n• Панель списка и тестирования tools.',
-            },
-            {
-              t: 'Тестирование tool',
-              d: 'Tools → выбрать read_doc_contents → ввести ID (например, "deposition.md") → Execute Tool → проверить статус и вернувшиеся данные.',
-            },
-            {
-              t: 'Цепочки вызовов',
-              d: 'Inspector сохраняет состояние сервера между вызовами: сделал edit_document → сразу read_doc_contents → видишь, применилась ли правка.',
-            },
-            {
-              t: 'Зачем в разработке',
-              d: '• Быстро дорабатывать tools.\n• Проверять граничные случаи и ошибки.\n• Проверять взаимодействие tools и состояние.\n• Отлаживать в реальном времени.\nВместо отдельных тестовых скриптов или полного приложения.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Проверить сервер без приложения? — mcp dev mcp_server.py.\n• Нет uv? — npx @modelcontextprotocol/inspector.\n• Не видно вкладок? — сначала включи переключатель (Connected).',
+              t: 'Состояние между вызовами',
+              d: 'Inspector сохраняет состояние сервера: сделал edit_document → сразу read_doc_contents → видишь, применилась ли правка. Так проверяют цепочки tools.',
             },
             {
               t: 'Основная идея',
-              d: 'Inspector даёт мгновенную обратную связь: написал tool — сразу проверил в браузере.',
+              d: 'Написал tool — сразу проверил в Inspector: граничные случаи, ошибки, взаимодействие tools — без тестовых скриптов и приложения.',
             },
           ],
           check: [
             { q: 'What is the easiest way to test MCP tools before connecting a full application?', a: 'Use the built-in MCP Inspector: mcp dev mcp_server.py.' },
-            { q: 'What do you run if you set up without uv?', a: 'npx @modelcontextprotocol/inspector mcp run mcp_server.py' },
-            { q: 'What must you do before the Tools, Prompts and Resources tabs appear?', a: 'Turn on the switch on the server card to connect (Disconnected → Connected).' },
-            { q: 'How do you test the read_doc_contents tool?', a: 'Open Tools, select it, enter a document ID, click Execute Tool and check the status and output.' },
             { q: 'Does the inspector keep server state between tool calls?', a: 'Yes — edits persist, so you can edit and then read to verify the change.' },
           ],
         },
@@ -9712,20 +9681,8 @@ def fetch_doc(doc_id: str) -> str:
               d: '• MCP Client — свой класс, чтобы сессией было удобно пользоваться.\n• Client Session — само соединение с сервером (часть MCP Python SDK).\nСессии нужна аккуратная очистка ресурсов — поэтому её оборачивают в свой класс, который закрывает соединение автоматически.',
             },
             {
-              t: 'Где клиент в приложении',
-              d: 'CLI-код использует клиент в двух местах:\n• получить список tools, чтобы отправить Claude;\n• выполнить tool, когда Claude попросит.',
-            },
-            {
-              t: 'list_tools() и call_tool()',
-              d: 'async def list_tools(self) -> list[types.Tool]:\n    result = await self.session().list_tools()\n    return result.tools\n\nasync def call_tool(self, tool_name: str, tool_input: dict) -> types.CallToolResult | None:\n    return await self.session().call_tool(tool_name, tool_input)\ntool_name и tool_input приходят от Claude.',
-            },
-            {
-              t: 'Проверка',
-              d: 'Тест внизу mcp_client.py:\nasync with MCPClient(command="uv", args=["run", "mcp_server.py"]) as client:\n    print(await client.list_tools())\nЗапуск: uv run mcp_client.py — увидишь tools с описаниями и input schemas.\nВесь поток: uv run main.py → «What is the contents of the report.pdf document?»',
-            },
-            {
-              t: 'Что происходит за кадром',
-              d: '1. Приложение через клиент получает tools.\n2. Tools + вопрос → Claude.\n3. Claude выбирает read_doc_contents.\n4. Приложение через клиент выполняет tool.\n5. Результат → Claude → ответ тебе.',
+              t: 'Две функции',
+              d: '• list_tools() — получить tools сервера, чтобы отправить их Claude.\n• call_tool(tool_name, tool_input) — выполнить tool, который выбрал Claude; имя и аргументы приходят от Claude.',
             },
             {
               t: 'Как запомнить',
@@ -9757,19 +9714,15 @@ def fetch_doc(doc_id: str) -> str:
             },
             {
               t: 'Как работают',
-              d: 'Request-response: клиент шлёт ReadResourceRequest с URI → сервер по URI запускает нужную функцию → возвращает ReadResourceResult.\nТвой код → MCP client → MCP server → результат обратно.',
+              d: 'Request-response: клиент шлёт ReadResourceRequest с URI → сервер по URI запускает нужную функцию → возвращает ReadResourceResult.',
             },
             {
               t: 'Direct vs Templated',
-              d: '• Direct — статический URI, без параметров:\n@mcp.resource("docs://documents", mime_type="application/json")\ndef list_docs() -> list[str]: return list(docs.keys())\n• Templated — параметры в URI; SDK сам разбирает их в keyword arguments:\n@mcp.resource("docs://documents/{doc_id}", mime_type="text/plain")\ndef fetch_doc(doc_id: str) -> str: ...',
+              d: '• Direct — статический URI, без параметров: @mcp.resource("docs://documents") → список документов.\n• Templated — параметры в URI: @mcp.resource("docs://documents/{doc_id}") → SDK сам передаёт doc_id в функцию как keyword argument.',
             },
             {
               t: 'mime_type и сериализация',
-              d: 'Resource может вернуть что угодно — строку, JSON, бинарные данные. mime_type подсказывает клиенту тип:\n• "application/json" — структурированные данные;\n• "text/plain" — текст;\n• "application/pdf" — бинарные файлы.\nSDK сам сериализует результат — просто верни структуру, в JSON-строку переводить не нужно.',
-            },
-            {
-              t: 'Проверка в Inspector',
-              d: 'uv run mcp dev mcp_server.py (без uv — npx @modelcontextprotocol/inspector mcp run mcp_server.py) → подключиться → вкладка Resources:\n• URIs — direct resources;\n• Templates — templated resources (нужно ввести параметры).\nInspector показывает точный ответ, который получит клиент: MIME type и данные.',
+              d: 'Resource может вернуть что угодно — строку, JSON, бинарные данные. mime_type подсказывает клиенту тип:\n• "application/json" — структурированные данные;\n• "text/plain" — текст;\n• "application/pdf" — бинарные файлы.\nSDK сам сериализует результат — просто верни структуру.',
             },
             {
               t: 'Главное отличие',
@@ -9790,7 +9743,6 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'You want a resource that fetches different documents by ID, like docs://documents/report.pdf. Which type?', a: 'A templated resource with parameters in the URI.' },
             { q: 'What is the mime_type parameter for?', a: 'A hint to clients about the kind of data returned (application/json, text/plain, application/pdf…).' },
             { q: 'Do you need to convert return values to JSON strings yourself?', a: 'No — the SDK serializes return values automatically.' },
-            { q: 'Where do direct and templated resources appear in the Inspector?', a: 'Resources tab: URIs for direct resources, Templates for templated ones.' },
           ],
         },
         {
@@ -9798,27 +9750,15 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Зачем',
-              d: 'Resources отдают данные, которые можно сразу вставить в промпт — без tool calls. Это эффективнее для контекста.\nПоток: пользователь пишет «What\'s in the @…» → код узнаёт запрос ресурса → ReadResourceRequest → ReadResourceResult с содержимым.',
+              d: 'Resources отдают данные, которые сразу вставляются в промпт — без tool calls. Содержимое становится частью начального контекста, и модель отвечает сразу.\nПоток: пользователь пишет «What\'s in the @…» → код узнаёт запрос ресурса → ReadResourceRequest → ReadResourceResult с содержимым.',
             },
             {
-              t: 'read_resource() в клиенте',
-              d: 'import json\nfrom pydantic import AnyUrl\n\nasync def read_resource(self, uri: str) -> Any:\n    result = await self.session().read_resource(AnyUrl(uri))\n    resource = result.contents[0]\n    if isinstance(resource, types.TextResourceContents):\n        if resource.mimeType == "application/json":\n            return json.loads(resource.text)\n    return resource.text',
-            },
-            {
-              t: 'Структура ответа',
-              d: 'Результат содержит список contents — берём первый элемент (обычно нужен один ресурс). В нём:\n• само содержимое (текст или данные);\n• MIME type — как разбирать;\n• другие метаданные.',
-            },
-            {
-              t: 'Обработка по MIME type',
-              d: '• application/json → json.loads, вернуть объект.\n• Иначе → вернуть текст как есть.\nТак одинаково работают и JSON, и обычные документы.',
-            },
-            {
-              t: 'Проверка в CLI',
-              d: 'Набери @ + имя ресурса:\n• появляется автодополнение;\n• выбор стрелками и пробелом;\n• содержимое вставляется прямо в промпт;\n• всё уходит модели без дополнительных tool calls.',
+              t: 'Как клиент читает ресурс',
+              d: 'read_resource(uri):\n• в ответе список contents — берём contents[0] (обычно нужен один ресурс);\n• в нём содержимое, MIME type и метаданные;\n• mimeType = application/json → разобрать JSON; иначе → вернуть текст как есть.',
             },
             {
               t: 'Как запомнить',
-              d: '• Прочитать ресурс? — session().read_resource(AnyUrl(uri)).\n• Какой элемент? — contents[0].\n• JSON или текст? — смотри mimeType.',
+              d: '• Какой элемент ответа? — contents[0].\n• JSON или текст? — смотри mimeType.',
             },
             {
               t: 'Основная идея',
@@ -9828,9 +9768,7 @@ def fetch_doc(doc_id: str) -> str:
           check: [
             { q: 'Why use resources instead of tool calls to provide document contents?', a: 'Resource content is included directly in the prompt, so the model can answer immediately without extra tool calls.' },
             { q: 'Which element of the ReadResourceResult does the client use?', a: 'The first element of the contents list — contents[0].' },
-            { q: 'How does read_resource() decide how to process the content?', a: 'By MIME type: application/json is parsed with json.loads; anything else is returned as raw text.' },
-            { q: 'What happens in the CLI when you type @?', a: 'An autocomplete list of resources appears; the selected resource content is included in the prompt.' },
-            { q: 'What type must the URI be wrapped in when calling session().read_resource()?', a: 'Pydantic AnyUrl.' },
+            { q: 'How does read_resource() decide how to process the content?', a: 'By MIME type: application/json is parsed as JSON; anything else is returned as raw text.' },
           ],
         },
         {
@@ -9850,11 +9788,7 @@ def fetch_doc(doc_id: str) -> str:
             },
             {
               t: 'Определение через декоратор',
-              d: 'from mcp.server.fastmcp.prompts import base\n\n@mcp.prompt(name="format", description="Rewrites the contents of the document in Markdown format.")\ndef format_document(doc_id: str = Field(description="Id of the document to format")) -> list[base.Message]:\n    prompt = f"""...reformat a document... <document_id>{doc_id}</document_id> ... Use the \'edit_document\' tool..."""\n    return [base.UserMessage(prompt)]\nФункция возвращает список сообщений, которые уходят прямо Claude. Можно несколько user и assistant сообщений.',
-            },
-            {
-              t: 'Проверка в Inspector',
-              d: 'Inspector показывает, какие именно сообщения уйдут Claude и как переменные подставились в шаблон. Проверь до того, как пользователи начнут на него полагаться.',
+              d: '@mcp.prompt(name="format", description="Rewrites the contents of the document in Markdown format.")\ndef format_document(doc_id: str = Field(...)) -> list[base.Message]:\n    return [base.UserMessage(f"...reformat document {doc_id}...")]\nФункция возвращает список сообщений, которые уходят прямо Claude. Можно несколько user и assistant сообщений.\nInspector показывает итоговые сообщения с подставленными переменными.',
             },
             {
               t: 'Плюсы',
@@ -9873,7 +9807,6 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What are MCP prompts?', a: 'Pre-built, high-quality, tested instruction templates defined on the server that clients can use instead of writing their own.' },
             { q: 'Users should click a button to trigger a "summarize document" workflow. Which MCP primitive?', a: 'Prompts — users control when to start the workflow.' },
             { q: 'What does a function decorated with @mcp.prompt return?', a: 'A list of messages (e.g. base.UserMessage) sent directly to Claude.' },
-            { q: 'How can you check a prompt before users rely on it?', a: 'In the MCP Inspector — it shows the exact messages and how variables are interpolated.' },
             { q: 'Name the four key benefits of MCP prompts.', a: 'Consistency, expertise, reusability, maintenance.' },
           ],
         },
@@ -9881,24 +9814,16 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Prompts in the client',
           points: [
             {
-              t: 'list_prompts()',
-              d: 'Получить все prompts сервера:\nasync def list_prompts(self) -> list[types.Prompt]:\n    result = await self.session().list_prompts()\n    return result.prompts',
+              t: 'Две функции',
+              d: '• list_prompts() — все prompts сервера (в CLI появляются как команды через /).\n• get_prompt(name, args) — готовые сообщения с подставленными значениями. args становятся keyword arguments функции prompt: {"doc_id": "plan.md"} подставится в шаблон format.',
             },
             {
-              t: 'get_prompt() и подстановка переменных',
-              d: 'async def get_prompt(self, prompt_name, args: dict[str, str]):\n    result = await self.session().get_prompt(prompt_name, args)\n    return result.messages\nargs становятся keyword arguments функции prompt. Пример: {"doc_id": "plan.md"} подставится в шаблон format_document.',
-            },
-            {
-              t: 'Проверка в CLI',
-              d: 'Набери / — prompts появятся как команды.\n• Выдели format стрелками и нажми пробел (не Enter!) — появится список документов.\n• Enter до выбора документа роняет приложение: сначала выдели документ, потом Enter.\nClaude получает инструкции + doc ID и сам через tools достаёт и обрабатывает документ.',
+              t: 'Что дальше',
+              d: 'Prompt уходит Claude: инструкции + doc ID. Claude сам через tools достаёт и обрабатывает документ.',
             },
             {
               t: 'Как работают prompts',
               d: '1. Написать и проверить prompt под задачи сервера.\n2. Определить его через @mcp.prompt.\n3. Клиент запрашивает prompt в любой момент.\n4. Аргументы клиента → keyword arguments функции.\n5. Функция возвращает готовые сообщения для модели.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Какие prompts есть? — list_prompts().\n• Получить готовый с подставленными значениями? — get_prompt(name, args).\n• В CLI: / → пробел → документ → Enter.',
             },
             {
               t: 'Основная идея',
@@ -9906,10 +9831,8 @@ def fetch_doc(doc_id: str) -> str:
             },
           ],
           check: [
-            { q: 'Which client method lists all prompts from the server?', a: 'list_prompts() — returns result.prompts from session().list_prompts().' },
-            { q: 'What does get_prompt() return and how are variables filled in?', a: 'result.messages; the args dict is passed to the prompt function as keyword arguments and interpolated into the template.' },
-            { q: 'For the format prompt, what would the args dictionary look like?', a: '{"doc_id": "plan.md"}' },
-            { q: 'In the CLI, which key do you press after highlighting the format prompt?', a: 'Space (not Enter) to list documents; Enter only after a document is highlighted.' },
+            { q: 'Which client method lists all prompts from the server?', a: 'list_prompts().' },
+            { q: 'What does get_prompt() return and how are variables filled in?', a: 'The prompt messages; the args dict is passed to the prompt function as keyword arguments and interpolated into the template.' },
             { q: 'Who fetches the document content after the prompt is sent?', a: 'Claude, using the available tools with the document ID from the prompt.' },
           ],
         },
@@ -9952,6 +9875,10 @@ def fetch_doc(doc_id: str) -> str:
               d: '• Новые возможности для Claude? — tool.\n• Данные в приложение для UI или контекста? — resource.\n• Готовый сценарий для пользователя? — prompt.',
             },
             {
+              t: 'Для экзамена (не из курса)',
+              d: '• Кто управляет: tools — модель, resources — приложение, prompts — пользователь.\n• Готовый MCP server выгоднее прямого API, потому что schema и реализация tools уже написаны — не потому, что он «быстрее» или сам повторяет запросы.\n• Неиспользуемые серверы занимают контекст: их tool definitions входят в каждый запрос.\n• Ошибка tool — результат с isError: true, категорией и isRetryable, а не общее «Operation failed».\n• Claude Code: .mcp.json в git — серверы для всей команды; user scope — только у тебя. Секреты — через ${ENV_VAR}, не в файле.',
+            },
+            {
               t: 'Как запомнить',
               d: '• Tool — кто решает? Модель.\n• Resource — кто решает? Приложение.\n• Prompt — кто решает? Пользователь.',
             },
@@ -9966,6 +9893,9 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which primitive would you use to populate autocomplete in the UI or add context to a prompt?', a: 'Resources.' },
             { q: 'Which primitive fits a workflow the user starts with a button or slash command?', a: 'Prompts.' },
             { q: 'Map Claude interface features to primitives: workflow buttons, "Add from Google Drive", code execution.', a: 'Workflow buttons — prompts; Google Drive — resources; code execution — tools.' },
+            { q: 'What is the practical advantage of an existing MCP server over calling the vendor API directly?', a: 'The tool schemas and implementations are already written for you — not speed or automatic retries.' },
+            { q: 'Three MCP servers are connected but rarely used. What is the cost?', a: 'Their tool definitions sit in the context window, leaving less context for real work.' },
+            { q: 'How do you share MCP servers with the team without committing secrets?', a: '.mcp.json checked into the repo, with secrets referenced as ${ENV_VAR}.' },
           ],
         },
       ],
