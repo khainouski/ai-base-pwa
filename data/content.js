@@ -9793,6 +9793,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Where do direct and templated resources appear in the Inspector?', a: 'Resources tab: URIs for direct resources, Templates for templated ones.' },
           ],
         },
+        {
+          lesson: 'Accessing resources',
+          points: [
+            {
+              t: 'Зачем',
+              d: 'Resources отдают данные, которые можно сразу вставить в промпт — без tool calls. Это эффективнее для контекста.\nПоток: пользователь пишет «What\'s in the @…» → код узнаёт запрос ресурса → ReadResourceRequest → ReadResourceResult с содержимым.',
+            },
+            {
+              t: 'read_resource() в клиенте',
+              d: 'import json\nfrom pydantic import AnyUrl\n\nasync def read_resource(self, uri: str) -> Any:\n    result = await self.session().read_resource(AnyUrl(uri))\n    resource = result.contents[0]\n    if isinstance(resource, types.TextResourceContents):\n        if resource.mimeType == "application/json":\n            return json.loads(resource.text)\n    return resource.text',
+            },
+            {
+              t: 'Структура ответа',
+              d: 'Результат содержит список contents — берём первый элемент (обычно нужен один ресурс). В нём:\n• само содержимое (текст или данные);\n• MIME type — как разбирать;\n• другие метаданные.',
+            },
+            {
+              t: 'Обработка по MIME type',
+              d: '• application/json → json.loads, вернуть объект.\n• Иначе → вернуть текст как есть.\nТак одинаково работают и JSON, и обычные документы.',
+            },
+            {
+              t: 'Проверка в CLI',
+              d: 'Набери @ + имя ресурса:\n• появляется автодополнение;\n• выбор стрелками и пробелом;\n• содержимое вставляется прямо в промпт;\n• всё уходит модели без дополнительных tool calls.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Прочитать ресурс? — session().read_resource(AnyUrl(uri)).\n• Какой элемент? — contents[0].\n• JSON или текст? — смотри mimeType.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Содержимое ресурса сразу становится частью начального контекста — модель отвечает сразу, без отдельных tool calls.',
+            },
+          ],
+          check: [
+            { q: 'Why use resources instead of tool calls to provide document contents?', a: 'Resource content is included directly in the prompt, so the model can answer immediately without extra tool calls.' },
+            { q: 'Which element of the ReadResourceResult does the client use?', a: 'The first element of the contents list — contents[0].' },
+            { q: 'How does read_resource() decide how to process the content?', a: 'By MIME type: application/json is parsed with json.loads; anything else is returned as raw text.' },
+            { q: 'What happens in the CLI when you type @?', a: 'An autocomplete list of resources appears; the selected resource content is included in the prompt.' },
+            { q: 'What type must the URI be wrapped in when calling session().read_resource()?', a: 'Pydantic AnyUrl.' },
+          ],
+        },
       ],
         lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
