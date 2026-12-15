@@ -10179,6 +10179,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What should you do if Claude keeps running into the same issue?', a: 'Ask it to save the solution to its CLAUDE.md file.' },
           ],
         },
+        {
+          lesson: 'Context management',
+          points: [
+            {
+              t: 'Context window (окно контекста)',
+              d: 'Рабочая память Claude. Каждый промпт, прочитанный файл, вызов tool и его результат занимают место. Место конечно — поэтому его надо расходовать с умом.',
+            },
+            {
+              t: 'Compaction (сжатие)',
+              d: 'Когда лимит близко, контекст сжимается автоматически: важное суммируется, ненужные результаты tool calls удаляются. При этом детали могут потеряться.',
+            },
+            {
+              t: 'Команды',
+              d: '• /compact — сжать всё до этого момента, сохранив память о сделанном.\n• /clear — начать с нуля, без памяти о прошлой сессии.\n• /context — обзор: размер контекста, что занимает больше всего места, наглядная разбивка.',
+            },
+            {
+              t: 'Когда что',
+              d: '• /compact — работаешь над той же фичей, упёрся в лимит, но надо продолжать.\n• /clear — начинаешь новую фичу: старый разговор не должен вносить bias.\nТо, что нужно помнить между сессиями, — в CLAUDE.md, чтобы Claude не открывал это заново.',
+            },
+            {
+              t: 'Как экономить контекст',
+              d: '• Be specific — расплывчатый промпт короче, но дороже: Claude приходится больше исследовать и рассуждать.\n• Manage MCP servers — сервер грузит в контекст имена tools и инструкции (полные детали — по необходимости), но всё равно занимает место; лишние для проекта — выключи.\n• Use subagents — у subagent свой отдельный контекст; на вопрос вроде «где auth endpoints?» он вернёт только сводку, основной контекст останется чистым.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Та же задача, мало места — /compact.\n• Новая задача — /clear.\n• Не понимаешь, куда ушло место — /context.\n• Нужен только ответ — subagent.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Контекст — ресурс: держи в нём только то, что относится к текущей задаче, а долгую память выноси в CLAUDE.md.',
+            },
+          ],
+          check: [
+            { q: 'What happens when the context window fills up?', a: 'It is automatically compacted: important details are summarized and unnecessary tool results removed — some details may be lost.' },
+            { q: 'What is the difference between /compact and /clear?', a: '/compact summarizes the session while keeping memory of the work; /clear removes everything and starts fresh.' },
+            { q: 'Which command shows what is taking up context space?', a: '/context.' },
+            { q: 'Why can a vague prompt cost more context than a detailed one?', a: 'Claude has to explore the codebase and reason more on its own, which consumes more context.' },
+            { q: 'How do subagents help save context?', a: 'They have a separate context window and return only a summary to the main agent.' },
+          ],
+        },
       ],
         lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
       { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
