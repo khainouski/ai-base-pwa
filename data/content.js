@@ -10588,7 +10588,59 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Steering Long Sessions'] },
-      { title: 'Configure Claude', lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
+      { title: 'Configure Claude', notes: [
+        {
+          lesson: 'A CLAUDE.md That Follows',
+          points: [
+            {
+              t: 'CLAUDE.md — guidance, а не enforced config',
+              d: 'Каждая строка конкурирует с остальными за внимание Claude. Чем длиннее файл, тем хуже выполняется каждое правило. Цель — не записать всё, а держать файл компактным: чем он короче, тем больше Claude из него выполняет.',
+            },
+            {
+              t: 'Жёсткие правила — в hooks',
+              d: '«Never push to main» в CLAUDE.md — надежда, что Claude прочитает и послушается: обычно да, но не всегда. Жёсткое правило — в PreToolUse hook: код до действия, который реально блокирует.\nCLAUDE.md — мягкие соглашения, hooks — то, что нельзя нарушать.',
+            },
+            {
+              t: 'Четыре места (грузятся все вместе, складываются)',
+              d: '• Managed policy — уровень организации, контролирует platform team. Отдельно не исключить, но с --bare загрузка CLAUDE.md выключена — поэтому жёсткие правила организации — deny rule или hook в managed settings.\n• User — ~/.claude/CLAUDE.md: твои предпочтения во всех проектах.\n• Project — CLAUDE.md в репозитории, общий для команды.\n• Local — CLAUDE.local.md: личное для этого репо, в .gitignore. Например, архитектурные решения для своего рефакторинга в ветке.',
+            },
+            {
+              t: '@imports — организуют, но не уменьшают',
+              d: '@.claude/conventions/code-style.md\n@.claude/conventions/testing.md\nИмпорты разбивают большой файл на части, но всё грузится сразу при старте — контекста меньше не становится.',
+            },
+            {
+              t: 'Что реально уменьшает загрузку (не из курса, Exam 3.1–3.3)',
+              d: '• .claude/rules/*.md с paths: ["src/api/**"] — правило грузится, только когда Claude работает с подходящими файлами.\n• CLAUDE.md в подпапке — грузится, когда Claude работает в этой папке.\n• Skill — процедура, нужная изредка: грузится по требованию.\n/memory — посмотреть и открыть файлы памяти.',
+            },
+            {
+              t: 'Формулировки, которые работают',
+              d: '• Конкретно и проверяемо: не «Follow best practices for API routes», а «Put new API routes in src/api/handlers, one per file».\n• Назови замену: не «Don\'t use default exports», а «Use named exports, not default exports».\n• Спокойно, без крика: IMPORTANT и YOU MUST почти не помогают, а заставляют применять правило где не надо. Не гнётся — hook; теряется — сократи файл.',
+            },
+            {
+              t: 'Файл под постоянной правкой',
+              d: 'Claude сделал не то — это bug report на CLAUDE.md. Скажи: «add that to the CLAUDE.md file». Не можешь обосновать строку — удали.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Нельзя нарушать никогда? — hook.\n• Для команды? — project. Только мне здесь? — local. Мне везде? — user.\n• Импорт — порядок, не экономия. Экономия — rules с paths, подпапки, skills.\n• Можно проверить? Названа замена? — правило сработает.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Относись к CLAUDE.md как к production-коду: чем короче и конкретнее файл, тем больше из него Claude выполняет; жёсткое — в hooks.',
+            },
+          ],
+          check: [
+            { q: 'Why does Claude start ignoring parts of a long CLAUDE.md?', a: 'It is guidance, not enforced config: every line competes for attention, so the longer the file, the less reliably each rule is followed.' },
+            { q: 'Where should a rule like "never push to main" go?', a: 'A PreToolUse hook — it actually blocks the action; CLAUDE.md is only a request.' },
+            { q: 'Name the four CLAUDE.md locations.', a: 'Managed policy, user (~/.claude/CLAUDE.md), project (in the repo), local (CLAUDE.local.md, gitignored).' },
+            { q: 'Do @imports reduce the context Claude loads?', a: 'No — imported files load at launch with CLAUDE.md; imports only organize.' },
+            { q: 'How do you load a rule only when Claude works on API files?', a: '.claude/rules/*.md with a paths glob such as "src/api/**".' },
+            { q: 'Rewrite "Don\'t use default exports" so it sticks.', a: '"Use named exports, not default exports" — name the replacement.' },
+            { q: 'Does adding IMPORTANT or YOU MUST fix a rule Claude keeps missing?', a: 'Rarely — it causes over-application; make it a hook if it cannot bend, or shorten the file if it gets lost.' },
+          ],
+        },
+      ],
+        lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
       { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
       { title: 'Verify and Share', lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
       { title: 'Quiz', lessons: ['Course Quiz'] },
