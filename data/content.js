@@ -10684,6 +10684,56 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why is there little cost to packaging every repeated procedure as a skill?', a: 'Only skill descriptions load into context until a skill is needed.' },
           ],
         },
+        {
+          lesson: 'Permission Modes',
+          points: [
+            {
+              t: 'Permission modes (режимы прав)',
+              d: 'Решаешь один раз, что Claude может делать без вопроса, вместо одобрения каждого действия. Режим — базовая линия; permission rules в settings всё равно разрешают или блокируют конкретные tools, даже в manual.',
+            },
+            {
+              t: 'Шесть режимов',
+              d: '• Manual — без вопроса только чтение; всё остальное спрашивает.\n• Accept edits — чтение, правки файлов и обычные bash-команды файловой системы без вопроса; ревью после.\n• Plan — исследует и предлагает, ничего не правит. Если доступен auto, его classifier пропускает одобренные команды для исследования.\n• Auto — принимает всё, но отдельная classifier-модель проверяет большинство действий до выполнения.\n• Don\'t ask — чтение в рабочих папках и заранее разрешённые tools; всё, что вызвало бы вопрос, — автоматически отклоняется.\n• Bypass permissions — пропускает вопросы (кроме нескольких действий, которые не одобряет ни один режим) = --dangerously-skip-permissions. Только в изолированном контейнере или VM.',
+            },
+            {
+              t: 'Shift + Tab',
+              d: 'Переключает повседневные: manual → accept edits → plan → auto. Интерактивная сессия в терминале по умолчанию стартует в auto. Текущий режим — в status bar внизу.',
+            },
+            {
+              t: 'Auto: classifier следит за намерением',
+              d: 'Блокирует то, что выходит за рамки просьбы:\n• production deploy и миграции;\n• force push, скачанный код прямо в shell;\n• отправка чувствительных данных наружу;\n• необратимое удаление файлов, существовавших до сессии.\nПропускает: локальные правки, установку зависимостей из lock file, чтение, push в любую ветку текущего репо (включая default). Исключение — ветки-цели деплоя (production, gh-pages): их classifier оценивает отдельно.',
+            },
+            {
+              t: 'Чего classifier не может',
+              d: 'Он проверяет намерение, а не правильность: сломанная авторизация — не «опасно», он её пропустит.\nПоэтому auto + Stop hook с тестами:\n• auto — что Claude пытается сделать (до действия);\n• Stop hook — работает ли код (после).',
+            },
+            {
+              t: 'Don\'t ask — для запусков без человека',
+              d: 'CI, задачи по расписанию, ночные batch: вопрос задать некому, поэтому всё, что спросило бы, — отклоняется, и пайплайн не зависает. Не в цикле Shift + Tab:\nclaude --permission-mode dontAsk',
+            },
+            {
+              t: 'Unattended-запуск (не из курса, Exam 3.6)',
+              d: 'Никто не ответит на вопрос → всё задаётся заранее: -p (headless), dontAsk, список разрешённых tools (только нужные), машиночитаемый вывод (--output-format json, --json-schema), лимит бюджета/ходов.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Работаю рядом и смотрю — manual / accept edits / plan.\n• Отпускаю, но с охраной — auto (+ Stop hook с тестами).\n• Человека нет вообще — dontAsk.\n• Без правил — bypass, только в контейнере.\n• Classifier — намерение; тесты — правильность.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Подбери режим под задачу: auto для работы без присмотра (classifier до, Stop hook после), dontAsk для пайплайнов, bypass — только в изоляции.',
+            },
+          ],
+          check: [
+            { q: 'Name the six permission modes.', a: 'Manual, accept edits, plan, auto, don\'t ask, bypass permissions.' },
+            { q: 'Which mode does an interactive terminal session start in by default?', a: 'Auto.' },
+            { q: 'What does the auto-mode classifier check, and what does it miss?', a: 'It checks intent (escalation beyond what you asked); it does not check correctness — broken code passes.' },
+            { q: 'What do you pair with auto mode to check correctness?', a: 'A Stop hook that runs your tests after Claude finishes.' },
+            { q: 'Which mode fits a CI pipeline, and what happens to actions that would prompt?', a: 'Don\'t ask (--permission-mode dontAsk); anything that would prompt is auto-denied so the pipeline does not hang.' },
+            { q: 'Where is bypass permissions acceptable?', a: 'Only inside an isolated container or VM.' },
+            { q: 'Name two actions the auto classifier is designed to block.', a: 'Production deploys/migrations, force pushes, piping downloaded code into a shell, sending sensitive data out, irreversibly deleting pre-existing files (any two).' },
+          ],
+        },
       ],
         lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
       { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
