@@ -5593,7 +5593,40 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
-      { title: 'Description', lessons: ['A closer look at Description'] },
+      { title: 'Description', notes: [
+        {
+          lesson: 'A closer look at Description',
+          points: [
+            {
+              t: 'Description (описание)',
+              d: 'Умение понятно общаться с AI. Это больше, чем написать промпт: нужно создать среду, в которой вы с AI можете продуктивно работать вместе. AI не умеет читать мысли — качество результата зависит от того, насколько ясно ты объяснил.',
+            },
+            {
+              t: 'Три компонента Description',
+              d: '• Product Description (описание результата) — что именно нужно получить: результат, формат, аудитория, стиль. Например, «README для новых разработчиков, markdown, до одной страницы».\n• Process Description (описание процесса) — как AI должен подойти к задаче. Например, «сначала изучи структуру проекта, потом предложи план, код пиши после моего ок». Это бывает не менее важно, чем конечная цель.\n• Performance Description (описание поведения) — как AI ведёт себя в работе с тобой: кратко или подробно, спорит или поддерживает. Например, «отвечай коротко и указывай на слабые места в моём решении».',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Product — Что я хочу получить?\n• Process — Как AI должен это делать?\n• Performance — Как AI должен со мной общаться?',
+            },
+            {
+              t: 'AI — партнёр, а не автомат',
+              d: 'AI — интерактивный партнёр, а не база данных и не торговый автомат (vending machine). Ясное описание в начале экономит время и даёт лучший результат.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Хороший результат — это не «волшебный промпт», а ясно описанные три вещи: что нужно, как делать и как взаимодействовать.',
+            },
+          ],
+          check: [
+            { q: 'What are the three components of Description?', a: 'Product Description, Process Description, and Performance Description.' },
+            { q: 'What does Product Description define?', a: 'What you want the AI to create: outputs, format, audience, and style.' },
+            { q: 'What is the difference between Process and Performance Description?', a: 'Process: how the AI approaches the task. Performance: how the AI behaves during the collaboration (concise or detailed, challenging or supportive).' },
+            { q: 'How does the course say you should think of AI systems?', a: 'As interactive partners, not databases or vending machines.' },
+          ],
+        },
+      ],
+        lessons: ['A closer look at Description'] },
       { title: 'Deep Dive 2: Effective prompting techniques', lessons: ['Effective prompting techniques'] },
       { title: 'Discernment', lessons: ['A closer look at Discernment'] },
       { title: 'The Description-Discernment loop', lessons: ['The Description-Discernment loop'] },
