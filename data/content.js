@@ -5876,6 +5876,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which interface brings Claude into Slack?', a: 'Claude Tag.' },
           ],
         },
+        {
+          lesson: 'Your first conversation with Claude',
+          points: [
+            {
+              t: 'Что изменилось с видео (декабрь 2025)',
+              d: '• Меню «Use style» убрали; большинство инструментов — под кнопкой + в поле сообщения (подключённые connectors могут быть в Plugins).\n• Переключателя web search нет: Claude ищет сам, когда это полезно (в Team и Enterprise — если Owner включил).\n• Глубину размышлений задаёт Effort (клик по имени модели); на новых моделях thinking всегда включён. Модель можно сменить посреди чата.',
+            },
+            {
+              t: 'Как говорить с Claude',
+              d: 'Как с коллегой: естественно, кратко, разговорно. Claude приносит интеллект, а ты — контекст и экспертизу, которые делают работу осмысленной.',
+            },
+            {
+              t: 'Хороший промпт — три части',
+              d: '• Setting the stage (задать сцену) — твоя роль, цели и контекст.\n• Defining the task (определить задачу) — какое действие нужно: написать, проанализировать, построить.\n• Specifying rules (задать правила) — стиль, тон, формат, примеры.\nНапример: «Я backend-разработчик, готовлю ревью для команды (сцена). Найди проблемы в этом PR (задача). Списком, по важности, кратко (правила)». Схема взята из 4D Framework курса AI Fluency.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Stage — Кто я и зачем?\n• Task — Что сделать?\n• Rules — Как и в каком виде?',
+            },
+            {
+              t: 'Adding context (добавить контекст)',
+              d: 'Загруженные файлы Claude учитывает в ответе — это короткий путь к пониманию задачи. Он читает текст и визуальное (картинки, графики): PDF, DOCX, CSV, TXT, PNG, JPEG. Например, загрузить код и попросить найти баги.\nInstructions в Settings — пожелания, которые применяются к каждому разговору.',
+            },
+            {
+              t: 'Iterating (итерации)',
+              d: '• Follow-up — уточнить: «раскрой второй пункт», «короче».\n• Feedback — сказать, что понравилось и что нет: «слишком формально».\n• Redirect or restart — вернуть в нужное русло или начать новый чат, чтобы сбросить контекст.\nИконка карандаша — отредактировать своё сообщение и отправить заново.',
+            },
+            {
+              t: 'Personalizing (персонализация)',
+              d: '• Memory (память) — сама запоминает роль, предпочтения, решения и стиль работы между чатами. Включается в Settings → Memory, переключатель «Generate memory from chats»; там же можно посмотреть и удалить. В Team и Enterprise может управляться организацией.\n• Skills (навыки) — переиспользуемые инструкции для конкретных задач и процессов; Claude применяет их сам, когда они к месту.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Настоящая сила Claude — в продолжающемся диалоге, а не в разовых промптах.',
+            },
+          ],
+          check: [
+            { q: 'What are the three elements of a good prompt in Claude 101?', a: 'Setting the stage (role, objectives, context), defining the task (the action you want), and specifying rules (style, tone, examples).' },
+            { q: 'How should you talk to Claude?', a: 'Like a coworker: naturally, concisely, and conversationally.' },
+            { q: 'Where do you set preferences that apply to every conversation?', a: 'In Settings → Instructions.' },
+            { q: 'What are three ways to iterate when the first response is not right?', a: 'Ask follow-up questions, provide feedback, or redirect/restart (also edit the prompt with the pencil icon).' },
+            { q: 'What is the difference between Memory and Skills?', a: 'Memory automatically saves context from conversations (role, preferences, decisions); Skills are reusable instructions for specific tasks and workflows.' },
+          ],
+        },
       ],
         lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
       { title: 'Organizing your work and knowledge', lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
