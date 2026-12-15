@@ -6280,7 +6280,35 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
-      { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
+      { title: 'Putting it all together', notes: [
+        {
+          lesson: 'Claude in action: use-cases by role',
+          points: [
+            {
+              t: 'Общие сценарии',
+              d: 'Подходят почти для любой роли:\n• отчёты о статусе проекта для стейкхолдеров;\n• анализ закономерностей в отзывах пользователей;\n• брендбук, упакованный в skill.',
+            },
+            {
+              t: 'Сценарии по ролям',
+              d: '• Sales — battle cards по конкурентам, подготовка к сделкам, отчёты по pipeline.\n• Marketing — анализ кампаний, адаптация контента под разные каналы.\n• Finance — финансовые модели, investment memos, разбор унаследованных таблиц.\n• HR — онбординг-гайды для новых сотрудников.\n• Legal — таймлайны discovery и закономерности в документах.\n• Research — план обзора литературы, перепроверка статистики по сырым данным.',
+            },
+            {
+              t: 'Use Case Gallery',
+              d: 'Каждый сценарий ведёт на пошаговый гайд в Use Case Gallery — там полная коллекция идей под твою работу.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Одни и те же возможности — projects, skills, artifacts, connectors, Research — складываются в готовые сценарии под любую роль. Начни с 2–3, которые можно попробовать сразу.',
+            },
+          ],
+          check: [
+            { q: 'Name three general professional use cases from the lesson.', a: 'Project status reports, analyzing patterns in user feedback, packaging brand guidelines in a skill.' },
+            { q: 'Where do you find step-by-step guides for use cases?', a: 'In the Use Case Gallery.' },
+            { q: 'Name a finance use case from the lesson.', a: 'Build financial models, draft investment memos, or understand and extend an inherited spreadsheet.' },
+          ],
+        },
+      ],
+        lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
       { title: 'Conclusion & certificate', lessons: ["What's next?", 'Certificate of completion'] },
     ],
   }),
