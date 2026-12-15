@@ -6099,6 +6099,54 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'When you share an artifact, is the conversation shared too?', a: 'No — only the artifact is shared; the conversation stays private.' },
           ],
         },
+        {
+          lesson: 'Working with skills',
+          points: [
+            {
+              t: 'Skills (навыки)',
+              d: 'Папки с инструкциями, скриптами и ресурсами, которые Claude подгружает по необходимости, чтобы лучше делать специализированные задачи. Как «пакеты экспертизы»: учат делать задачу одинаково каждый раз.\nСоздание Excel, PowerPoint, Word и PDF уже работает на Skills. Например, свой skill может описывать порядок code review в команде.',
+            },
+            {
+              t: 'Два вида Skills',
+              d: '• Anthropic Skills — от Anthropic: создание Excel, Word, PowerPoint, PDF. Claude вызывает их сам, добавлять не нужно.\n• Custom Skills — твои или организации: брендбук для презентаций, формат заметок со встреч, процесс анализа данных.',
+            },
+            {
+              t: 'Как включить',
+              d: 'Доступны на всех планах. Нужно включить Create and edit files (или Code execution and file creation): Skills работают в защищённой sandbox-среде.\nSettings → Capabilities → включить переключатель → открыть свои skills или browse skills. В Team и Enterprise переключателем управляет Owner организации (в Team включено по умолчанию).',
+            },
+            {
+              t: 'Как работают',
+              d: 'Обычно о них не думаешь: Claude сам выбирает skill по запросу («сделай Excel с формулами») и упоминает это в chain of thought. Результат — файл для скачивания или Google Drive.\nЗагруженный файл (.xlsx, .pptx, .docx, .pdf) Claude не правит на месте, а создаёт новую версию.',
+            },
+            {
+              t: 'Безопасность',
+              d: 'Skills могут содержать исполняемый код, поэтому: ставь custom skills только из доверенных источников и просматривай их содержимое перед использованием. Встроенные skills тестирует Anthropic. Твои custom skills не видны коллегам, пока не поделишься.',
+            },
+            {
+              t: 'Свой skill через разговор',
+              d: '• Сказать Claude, какой skill нужен: «хочу skill для квартальных отчётов».\n• Ответить на его вопросы: что делает skill, как выглядит хороший результат, когда применять.\n• Загрузить материалы: шаблоны, гайдлайны, хорошие примеры.\n• Сохранить сгенерированный файл кнопкой save — skill появится в списке и будет вызываться сам.\nУлучшать: попросить Claude отредактировать и нажать Update.',
+            },
+            {
+              t: 'Skills vs Projects',
+              d: '• Projects хранят знания (что): спецификации, заметки, исследования — доступны во всех чатах проекта.\n• Skills выполняют задачи (как): шаги, порядок, методология — применяются, когда skill вызван.\nОни дополняют друг друга: skill «подготовка к звонку» может брать профили клиентов из базы знаний проекта.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Project — Что Claude должен знать?\n• Skill — Как Claude должен делать?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Повторяющийся процесс один раз упаковываешь в skill — и Claude делает его одинаково каждый раз без напоминаний.',
+            },
+          ],
+          check: [
+            { q: 'What are Skills?', a: 'Folders of instructions, scripts, and resources that Claude loads dynamically to perform specialized tasks in a repeatable way.' },
+            { q: 'What are the two types of Skills?', a: 'Anthropic Skills (built-in, e.g. Excel, Word, PowerPoint, PDF creation) and Custom Skills (created by you or your organization).' },
+            { q: 'What setting must be on for Skills to work, and why?', a: 'Create and edit files (Code execution and file creation), because Skills run in Claude\'s secure sandboxed environment.' },
+            { q: 'What is the easiest way to create a custom Skill?', a: 'Through a conversation with Claude: describe the skill, answer its questions, upload materials, and save the generated file.' },
+            { q: 'What is the difference between Projects and Skills?', a: 'Projects store knowledge Claude references (the what); Skills define processes Claude executes (the how).' },
+          ],
+        },
       ],
         lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
       { title: "Expanding Claude's reach", lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
