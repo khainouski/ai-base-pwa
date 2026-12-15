@@ -5743,7 +5743,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['The Description-Discernment loop'] },
-      { title: 'Diligence', lessons: ['A closer look at Diligence'] },
+      { title: 'Diligence', notes: [
+        {
+          lesson: 'A closer look at Diligence',
+          points: [
+            {
+              t: 'Diligence (ответственность)',
+              d: 'Ответственность за свою работу с AI. Остальные навыки отвечают в основном за эффективность, а Diligence — за этику и безопасность, и это не менее важно.',
+            },
+            {
+              t: 'Три компонента Diligence',
+              d: '• Creation Diligence (ответственность при создании) — обдуманно выбирать AI-системы и то, как с ними работать. Например, не вставлять ключи API и данные клиентов в публичный чат.\n• Transparency Diligence (прозрачность) — честно говорить о роли AI в работе всем, кому это нужно знать. Например, отметить в PR, что часть кода сгенерирована.\n• Deployment Diligence (ответственность при использовании) — проверять результат и ручаться за то, чем делишься. Например, не выкатывать в production непроверенный AI-код.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Creation — С каким AI и как я работаю?\n• Transparency — Знают ли люди о роли AI?\n• Deployment — Готов ли я ручаться за результат?',
+            },
+            {
+              t: 'Контекст важен',
+              d: 'В разных контекстах — личном, академическом, профессиональном — разные ожидания по раскрытию роли AI и проверке. Наша ответственность — понимать их и соблюдать.',
+            },
+            {
+              t: 'Diligence statement',
+              d: 'Заявление о роли AI: какие AI-системы использовались, что именно они делали, как результат проверялся, и что ответственность за итог на тебе (плюс особенности контекста).\nУпражнение урока — составить такое заявление для своего проекта вместе с Claude и разместить его в футере, приложении или метаданных.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'AI может помогать сколько угодно, но ответственность за результат всегда остаётся на человеке.',
+            },
+          ],
+          check: [
+            { q: 'What are the three components of Diligence?', a: 'Creation Diligence, Transparency Diligence, and Deployment Diligence.' },
+            { q: 'What does Creation Diligence involve?', a: 'Being thoughtful about which AI systems you use and how you engage with them.' },
+            { q: 'What does Deployment Diligence require?', a: 'Taking responsibility for verifying and vouching for the outputs you use or share.' },
+            { q: 'Are disclosure expectations the same everywhere?', a: 'No — personal, academic, and professional contexts may have different expectations for disclosure and verification.' },
+            { q: 'What does a diligence statement include?', a: 'Which AI systems were used, how AI contributed, the review process, your responsibility for the final output, and any context-specific considerations.' },
+          ],
+        },
+      ],
+        lessons: ['A closer look at Diligence'] },
       { title: 'Conclusion & certificate', lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
     ],
   }),
