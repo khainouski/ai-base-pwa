@@ -9833,6 +9833,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What type must the URI be wrapped in when calling session().read_resource()?', a: 'Pydantic AnyUrl.' },
           ],
         },
+        {
+          lesson: 'Defining prompts',
+          points: [
+            {
+              t: 'Prompts (промпты)',
+              d: 'Готовые качественные инструкции на MCP server, которые клиент использует вместо своих. Как тщательно продуманные шаблоны.',
+            },
+            {
+              t: 'Зачем, если можно просто спросить',
+              d: 'Пользователь может написать «reformat the report.pdf in markdown» и получить неплохой результат. Но протестированный специализированный prompt, который учитывает граничные случаи, даст намного лучше.\nАвтор сервера вкладывается в написание и проверку prompts — пользователю не нужно быть промпт-инженером.',
+            },
+            {
+              t: 'Пример: /format',
+              d: '1. Пользователь вводит / — видит команды.\n2. Выбирает format и указывает doc_id.\n3. Claude по готовому prompt читает и переформатирует документ.\n4. Результат — чистый markdown с заголовками, списками и т. д.',
+            },
+            {
+              t: 'Определение через декоратор',
+              d: 'from mcp.server.fastmcp.prompts import base\n\n@mcp.prompt(name="format", description="Rewrites the contents of the document in Markdown format.")\ndef format_document(doc_id: str = Field(description="Id of the document to format")) -> list[base.Message]:\n    prompt = f"""...reformat a document... <document_id>{doc_id}</document_id> ... Use the \'edit_document\' tool..."""\n    return [base.UserMessage(prompt)]\nФункция возвращает список сообщений, которые уходят прямо Claude. Можно несколько user и assistant сообщений.',
+            },
+            {
+              t: 'Проверка в Inspector',
+              d: 'Inspector показывает, какие именно сообщения уйдут Claude и как переменные подставились в шаблон. Проверь до того, как пользователи начнут на него полагаться.',
+            },
+            {
+              t: 'Плюсы',
+              d: '• Consistency — стабильный результат.\n• Expertise — знания предметной области внутри prompt.\n• Reusability — одни prompts для разных клиентов.\n• Maintenance — обновил в одном месте, улучшилось везде.\nЛучше всего — prompts под домен сервера: для документов — format, summarize, analyze.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Tool — что делает Claude?\n• Resource — какие данные забирает приложение?\n• Prompt — какой готовый сценарий запускает пользователь? (/format)',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Prompt должен быть настолько хорошо продуман и проверен, что пользователь предпочтёт его своим инструкциям.',
+            },
+          ],
+          check: [
+            { q: 'What are MCP prompts?', a: 'Pre-built, high-quality, tested instruction templates defined on the server that clients can use instead of writing their own.' },
+            { q: 'Users should click a button to trigger a "summarize document" workflow. Which MCP primitive?', a: 'Prompts — users control when to start the workflow.' },
+            { q: 'What does a function decorated with @mcp.prompt return?', a: 'A list of messages (e.g. base.UserMessage) sent directly to Claude.' },
+            { q: 'How can you check a prompt before users rely on it?', a: 'In the MCP Inspector — it shows the exact messages and how variables are interpolated.' },
+            { q: 'Name the four key benefits of MCP prompts.', a: 'Consistency, expertise, reusability, maintenance.' },
+          ],
+        },
       ],
         lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
