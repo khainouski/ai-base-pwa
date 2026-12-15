@@ -10951,9 +10951,70 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How do you verify a headless run?', a: 'By its JSON result and exit code.' },
           ],
         },
+        {
+          lesson: 'Plugins',
+          points: [
+            {
+              t: 'Plugin (плагин)',
+              d: 'Одна устанавливаемая единица, которая переносит настройку от человека к человеку: skills, subagents, hooks, MCP-конфиги (+ LSP-серверы, background monitors, themes). Одна версия, одна установка — вместо копипаста .claude между машинами.',
+            },
+            {
+              t: 'Установка и marketplace',
+              d: '• /plugin install github@claude-plugins-official — сначала покажет детали и scope, потом установит (при необходимости /reload-plugins).\n• Для команды — private marketplace один раз: /plugin marketplace add your-org/claude-plugins → /plugin install <plugin>@<marketplace>. Централизованный поиск, версии и обновления.\n• Discover tab — каталог; Installed tab (/plugin) — компоненты, disable, update, uninstall.',
+            },
+            {
+              t: 'Читать перед установкой',
+              d: 'Plugin запускает код на твоей машине с твоими правами; его hooks срабатывают на каждый подходящий вызов. Поставил ради skill — получил и его PreToolUse и Stop hooks (например, Stop hook, который каждый раз ходит в сеть).\nСписок в деталях не показывает, что запускает hook → читай исходники: hooks/hooks.json, .mcp.json, bin/, plugin.json.\nВ marketplace ≠ доверенный: в community попадают по заявке автора; official курируется отдельно. Ставь только из источников, которым доверяешь.',
+            },
+            {
+              t: 'Работает рядом с твоей конфигурацией',
+              d: '• Hooks складываются: PreToolUse плагина и твой срабатывают оба.\n• Исключение — mod (код внутри Claude Code): может не дать твоему hook сработать и даже одобрить вызов, который твой hook заблокировал.\n• Skills, agents, commands — в namespace плагина, не конфликтуют с твоими.',
+            },
+            {
+              t: 'Упаковать свой',
+              d: 'Структура: .claude-plugin/plugin.json, skills/<name>/SKILL.md, agents/<name>.md, hooks/hooks.json, .mcp.json — остальное находится по соглашению.\n• Hooks — из settings.json в hooks/hooks.json; скрипты — в hooks/, путь ${CLAUDE_PROJECT_DIR}/.claude/hooks/ → ${CLAUDE_PLUGIN_ROOT}/hooks/ (иначе hook упадёт и вызов пройдёт).\n• Проверить: claude --plugin-dir ./my-plugin (одна сессия).\n• После публикации удали оригиналы из .claude и hooks из settings.json — иначе каждый hook сработает дважды.\n• Облачные сессии не грузят твои плагины — security hook держи в репо.',
+            },
+            {
+              t: 'Manifest',
+              d: '.claude-plugin/plugin.json — name, version, description, author. Необязателен; обязательно только name. Name задаёт namespace: /plugin-name:skill-name. Version — как у любой зависимости, для обновлений в команде.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Ставлю чужой — читаю hooks, agents, MCP.\n• Hooks плагина и мои — оба работают.\n• Свой скрипт в плагине — ${CLAUDE_PLUGIN_ROOT}.\n• Опубликовал — убрал дубли из .claude.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Plugin — одна установка, и проверенная настройка доходит до всей команды. Чужой — читай перед установкой; свой — упакуй, как только заработал.',
+            },
+          ],
+          check: [
+            { q: 'What does a plugin bundle?', a: 'Skills, subagents, hooks and MCP server configs (plus LSP servers, monitors, themes) as one installable, versioned unit.' },
+            { q: 'Why add a private marketplace for a team?', a: 'Centralized discovery, version tracking and updates instead of files scattered across laptops.' },
+            { q: 'A community plugin gives you a skill you want. What should you do before enabling it?', a: 'Inspect its hooks, agents and MCP servers (hooks/hooks.json, .mcp.json, bin/, plugin.json) — it runs code with your privileges.' },
+            { q: 'Do plugin hooks replace your own hooks?', a: 'No — they stack and both fire; only a mod can stop your hook from running.' },
+            { q: 'What path should a plugin hook script use?', a: '${CLAUDE_PLUGIN_ROOT}/hooks/ instead of ${CLAUDE_PROJECT_DIR}/.claude/hooks/.' },
+            { q: 'Which manifest field is required, and what does it do?', a: 'name — it namespaces skills as /plugin-name:skill-name.' },
+            { q: 'Why remove the originals from .claude after publishing your plugin?', a: 'Otherwise each hook runs twice.' },
+          ],
+        },
       ],
         lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
-      { title: 'Quiz', lessons: ['Course Quiz'] },
+      { title: 'Quiz', notes: [
+        {
+          lesson: 'Course Quiz',
+          check: [
+            { q: 'You can describe exactly what "done" looks like for a task (all tests in a package pass, the type checker reports zero errors) better than you can list the steps. What should you do?', a: 'Use /goal to set a completion condition so Claude keeps working until a fast evaluator confirms it.' },
+            { q: 'Your team has a hard rule: never push to main. Where should it live so Claude cannot skip it?', a: 'In a PreToolUse hook that stops the push.' },
+            { q: 'You have typed the same multi-step procedure to Claude more than once, and it includes long reference material and a helper script. How should you package it?', a: 'Make a skill, keep SKILL.md lean, and push depth into reference.md and scripts Claude runs when needed.' },
+            { q: 'You ask Claude in auto mode to refactor authentication and it writes broken authentication. What actually happens, and what should you add?', a: 'The classifier waves it through because broken is not dangerous. Pair auto mode with a Stop hook that runs your tests.' },
+            { q: 'You want a dependency audit to run every morning at 9am with no machine of yours staying on and no workflow file to maintain. Which tool fits?', a: 'A cloud scheduled task (routine) that runs on Anthropic infrastructure on a cron trigger.' },
+            { q: 'Your team wants Claude to review every pull request with inline comments and nothing to build or host, and you do not need it to approve or block the PR. Which option fits?', a: 'Managed Code Review through the Claude GitHub app.' },
+            { q: 'A job ran unattended in CI and reports success. What is the most reliable first move before you ship it?', a: 'Start from the diff itself — git diff — and confirm tests actually passed rather than were claimed.' },
+            { q: 'A community plugin gives you a skill you want. What should you do before enabling it?', a: 'Inspect every hook, agent, and MCP server it adds: a plugin runs code with your privileges and its hooks fire on every matching call.' },
+          ],
+        },
+      ],
+        lessons: ['Course Quiz'] },
     ],
   }),
 };
