@@ -6744,310 +6744,89 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Introducing Retrieval Augmented Generation',
           points: [
             {
-              t: 'Что такое RAG',
-              d: 'Retrieval Augmented Generation — техника для документов, которые не влезают в один промпт.\nВместо того чтобы впихнуть всё в огромный промпт, документ режут на chunks и в промпт кладут только самые релевантные куски.',
+              t: 'RAG',
+              d: 'Документ не влезает в промпт (800 страниц) → заранее режем на chunks, на вопрос находим релевантные куски и в промпт кладём только их.\n• Всё в промпт: лимит длины, хуже качество на очень длинном, дороже, медленнее.\n• RAG: фокус на релевантном, масштаб на много документов. Минусы: нарезка, поиск, в кусках может не хватить контекста.\nRAG меняет простоту на масштабируемость.',
             },
             {
-              t: 'The Problem with Large Documents — проблема',
-              d: 'Есть 800-страничный финансовый документ и вопрос «What risk factors does this company have?».\nНужную информацию надо как-то доставить Claude, но объём текста в промпте ограничен.',
-            },
-            {
-              t: 'Option 1: Include Everything in the Prompt — всё в промпт',
-              d: 'Весь текст в <financial_document>, вопрос в <user_question>. Минусы:\n• жёсткий лимит длины промпта — документ может не влезть;\n• на очень длинных промптах Claude работает хуже;\n• больше промпт — дороже;\n• больше промпт — дольше.',
-            },
-            {
-              t: 'Option 2: Break Documents into Chunks — RAG',
-              d: 'Заранее (preprocessing) документ режется на небольшие chunks. На вопрос пользователя ищутся самые релевантные chunks, и в промпт идут только они.\nВопрос «What risks does this company face?» → нашли раздел «Risk Factors» → в промпт попал только он.',
-            },
-            {
-              t: 'Benefits of RAG — плюсы',
-              d: '• Claude сосредоточен только на релевантном;\n• масштабируется на очень большие документы;\n• работает с несколькими документами;\n• промпты меньше — дешевле и быстрее.',
-            },
-            {
-              t: 'Challenges with RAG — минусы',
-              d: '• нужен шаг preprocessing — нарезка документов;\n• нужен механизм поиска «релевантных» chunks;\n• в выбранных chunks может не оказаться всего нужного контекста;\n• резать можно по-разному — какой способ лучше?\nНапример, равными частями или по структуре (заголовки, разделы) — у каждого подхода свои компромиссы.',
-            },
-            {
-              t: 'When to Use RAG — когда',
-              d: 'RAG — много технических решений и больше работы, чем «всё в промпт». Надо оценить, стоят ли плюсы сложности.\nОсобенно полезен для очень больших документов, нескольких документов, оптимизации цены и скорости.\nГлавное: RAG меняет простоту на масштабируемость и эффективность.',
+              t: 'RAG и контекст (не из курса, Exam 5.1)',
+              d: '• Найденные куски и выводы tools раздувают контекст → возвращать top-k и только нужные поля, обрезать длинные результаты до того, как они попадут в историю.\n• Важные факты не должны тонуть в середине длинного контекста (lost in the middle) — ключевое в начало, с заголовками.\n• Vector DB, embeddings — Out-of-Scope экзамена: в вариантах ответа это обычно отвлекающий вариант (red herring), когда проблема в промпте, tools или контексте.',
             },
           ],
           check: [
-            { q: 'Name the four drawbacks of putting an entire large document into the prompt.', a: 'Hard prompt length limit, Claude is less effective with very long prompts, higher cost, slower processing.' },
-            { q: 'What are the two stages of RAG?', a: 'Preprocessing: split documents into chunks. Per question: find the most relevant chunks and include only those in the prompt.' },
-            { q: 'What are the main challenges of RAG?', a: 'A preprocessing/chunking step, a search mechanism for relevant chunks, chunks may lack needed context, and choosing a chunking strategy.' },
-            { q: 'What trade-off does RAG make?', a: 'It trades simplicity for scalability and efficiency.' },
+            { q: 'Name the drawbacks of putting an entire large document into the prompt.', a: 'Length limit, lower quality on very long prompts, higher cost, slower.' },
+            { q: 'What trade-off does RAG make?', a: 'Simplicity for scalability.' },
+            { q: 'Retrieved chunks and verbose tool results fill the agent\'s context. Fix?', a: 'Return only the top relevant results and fields; trim tool output before it enters the history.' },
           ],
         },
         {
           lesson: 'Text chunking strategies',
           points: [
             {
-              t: 'Почему chunking так важен',
-              d: 'Нарезка текста — один из самых критичных шагов RAG: от неё зависит качество всей системы. Плохая нарезка → в промпт попадает нерелевантный контекст → совершенно неверные ответы.\nПример: документ с разделами про медицинские исследования и про разработку. На «How many bugs did engineers fix this year?» может прийти кусок про медицину — там тоже встречалось слово «bug», но в другом смысле.',
-            },
-            {
-              t: 'Size-Based Chunking — по размеру',
-              d: 'Самый простой способ: текст режется на строки равной длины. Документ из 325 символов → три куска примерно по 108.\nПросто и работает с любыми документами, но:\n• слова и предложения обрываются посередине;\n• куски теряют контекст соседнего текста;\n• заголовок раздела может оторваться от содержимого.',
-            },
-            {
-              t: 'Overlap — перекрытие кусков',
-              d: 'Чтобы смягчить проблемы, куски делают с перекрытием: каждый включает немного символов соседних. Больше контекста, целые слова и предложения.\nchunk_by_char(text, chunk_size=150, chunk_overlap=20): берёт text[start:end], следующий старт = end − chunk_overlap, пока не дойдёт до конца.',
-            },
-            {
-              t: 'Structure-Based Chunking — по структуре',
-              d: 'Режет по естественной структуре: заголовки, абзацы, разделы. Отлично для хорошо оформленных документов вроде Markdown:\nre.split(r"\\n## ", document_text)\nСамые чистые и осмысленные куски — каждый целый раздел. Но работает, только если структура гарантирована; многие реальные документы — plain text или PDF без явной разметки.',
-            },
-            {
-              t: 'Semantic-Based Chunking — по смыслу',
-              d: 'Самый продвинутый: текст делится на предложения, NLP определяет, насколько связаны соседние предложения, и куски собираются из групп связанных.\nДорого по вычислениям и сложнее в реализации, зато самые релевантные куски.',
-            },
-            {
-              t: 'Sentence-Based Chunking — по предложениям',
-              d: 'Практичная золотая середина: делим на предложения регуляркой re.split(r"(?<=[.!?])\\s+", text) и группируем их, с перекрытием по желанию.\nchunk_by_sentence(text, max_sentences_per_chunk=5, overlap_sentences=1): шаг = max_sentences_per_chunk − overlap_sentences.',
-            },
-            {
-              t: 'Choosing Your Strategy — как выбрать',
-              d: '• Structure-based — лучший результат, если формат документов под твоим контролем (например, внутренние отчёты компании);\n• Sentence-based — хорошая середина для большинства текстов;\n• Size-based — самый надёжный запасной вариант для любого контента, включая код.\nВ проде часто берут size-based с overlap: просто, надёжно, для любых документов — не идеально, но стабильно и не ломает pipeline.\nЕдиной «лучшей» стратегии нет — компромисс между сложностью реализации и качеством кусков.',
+              t: 'Стратегии нарезки',
+              d: 'Плохая нарезка → в промпт попадает нерелевантное → неверный ответ.\n• Size-based + overlap — по длине с перекрытием; надёжно для любого контента, частый дефолт.\n• Structure-based — по заголовкам; лучше всего, если формат под контролем (Markdown).\n• Sentence-based — по предложениям; хорошая середина.\n• Semantic — по смыслу; точнее, но дорого.',
             },
           ],
           check: [
-            { q: 'Why can poor chunking make a RAG system give completely wrong answers?', a: 'Irrelevant chunks get retrieved into the prompt, e.g. a medical section with the word "bug" for a software-bugs question.' },
-            { q: 'What are the downsides of size-based chunking, and how does overlap help?', a: 'Words/sentences get cut, context is lost, headers separate from content; overlap includes neighboring text so chunks keep context and complete sentences.' },
-            { q: 'When does structure-based chunking work best, and when can\'t you use it?', a: 'With guaranteed structure (e.g. Markdown you control); not for plain text or PDFs without structural markers.' },
-            { q: 'Which strategy is the most sophisticated but computationally expensive?', a: 'Semantic-based chunking — grouping related sentences using NLP.' },
-            { q: 'Which strategy is the common production default, and why?', a: 'Size-based with overlap — simple, reliable, works with any content including code.' },
+            { q: 'When does structure-based chunking work best?', a: 'When document structure is guaranteed, e.g. Markdown you control.' },
+            { q: 'Which strategy is the common default, and why?', a: 'Size-based with overlap — simple and works with any content.' },
           ],
         },
         {
           lesson: 'Text embeddings',
           points: [
             {
-              t: 'Следующий шаг RAG — поиск релевантных chunks',
-              d: 'После нарезки нужно найти, какие chunks относятся к вопросу пользователя. По сути это задача поиска по всем кускам текста.',
-              off: true,
-            },
-            {
-              t: 'Semantic Search — поиск по смыслу',
-              d: 'Самый распространённый способ. В отличие от keyword-поиска, который ищет точные совпадения слов, semantic search через text embeddings понимает смысл и контекст и вопроса, и каждого chunk.',
-              off: true,
-            },
-            {
-              t: 'Text Embeddings — что это',
-              d: 'Числовое представление смысла текста — перевод слов и предложений в форму, с которой компьютер работает математически.\nТекст подаётся в embedding model → на выходе длинный список чисел (embedding) → каждое число от −1 до +1 → числа описывают разные качества текста.',
-              off: true,
-            },
-            {
-              t: 'Understanding the Numbers — смысл чисел',
-              d: 'Каждое число — как «оценка» какого-то качества текста. Но что именно означает каждое число, точно неизвестно.\n«Насколько текст радостный» или «насколько он про океан» — только условные примеры. Смысл измерений модель выучивает при обучении, человеку он напрямую не понятен.',
-              off: true,
-            },
-            {
-              t: 'VoyageAI for Embeddings — провайдер',
-              d: 'Anthropic пока не генерирует embeddings — рекомендуемый провайдер VoyageAI.\nНужно: отдельный аккаунт VoyageAI, API key (начать можно бесплатно), ключ в переменные окружения — в .env: VOYAGE_API_KEY="your_key_here".',
-              off: true,
-            },
-            {
-              t: 'Implementation — generate_embedding',
-              d: '%pip install voyageai; load_dotenv(); client = voyageai.Client()\ndef generate_embedding(text, model="voyage-3-large", input_type="query"):\n    result = client.embed([text], model=model, input_type=input_type)\n    return result.embeddings[0]\nНа выходе — список float. Получить embedding просто; сложнее — правильно использовать его в RAG.',
-              off: true,
-            },
-            {
-              t: 'Дальше — сравнение embeddings',
-              d: 'Следующий шаг: научиться сравнивать embeddings, чтобы найти chunks, ближе всего похожие на вопрос пользователя, — это ядро semantic search.',
-              off: true,
+              t: 'Embeddings (Out-of-Scope экзамена)',
+              d: 'Semantic search ищет по смыслу, а не по точным словам: текст → embedding model → список чисел. Anthropic embeddings не делает — курс берёт VoyageAI.',
             },
           ],
-          check: [
-            { q: 'How does semantic search differ from keyword search?', a: 'Keyword search matches exact words; semantic search compares embeddings to match meaning and context.' },
-            { q: 'What is a text embedding?', a: 'A long list of numbers (each from −1 to +1) produced by an embedding model, representing the meaning of the text.' },
-            { q: 'Can you tell what each number in an embedding means?', a: 'No — the dimensions are learned during training and aren\'t directly interpretable; "happiness" or "oceans" are only illustrations.' },
-            { q: 'Which provider does the course recommend for embeddings, and why?', a: 'VoyageAI, because Anthropic doesn\'t currently provide embedding generation.' },
-          ],
+          check: [],
         },
         {
           lesson: 'The full RAG flow',
           points: [
             {
-              t: 'Полный RAG pipeline — по шагам',
-              d: 'Как chunking, embeddings и поиск работают вместе: найти релевантную информацию и сгенерировать ответ.',
-            },
-            {
-              t: 'Step 1: Chunk Your Source Text — нарезка',
-              d: 'Документ режется на куски. В примере два раздела:\n• Medical Research — «…strides in our understanding of XDR-47, a \'bug\' we have not seen before.»\n• Software Engineering — «…studying various infection vectors in our distributed systems».',
-            },
-            {
-              t: 'Step 2: Generate Embeddings — воображаемая модель',
-              d: 'Каждый chunk переводится в embedding. Для наглядности — «идеальная» модель из двух чисел с известным смыслом: 1-е — насколько текст про медицину, 2-е — про разработку ПО.\nMedical → [0.97, 0.34] (немного «софта» из-за слова «bug»); Software → [0.30, 0.97] (немного медицины из-за «infection vectors»).',
-              off: true,
-            },
-            {
-              t: 'Normalization — нормализация',
-              d: 'API embeddings обычно нормализует вектор до длины 1.0 — автоматически, математикой заниматься не нужно.\nПолучается [0.944, 0.331] и [0.295, 0.955]; их можно нарисовать точками на единичной окружности.',
-              off: true,
-            },
-            {
-              t: 'Step 3: Store in Vector Database — сохранить',
-              d: 'Embeddings кладут в vector database — базу, оптимизированную для хранения, сравнения и поиска по длинным спискам чисел.\nНа этом пауза: всё до сих пор — preprocessing заранее. Дальше ждём запрос пользователя.',
-              off: true,
-            },
-            {
-              t: 'Step 4: Process User Query — embedding вопроса',
-              d: 'Вопрос «…what did the software engineering dept do this year?» прогоняется через ту же embedding model.\nПолучается [0.1, 0.89] — мало медицины, много разработки; после нормализации [0.112, 0.993].',
-              off: true,
-            },
-            {
-              t: 'Step 5: Find Similar Embeddings — поиск похожих',
-              d: 'Embedding вопроса отправляется в vector database с просьбой найти самые похожие сохранённые embeddings.\nБаза возвращает раздел Software Engineering — он ближе всего к вопросу.',
-              off: true,
-            },
-            {
-              t: 'Cosine Similarity — как меряют похожесть',
-              d: 'Косинус угла между двумя векторами:\n• от −1 до 1;\n• около 1 — очень похожи;\n• около −1 — очень разные;\n• 0 — перпендикулярны (нет связи).\nВ примере: вопрос и Software — 0.983, вопрос и Medical — только 0.398.',
-              off: true,
-            },
-            {
-              t: 'Cosine Distance — расстояние',
-              d: 'В документации vector databases часто «cosine distance» = 1 − cosine similarity.\nОколо 0 — очень похожи, больше — менее похожи. Так числа во многих случаях проще читать.',
-              off: true,
-            },
-            {
-              t: 'Step 6: Create the Final Prompt — финальный промпт',
-              d: 'Вопрос пользователя + самый релевантный chunk → промпт → Claude:\n«Answer the user\'s question about the financial document.» + <user_question>How many bugs did engineers fix this year?</user_question> + <report>## Section 2: Software Engineering …</report>\nPipeline завершён: нужная информация найдена по смысловой близости и дана Claude как контекст.',
+              t: 'Шесть шагов',
+              d: 'Заранее: нарезать → embeddings → сохранить в vector DB.\nНа каждый вопрос: embedding вопроса → найти похожие (cosine similarity, ближе к 1 — похожее) → промпт = вопрос + найденные куски.',
             },
           ],
           check: [
-            { q: 'List the six steps of the full RAG flow.', a: 'Chunk the text, generate embeddings, store them in a vector DB, embed the user query, find the most similar embeddings, build the final prompt with the question and retrieved chunks.' },
-            { q: 'Which steps happen ahead of time and which happen per query?', a: 'Chunking, embedding and storing are preprocessing; embedding the query, searching and building the prompt happen per query.' },
-            { q: 'What does a cosine similarity of 0.983 vs 0.398 tell you?', a: 'The first chunk is much more similar to the query (close to 1 = high similarity).' },
-            { q: 'How is cosine distance related to cosine similarity, and what does a small value mean?', a: 'Cosine distance = 1 − cosine similarity; values near 0 mean high similarity.' },
+            { q: 'Which RAG steps happen ahead of time and which per query?', a: 'Chunk, embed, store — ahead; embed query, search, build prompt — per query.' },
           ],
         },
         {
           lesson: 'Implementing the RAG flow',
           points: [
             {
-              t: 'The Five-Step RAG Implementation — пять шагов',
-              d: '1. Нарезать текст по разделам;\n2. Сгенерировать embedding для каждого chunk;\n3. Создать vector store и добавить в него embeddings;\n4. Сгенерировать embedding вопроса пользователя;\n5. Найти в store самые релевантные chunks.',
-              off: true,
-            },
-            {
-              t: 'Step 1: Chunking the Text',
-              d: 'with open("./report.md", "r") as f: text = f.read()\nchunks = chunk_by_section(text)\nchunks[2] — проверка: оглавление. Функция chunk_by_section та же, что раньше.',
-            },
-            {
-              t: 'Step 2: Generate Embeddings — сразу для всех',
-              d: 'embeddings = generate_embedding(chunks)\nФункцию доработали: принимает и одну строку, и список строк — пакетом эффективнее.',
-              off: true,
-            },
-            {
-              t: 'Step 3: Store in Vector Database — VectorIndex',
-              d: 'store = VectorIndex()\nfor embedding, chunk in zip(embeddings, chunks):\n    store.add_vector(embedding, {"content": chunk})\nСохраняются и embedding, и исходный текст.',
-              off: true,
-            },
-            {
-              t: 'Why Store the Original Text? — зачем текст',
-              d: 'Из поиска сами числа embedding бесполезны — нужен текст, из которого они получены. Поэтому рядом с каждым embedding хранят исходный chunk (или хотя бы ссылку на него).',
-              off: true,
-            },
-            {
-              t: 'Step 4: Process User Queries — embedding вопроса',
-              d: 'user_embedding = generate_embedding("What did the software engineering dept do last year?")',
-              off: true,
-            },
-            {
-              t: 'Step 5: Find Relevant Content — поиск',
-              d: 'results = store.search(user_embedding, 2)\nfor doc, distance in results: print(distance, doc["content"][0:200])\nВозвращает два самых релевантных chunk вместе с cosine distance.',
-              off: true,
-            },
-            {
-              t: 'Understanding the Results — результат',
-              d: '• Section 2: Software Engineering — distance 0.71 (ближе всего);\n• Methodology — 0.72 (второй).\nЧем меньше distance, тем выше сходство — Section 2 самый релевантный.',
-              off: true,
-            },
-            {
-              t: 'What\'s Next? — итог',
-              d: 'Для простых случаев работает, но бывают ситуации, где результат не тот, — дальше улучшения для надёжности и точности.\nГлавное: RAG = перевести текст в числа (embeddings), эффективно их хранить и находить релевантное по математической близости.',
+              t: 'Хранить исходный текст',
+              d: 'Рядом с embedding хранят сам chunk (или ссылку): числа из поиска бесполезны, в промпт нужен текст.',
             },
           ],
           check: [
-            { q: 'Why do you store the original chunk text alongside each embedding in the vector store?', a: 'Search returns stored entries; the embedding numbers alone are useless — you need the actual text (or a reference) to put in the prompt.' },
-            { q: 'Two results come back with distances 0.71 and 0.72. Which is more relevant?', a: '0.71 — lower cosine distance means higher similarity.' },
-            { q: 'What change made generate_embedding more efficient in this lesson?', a: 'It accepts a list of strings, so all chunks are embedded in one batch call.' },
+            { q: 'Why store the original chunk text alongside each embedding?', a: 'The prompt needs the text; the numbers alone are useless.' },
           ],
         },
         {
           lesson: 'BM25 lexical search',
           points: [
             {
-              t: 'Одного semantic search мало',
-              d: 'Semantic search не всегда даёт лучший результат: иногда нужно точное совпадение термина, которое он пропускает.\nРешение — дополнить его lexical search по алгоритму BM25.',
-            },
-            {
-              t: 'The Problem with Semantic Search Alone — проблема',
-              d: 'Ищем конкретный ID инцидента «INC-2023-Q4-011». Semantic search вернул раздел про кибербезопасность (там ID есть), но и раздел финансового анализа, где инцидент вообще не упоминается.\nПричина: semantic search смотрит на смысловую близость, а не на точное совпадение терминов.',
-            },
-            {
-              t: 'Hybrid Search Strategy — гибридный поиск',
-              d: 'Запускаем semantic и lexical поиск параллельно и объединяем результаты:\n• semantic — находит близкое по смыслу через embeddings;\n• lexical — находит точные совпадения терминов классическим текстовым поиском;\n• merged — сочетание даёт лучшую точность.',
-            },
-            {
-              t: 'How BM25 Works — 4 шага',
-              d: 'BM25 (Best Match 25) — популярный алгоритм lexical search в RAG:\n1. Tokenize — разбить запрос на термины: «a INC-2023-Q4-011» → ["a", "INC-2023-Q4-011"];\n2. Term frequency — как часто термин встречается во всех документах: «a» — 5 раз, ID — 1 раз;\n3. Вес по важности — чем реже термин, тем он важнее: «a» — низкий вес, ID — высокий;\n4. Best matches — вернуть документы, где больше терминов с высоким весом.',
-            },
-            {
-              t: 'Implementing BM25 Search — код',
-              d: 'chunks = chunk_by_section(text)\nstore = BM25Index(); for chunk in chunks: store.add_document({"content": chunk})\nresults = store.search("What happened with INC-2023-Q4-011?", 3)\nРезультаты заметно лучше: на первых местах Software Engineering и Cybersecurity — оба реально содержат этот ID.',
-            },
-            {
-              t: 'Why This Works Better — почему лучше',
-              d: '• высокий вес у редких конкретных терминов;\n• игнорирует частые слова без поисковой ценности;\n• опирается на частоту терминов, а не на смысл;\n• особенно хорош для технических терминов, ID и конкретных фраз.\nSemantic понимает смысл, lexical не пропускает точные совпадения — вместе надёжнее. Дальше — как объединить результаты.',
+              t: 'Hybrid search',
+              d: 'Semantic search пропускает точные термины (ID «INC-2023-Q4-011»). Lexical search (BM25) находит точные совпадения, редкие слова весят больше. Hybrid — оба поиска параллельно, результаты объединить.',
             },
           ],
           check: [
-            { q: 'Why might semantic search fail to find an exact incident ID like "INC-2023-Q4-011"?', a: 'It ranks by conceptual similarity, not exact term matches, so it can return related sections that don\'t contain the ID.' },
-            { q: 'What is hybrid search?', a: 'Running semantic (embeddings) and lexical (e.g. BM25) search in parallel and merging the results.' },
-            { q: 'How does BM25 weight terms?', a: 'Rarer terms across the documents get higher importance; common words like "a" get low weight.' },
-            { q: 'For which kinds of queries is BM25 especially strong?', a: 'Technical terms, IDs and specific phrases — exact lookups.' },
+            { q: 'Why might semantic search miss an exact incident ID?', a: 'It ranks by meaning, not exact term matches; lexical search (BM25) catches it.' },
           ],
         },
         {
           lesson: 'A Multi-Index RAG pipeline',
           points: [
             {
-              t: 'Объединить semantic и lexical поиск',
-              d: 'Есть два поиска: semantic (vector embeddings) и lexical (BM25). Теперь собираем их в один pipeline, который использует сильные стороны обоих.',
-            },
-            {
-              t: 'The Multi-Index Architecture — Retriever',
-              d: 'У VectorIndex и BM25Index почти одинаковый API: add_document() и search(). Поэтому их легко обернуть в класс Retriever.\nRetriever — координатор: отправляет запрос в оба индекса, собирает результаты и объединяет их через reciprocal rank fusion (RRF).',
-            },
-            {
-              t: 'Understanding Reciprocal Rank Fusion — зачем',
-              d: 'Просто склеить списки нельзя: у методов разные системы оценок. Нужен способ честно объединить именно ранги.\nПример для «INC-2023-Q4-011»:\n• VectorIndex: Section 2 (1), Section 7 (2), Section 6 (3);\n• BM25Index: Section 6 (1), Section 2 (2), Section 7 (3).',
-            },
-            {
-              t: 'Формула RRF и расчёт',
-              d: 'RRF_score(d) = Σ 1 / (k + rank_i(d)); k — константа (часто 60, в примере 1 для наглядности), rank_i(d) — место документа в i-м рейтинге.\n• Section 2: 1/(1+1) + 1/(1+2) = 0.833;\n• Section 7: 1/(1+2) + 1/(1+3) = 0.583;\n• Section 6: 1/(1+3) + 1/(1+1) = 0.75.\nИтог: Section 2 → 6 → 7. Section 2 хорош в обоих индексах — он и наверху.',
-            },
-            {
-              t: 'Implementation Details — класс Retriever',
-              d: '__init__(*indexes: SearchIndex) — без индексов ValueError("At least one index must be provided");\nadd_document — добавляет документ во все индексы;\nsearch(query_text, k=1, k_rrf=60) — собирает результаты всех индексов, отслеживает ранги документов, считает RRF, возвращает объединённый отсортированный список.\nГлавное: единый API у разных поисков → их легко объединить без жёсткой связанности.',
-            },
-            {
-              t: 'Testing the Hybrid Approach — результат',
-              d: 'Раньше vector-only на «what happened with INC-2023-Q4-011?» ставил вторым финансовый анализ (Section 3) вместо разработки.\nГибридный retriever: 1) Section 10: Cybersecurity Analysis; 2) Section 2: Software Engineering — Project Phoenix; 3) Section 5: Legal Developments.\nСочетание поисков снимает ограничения каждого по отдельности.',
-            },
-            {
-              t: 'Extensibility — расширяемость',
-              d: 'Все индексы реализуют один протокол SearchIndex (add_document() и search()), поэтому новый метод добавить легко: keyword-индекс, поиск по графу, доменный индекс — реализуй тот же интерфейс, и Retriever сам включит его в fusion.\nКаждая реализация остаётся сфокусированной и тестируемой.',
+              t: 'Объединение результатов',
+              d: 'Списки двух поисков нельзя просто склеить — у них разные шкалы оценок. Объединяют по рангам (reciprocal rank fusion). Все индексы с одним интерфейсом (add_document, search) — новый подключается без правки Retriever.',
             },
           ],
           check: [
-            { q: 'Why can\'t you simply concatenate results from a vector index and a BM25 index?', a: 'They use different scoring systems; you need to combine rankings fairly, e.g. with reciprocal rank fusion.' },
-            { q: 'Write the RRF formula.', a: 'RRF_score(d) = Σ 1 / (k + rank_i(d)), summed over all rankings; k is a constant, often 60.' },
-            { q: 'With k = 1, a document ranks 1st in one index and 2nd in another. What is its RRF score?', a: '1/(1+1) + 1/(1+2) = 0.5 + 0.333 = 0.833.' },
-            { q: 'What makes the Retriever architecture extensible?', a: 'All indexes implement the same SearchIndex interface (add_document, search), so new search methods plug in without changing the Retriever.' },
+            { q: 'Why can\'t you just concatenate vector and BM25 results?', a: 'Different scoring scales; combine ranks instead (reciprocal rank fusion).' },
           ],
         },
       ],
