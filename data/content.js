@@ -10068,7 +10068,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['What is Claude Code?', 'How Claude Code works'] },
-      { title: 'Your first prompt', lessons: ['Installing Claude Code', 'Your first prompt'] },
+      { title: 'Your first prompt', notes: [
+        {
+          lesson: 'Installing Claude Code',
+          points: [
+            {
+              t: 'Что нужно',
+              d: 'План Pro, Max, Ultra, Team или Enterprise, аккаунт Claude Console или доступ через облачного провайдера (например, Amazon Bedrock). На Free Claude Code нет.',
+            },
+            {
+              t: 'Terminal',
+              d: '• macOS, Linux, WSL: curl -fsSL https://claude.ai/install.sh | bash\n• Windows PowerShell: irm https://claude.ai/install.ps1 | iex\n• Homebrew (brew install --cask claude-code) и winget (winget install Anthropic.ClaudeCode) по умолчанию не обновляются сами.\nПотом в папке проекта: claude → тема, вход (подписка, API key или Enterprise). Claude получает доступ к этой папке и всем подпапкам.',
+            },
+            {
+              t: 'IDE',
+              d: '• VS Code — расширение «Claude Code» от Anthropic (синяя галочка); открыть через Cmd/Ctrl + Shift + P → «Claude Code Open in New Tab» или логотип в сайдбаре. Почти как терминал; можно переключиться на терминальный режим.\n• JetBrains — плагин запускает команду claude, поэтому сначала установить Claude Code в терминал, потом плагин из Marketplace.',
+            },
+            {
+              t: 'Desktop и Web',
+              d: '• Desktop — вкладка «Code» в Claude Desktop (терминальная установка не нужна, нужен платный план): работа в папке, права, облачная среда.\n• Web — claude.ai/code или «Code» в сайдбаре чата; только GitHub-репозитории.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Terminal — новые фичи первыми.\n• IDE — то же, но рядом с редактором.\n• Desktop — пусть работает в фоне.\n• Web — удалённо через GitHub.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Claude Code один, а входов много: выбирай по тому, где удобнее работать. Папка, в которой запустил claude, — граница его доступа.',
+            },
+          ],
+          check: [
+            { q: 'Which plans include Claude Code?', a: 'Pro, Max, Ultra, Team, Enterprise (or a Claude Console account / supported cloud provider); not Free.' },
+            { q: 'Which install methods do not auto-update by default?', a: 'Homebrew and winget.' },
+            { q: 'Which files can Claude Code access after you run claude?', a: 'The directory you ran it in and all of its subfolders.' },
+            { q: 'What must you install before the JetBrains plugin?', a: 'Claude Code in the terminal — the plugin runs the claude command.' },
+            { q: 'Which option gives you new features first?', a: 'The terminal.' },
+          ],
+        },
+      ],
+        lessons: ['Installing Claude Code', 'Your first prompt'] },
       { title: 'Daily workflows', lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
       { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
