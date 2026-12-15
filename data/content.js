@@ -5666,7 +5666,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Effective prompting techniques'] },
-      { title: 'Discernment', lessons: ['A closer look at Discernment'] },
+      { title: 'Discernment', notes: [
+        {
+          lesson: 'A closer look at Discernment',
+          points: [
+            {
+              t: 'Discernment (критическая оценка)',
+              d: 'Умение вдумчиво оценивать, что AI выдал, как он к этому пришёл и как себя вёл. Это обратная сторона Description: Description — ясно сказать, что нужно, Discernment — проверить, получил ли ты это.',
+            },
+            {
+              t: 'Три вида Discernment',
+              d: '• Product Discernment (оценка результата) — качество самого ответа: точность, уместность, связность, релевантность. Например, компилируется ли код и решает ли он задачу.\n• Process Discernment (оценка процесса) — как AI пришёл к ответу: логические ошибки, пропущенные детали, неуместные рассуждения. Например, учёл ли он edge cases или просто подогнал под тест.\n• Performance Discernment (оценка поведения) — как AI вёл себя в работе с тобой: слышит ли вопрос и замечания, подходит ли стиль общения. Например, не спорит ли с правками и не льёт ли воду.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Product — Хорош ли результат?\n• Process — Правильно ли AI рассуждал?\n• Performance — Удобно ли с ним работать?',
+            },
+            {
+              t: 'Description + Discernment',
+              d: 'Они работают вместе в непрерывной петле обратной связи: описал → оценил → уточнил описание.\nДаже самые продвинутые AI-системы выигрывают от человеческого суждения и контроля.',
+            },
+            {
+              t: 'Роль экспертизы',
+              d: 'Упражнение урока: попросить Claude дать три объяснения по теме, где ты эксперт, и оценить их по трём видам Discernment. Вывод — чем лучше знаешь область, тем точнее видишь ошибки AI.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Ответ AI — черновик, а не истина: решение, принимать ли его, остаётся за человеком.',
+            },
+          ],
+          check: [
+            { q: 'What are the three types of Discernment?', a: 'Product Discernment, Process Discernment, and Performance Discernment.' },
+            { q: 'What does Product Discernment evaluate?', a: 'The quality of the outputs: accuracy, appropriateness, coherence, relevance.' },
+            { q: 'What does Process Discernment look for?', a: 'How the AI arrived at its output: logical errors, attention gaps, or inappropriate reasoning.' },
+            { q: 'How do Description and Discernment relate?', a: 'Discernment is the flip side of Description; they work together in a continuous feedback loop.' },
+            { q: 'Why does the exercise use a topic you are an expert in?', a: 'Domain knowledge is what lets you spot errors and judge the quality of AI outputs.' },
+          ],
+        },
+      ],
+        lessons: ['A closer look at Discernment'] },
       { title: 'The Description-Discernment loop', lessons: ['The Description-Discernment loop'] },
       { title: 'Diligence', lessons: ['A closer look at Diligence'] },
       { title: 'Conclusion & certificate', lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
