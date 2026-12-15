@@ -9928,6 +9928,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'You want to create a resource that fetches different documents based on their ID, like docs://documents/report.pdf. What type of resource should you use?', a: 'A templated resource with parameters in the URI.' },
           ],
         },
+        {
+          lesson: 'MCP review',
+          points: [
+            {
+              t: 'Три примитива сервера',
+              d: 'Tools, Resources, Prompts. Ключ: каждым управляет своя часть стека приложения.',
+            },
+            {
+              t: 'Tools — управляет модель',
+              d: 'Claude сам решает, когда вызвать, и сам использует результат. Дают Claude новые возможности для автономной работы.\nПример: «calculate the square root of 3 using JavaScript» — Claude сам решает запустить JS-tool.',
+            },
+            {
+              t: 'Resources — управляет приложение',
+              d: 'Твой код решает, когда взять данные и как использовать: для UI или для контекста.\nВ проекте: автодополнение в UI и обогащение промпта содержимым.\nПример: «Add from Google Drive» в Claude — приложение решает, какие документы показать, и вставляет их в чат.',
+            },
+            {
+              t: 'Prompts — управляет пользователь',
+              d: 'Запускаются действием пользователя: кнопка, меню, slash command. Готовые оптимизированные workflow по требованию.\nПример: кнопки-workflow под полем ввода в Claude.',
+            },
+            {
+              t: 'Как выбрать',
+              d: '• Новые возможности для Claude? — tool.\n• Данные в приложение для UI или контекста? — resource.\n• Готовый сценарий для пользователя? — prompt.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Tool — кто решает? Модель.\n• Resource — кто решает? Приложение.\n• Prompt — кто решает? Пользователь.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Tools служат модели, resources — приложению, prompts — пользователю.',
+            },
+          ],
+          check: [
+            { q: 'Who controls each MCP primitive?', a: 'Tools — the model (Claude); resources — the application code; prompts — the user.' },
+            { q: 'Which primitive gives Claude new capabilities it uses autonomously?', a: 'Tools.' },
+            { q: 'Which primitive would you use to populate autocomplete in the UI or add context to a prompt?', a: 'Resources.' },
+            { q: 'Which primitive fits a workflow the user starts with a button or slash command?', a: 'Prompts.' },
+            { q: 'Map Claude interface features to primitives: workflow buttons, "Add from Google Drive", code execution.', a: 'Workflow buttons — prompts; Google Drive — resources; code execution — tools.' },
+          ],
+        },
       ],
         lessons: ['Final assessment on MCP', 'MCP review'] },
     ],
