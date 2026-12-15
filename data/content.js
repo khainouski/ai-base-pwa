@@ -6110,247 +6110,103 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Accessing the API',
           points: [
             {
-              t: 'Путь запроса — 5 шагов',
-              d: '1. Запрос к серверу: пользователь нажал «Отправить», приложение шлёт текст на твой сервер.\n2. Запрос к Anthropic API: сервер пересылает его в API.\n3. Обработка моделью: Claude генерирует ответ.\n4. Ответ серверу: API возвращает результат на твой сервер.\n5. Ответ клиенту: сервер отдаёт текст приложению, и он появляется на экране.',
+              t: 'Путь запроса',
+              d: 'Приложение → твой сервер → Anthropic API → Claude генерирует → ответ серверу → приложению.\nСвой сервер нужен, потому что запросы подписываются секретным API-ключом: в коде браузера или мобильного приложения его вытащит кто угодно.',
             },
             {
-              t: 'Зачем нужен свой сервер',
-              d: 'Запросы к API подписываются секретным API-ключом. Если положить ключ в код браузера или мобильного приложения, его может вытащить кто угодно и слать запросы от твоего имени. Поэтому приложение ходит на твой сервер, а уже сервер — в Anthropic API с ключом, который хранится у него.',
-              off: true,
+              t: 'Четыре обязательных поля',
+              d: 'API key, model (например, "claude-haiku-4-5"), messages, max_tokens. Отправить — через SDK (Python, TypeScript, Go, Ruby…) или обычный HTTP.',
             },
             {
-              t: 'Как сервер отправляет запрос',
-              d: 'Двумя способами: через официальный SDK или обычным HTTP-запросом. SDK есть для Python, TypeScript, JavaScript, Go и Ruby.',
+              t: 'stop_reason — почему закончилась генерация',
+              d: '• "end_turn" — естественный конец.\n• "max_tokens" — упёрся в лимит, ответ обрезан.\n• "stop_sequence" — встретил заданную стоп-строку.\n• "tool_use" — Claude хочет вызвать tool (модуль Tool use).\nОтвет API: content (текст), usage (токены на входе и выходе), stop_reason.',
             },
             {
-              t: 'Четыре обязательных поля запроса',
-              d: 'API Key — опознаёт твой запрос в Anthropic.\nModel — какую модель использовать, например "claude-haiku-4-5".\nMessages — список с текстом пользователя.\nMax Tokens — сколько токенов Claude может сгенерировать максимум.',
-            },
-            {
-              t: 'Обработка внутри Claude: 1. Tokenization',
-              d: 'Текст режется на маленькие куски — токены. Токен — это слово, часть слова, пробел или символ. Для простоты: одно слово ≈ один токен.',
-              off: true,
-            },
-            {
-              t: '2. Embedding',
-              d: 'Каждый токен превращается в embedding — длинный список чисел, который описывает все возможные значения слова. Это как «числовое определение» слова.\nПример: «quantum» может значить единицу физической величины, квантовую механику, что-то очень маленькое или квантовые вычисления.',
-              off: true,
-            },
-            {
-              t: '3. Contextualization',
-              d: 'Claude уточняет embedding каждого токена по соседним словам и выбирает самое вероятное значение в этом контексте. Числа сдвигаются так, чтобы выделилось нужное значение.',
-              off: true,
-            },
-            {
-              t: '4. Generation',
-              d: 'Выходной слой считает вероятность каждого возможного следующего слова. Claude берёт не всегда самое вероятное: смесь вероятности и контролируемой случайности делает ответ естественным и разнообразным. Выбранное слово дописывается, и весь процесс повторяется для следующего.',
-              off: true,
-            },
-            {
-              t: 'Когда Claude перестаёт генерировать',
-              d: 'После каждого токена проверяются три условия:\n• Max tokens reached — дошёл до лимита из запроса (в API: stop_reason "max_tokens", ответ обрезан);\n• Natural ending — сгенерировал токен конца (в API: "end_turn");\n• Stop sequence — встретил заранее заданную стоп-фразу (в API: "stop_sequence").',
-              ref: '1.1',
-            },
-            {
-              t: 'Что возвращает API',
-              d: 'Message — сгенерированный текст (в API это поле content).\nUsage — сколько токенов на входе и на выходе.\nStop Reason — почему генерация закончилась.\nСервер получает ответ и пересылает текст клиенту, где он появляется в интерфейсе.',
-            },
-            {
-              t: 'Зачем знать этот путь (итог урока)',
-              d: '• строить безопасную архитектуру, где ключ API защищён;\n• ставить подходящий лимит токенов под задачу;\n• обрабатывать разные stop reason в коде приложения;\n• при отладке понимать, на каком шаге возникла проблема.\nДля экзамена (не из урока, а из Exam Guide 1.1): в агентном цикле stop_reason "tool_use" — выполнить инструмент и продолжить, "end_turn" — остановиться. Решают по stop_reason, а не по тексту ответа.',
-              ref: '1.1',
+              t: 'Для экзамена (не из урока, Exam 1.1)',
+              d: 'В агентном цикле решают по stop_reason, а не по тексту ответа: "tool_use" — выполнить tool и продолжить, "end_turn" — остановиться.\nУстройство модели (tokenization, embeddings) — Out-of-Scope.',
             },
           ],
           check: [
             { q: 'Why should a web app never call the Anthropic API directly from the browser?', a: 'The secret API key would be exposed in client code; requests go through your own server, which keeps the key.' },
             { q: 'Which four fields does every request need?', a: 'API key, model, messages and max tokens.' },
-            { q: 'Name the four stages of how Claude processes a request.', a: 'Tokenization, embedding, contextualization, generation.' },
-            { q: 'What three conditions can stop generation?', a: 'Reaching max tokens, a natural ending (end-of-sequence token), or a stop sequence.' },
             { q: 'A reply ends mid-sentence and stop_reason is "max_tokens". What happened?', a: 'Generation hit the max tokens limit and the output was cut off.' },
+            { q: 'In an agent loop, how do you decide whether to continue?', a: 'By stop_reason: "tool_use" — run the tool and continue; "end_turn" — stop. Not by parsing the text.' },
           ],
         },
         {
           lesson: 'Getting an API key',
           points: [
             {
-              t: 'Зачем этот урок',
-              d: 'Чтобы в следующем уроке отправить запрос к Anthropic API, нужен секретный API-ключ. Здесь — как его получить.\nВесь урок про аккаунт, оплату и ключи — на экзамене этого нет (Out-of-Scope), нужно только для практики.',
-              off: true,
-            },
-            {
-              t: 'API оплачивается отдельно от подписки Claude',
-              d: 'Console может попросить пополнить кредит, даже если ты уже платишь за Claude.\nВ планы Max, Ultra и Team входят ежемесячные API-кредиты — их получают, привязав организацию Console к своему плану.',
-              off: true,
-            },
-            {
-              t: 'Шаг 1. Войти в Claude Console',
-              d: 'Открыть Claude Console и войти. Нет аккаунта — создать.',
-              off: true,
-            },
-            {
-              t: 'Шаг 2. Проверить кредит',
-              d: 'Страница Billing или ссылка View billing на главной странице Console. Кредита нет — пополнить там же.\nКлюч можно создать и без кредита, но запросы будут падать, пока кредит не появится.',
-              off: true,
-            },
-            {
-              t: 'Шаг 3. Создать ключ',
-              d: 'Страница API keys → кнопка Create key.\n• Спрашивает, где работает код, → выбрать Somewhere else.\n• Предлагает identity federation → выбрать Continue with an API key.\nЗатем заполнить форму и нажать Create key.',
-              off: true,
-            },
-            {
-              t: 'Поля формы ключа',
-              d: 'Name — "Anthropic Course", чтобы потом узнать ключ.\nExpires — срок, которого хватит на курс, например 30 дней.\nLinked account — оставить свой аккаунт.\nScope — Default workspace. Ключу на всю организацию нужен дополнительный заголовок, а курс его не отправляет.\nКаких-то полей может не быть — зависит от организации и твоей роли.',
-              off: true,
-            },
-            {
-              t: 'Шаг 4. Сразу скопировать ключ',
-              d: 'Console показывает ключ целиком только один раз. Скопировать сразу — он нужен в следующем уроке. Потерял — восстановить нельзя, только создать новый.',
-              off: true,
+              t: 'API key',
+              d: 'Создаётся в Claude Console (API keys → Create key), показывается целиком один раз. API оплачивается отдельно от подписки Claude. Аккаунты, биллинг и ключи на экзамене — Out-of-Scope.',
             },
           ],
-          check: [
-            { q: 'You pay for a Claude plan, but the Console asks you to add credit. Why?', a: 'API use is billed separately from a Claude plan; Max, Ultra and Team include monthly API credits only after you link a Console organization to the plan.' },
-            { q: 'You created a key with zero credit. Will requests work?', a: 'No — the key is created, but requests fail until you add credit.' },
-            { q: 'Which scope should the course key use, and why?', a: 'Default workspace — an organization-wide key needs an extra header that the course code does not send.' },
-            { q: 'You lost the key you created. What do you do?', a: 'Create a new key — the Console shows the full key only once.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Making a request',
           points: [
             {
-              t: 'Важно для курса: Claude Haiku 4.5 и anthropic ниже версии 1',
-              d: 'Claude Sonnet 4 снят — запросы к нему падают.\nЕсли ставить anthropic без <1, встанет новая версия, и код ломается с урока «Temperature» и дальше: новые версии отвергают temperature и prefill (заранее начатое сообщение assistant).\nМодель и версию пакета держать одними на весь курс.',
-              off: true,
-            },
-            {
-              t: 'Установить пакеты',
-              d: 'В Jupyter notebook:\n%pip install "anthropic<1" python-dotenv',
-              off: true,
-            },
-            {
-              t: 'Ключ — в файле .env, а не в коде',
-              d: 'Рядом с notebook создать .env:\nANTHROPIC_API_KEY="your-api-key-here"\nТак ключ не попадает в код и случайно в репозиторий. Файл .env всегда добавлять в .gitignore.',
-              off: true,
-            },
-            {
-              t: 'Загрузить ключ и создать клиента',
-              d: 'load_dotenv() — подтягивает переменные из .env.\nclient = Anthropic() — клиент API.\nmodel = "claude-haiku-4-5" — модель на весь курс.',
-            },
-            {
-              t: 'client.messages.create() — главная функция',
-              d: 'Ей нужны три параметра:\nmodel — имя модели Claude;\nmax_tokens — страховочный лимит длины ответа (не цель);\nmessages — история разговора, которую отправляешь Claude.',
+              t: 'client.messages.create()',
+              d: 'Три параметра: model, max_tokens, messages. Ключ — в .env (ANTHROPIC_API_KEY), не в коде. Текст ответа — message.content[0].text (content — список блоков).\nКурс рассчитан на Claude Haiku 4.5 и anthropic<1: новые версии отвергают temperature и prefill.',
             },
             {
               t: 'max_tokens — страховка, а не цель',
-              d: 'Поставил 1000 — Claude остановится на 1000 токенах, даже если хотел написать больше. Но дотягивать до лимита он не старается: пишет столько, сколько считает нужным, и обрывается, только если упрётся в максимум.',
+              d: 'Claude не старается дотянуть до лимита: пишет столько, сколько нужно, и обрывается, только если упрётся в максимум.',
             },
             {
-              t: 'Messages: два типа сообщений',
-              d: 'Это разговор с Claude, как в чате.\nuser — то, что отправляешь ты (пишет человек);\nassistant — то, что сгенерировал Claude.\nКаждое сообщение — словарь с role ("user" или "assistant") и content (сам текст).',
-            },
-            {
-              t: 'Первый запрос',
-              d: 'message = client.messages.create(\n  model=model,\n  max_tokens=1000,\n  messages=[{"role": "user", "content": "What is quantum computing? Answer in one sentence"}]\n)\nВ ответ приходит объект: сгенерированный текст плюс метаданные запроса.',
-            },
-            {
-              t: 'Достать текст ответа',
-              d: 'В объекте ответа много информации, но обычно нужен только текст:\nmessage.content[0].text\nВ API: content — это список блоков, текст лежит в первом из них.',
+              t: 'Две роли сообщений',
+              d: '• user — пишет человек (или твой код).\n• assistant — сгенерировал Claude.\nКаждое сообщение — {role, content}.',
             },
           ],
           check: [
             { q: 'Which three parameters does client.messages.create() require?', a: 'model, max_tokens and messages.' },
-            { q: 'You set max_tokens to 1000. Will Claude try to write about 1000 tokens?', a: 'No — it is a safety cap; Claude writes what it thinks is appropriate and stops early only if it hits the limit.' },
-            { q: 'What two roles can a message have, and who writes each?', a: '"user" — written by a human; "assistant" — generated by Claude.' },
+            { q: 'You set max_tokens to 1000. Will Claude try to write about 1000 tokens?', a: 'No — it is a safety cap; Claude writes what it needs and stops early only if it hits the limit.' },
             { q: 'How do you get just the generated text from the response?', a: 'message.content[0].text' },
-            { q: 'Why keep the API key in a .env file listed in .gitignore?', a: 'It keeps the key out of your code and stops it from being committed to version control.' },
           ],
         },
         {
           lesson: 'Multi-Turn conversations',
           points: [
             {
-              t: 'Claude не хранит историю разговора',
-              d: 'Каждый запрос к API полностью независим: о прошлых обменах Claude ничего не помнит. Если нужен разговор, где модель помнит контекст, состояние разговора ведёшь сам — в своём коде.',
-              ref: '5.1',
+              t: 'API не хранит историю',
+              d: 'Каждый запрос независим. Нужен разговор — веди список сообщений в своём коде и отправляй всю историю с каждым запросом: user → ответ добавить как assistant → следующий user → отправить всё.\nБез истории «Write another sentence» — предложение на случайную тему.',
             },
             {
-              t: 'Проблема без истории',
-              d: 'Спросил «What is quantum computing?» — получил хороший ответ. Следом пишешь «Write another sentence» — Claude не понимает, о чём речь, и напишет предложение на случайную тему: обсуждения квантовых вычислений он не помнит.',
+              t: 'Длинный диалог (не из курса, Exam 5.1)',
+              d: 'История растёт → контекст заполняется, ранние детали теряются.\n• Sliding window (держать последние N сообщений) выкидывает ранние факты → ассистент «забывает» номер заказа, сумму.\n• Решение — блок «case facts»: ключевые факты (ID, суммы, даты, статусы) отдельно в начале запроса, вне сводки и окна.\n• Многословный вывод tools обрезать до нужных полей, прежде чем класть в историю.\n• Главное — в начало или конец запроса (lost in the middle).',
             },
             {
-              t: 'Как сделать многоходовый разговор — две вещи',
-              d: '1. Вести в коде список всех сообщений.\n2. Отправлять полную историю сообщений с каждым запросом.',
-              ref: '5.1',
-            },
-            {
-              t: 'Порядок, который работает',
-              d: '1. Отправить первое сообщение user.\n2. Ответ Claude добавить в список как сообщение assistant.\n3. Добавить следующий вопрос как ещё одно сообщение user.\n4. Отправить Claude весь разговор целиком.',
-            },
-            {
-              t: 'Три функции-помощника',
-              d: 'add_user_message(messages, text) — добавляет {"role": "user", "content": text}.\nadd_assistant_message(messages, text) — добавляет {"role": "assistant", "content": text}.\nchat(messages) — вызывает client.messages.create(model, max_tokens=1000, messages) и возвращает message.content[0].text.',
-            },
-            {
-              t: 'Всё вместе',
-              d: 'messages = []\nadd_user_message(messages, "Define quantum computing in one sentence")\nanswer = chat(messages)\nadd_assistant_message(messages, answer)\nadd_user_message(messages, "Write another sentence")\nfinal_answer = chat(messages)',
-            },
-            {
-              t: 'Результат',
-              d: 'Теперь Claude понимает, что «Write another sentence» — продолжение определения квантовых вычислений: ему передан весь контекст разговора. Эти помощники пригодятся дальше в курсе для любых приложений с диалогом.',
+              t: 'Как запомнить',
+              d: '• Помнить разговор — твоя задача: вся история в каждом запросе.\n• Забывает ранние детали — case facts отдельно, а не только сводка или окно.',
             },
           ],
           check: [
-            { q: 'Does Claude remember your previous API requests?', a: 'No — every request is independent; Claude stores no conversation history.' },
-            { q: 'You send only "Write another sentence" as a follow-up. What happens?', a: 'Claude has no context, so it writes a sentence about something random.' },
-            { q: 'What two things do you need for a multi-turn conversation?', a: 'Keep a list of all messages in your code and send the complete history with every request.' },
-            { q: "After you get Claude's reply, how do you add it to the history?", a: 'As a message with role "assistant".' },
+            { q: 'Does Claude remember your previous API requests?', a: 'No — every request is independent; you send the full history each time.' },
+            { q: 'After you get Claude\'s reply, how do you add it to the history?', a: 'As a message with role "assistant".' },
+            { q: 'A support bot with a 25-message sliding window forgets the order number from early in the chat. Fix?', a: 'Keep key case facts (IDs, amounts, dates) in a separate block at the start of every request, outside the window or summary.' },
+            { q: 'Tool results bloat the context in a long conversation. What do you do?', a: 'Trim tool output to the relevant fields before adding it to the history.' },
           ],
         },
         {
           lesson: 'System prompts',
           points: [
             {
-              t: 'Что такое system prompt',
-              d: 'Способ настроить, как Claude отвечает на ввод пользователя. Вместо общих ответов задаёшь тон, стиль и подход под свою задачу.',
+              t: 'System prompt',
+              d: 'Задаёт роль, тон и подход: Claude отвечает как человек в этой роли и не уходит от задачи. Передаётся отдельным параметром system, а не сообщением в messages.\nПример: «You are a patient math tutor. Do not directly answer… Guide them step by step» → вместо готового решения наводящие вопросы.',
             },
             {
-              t: 'Зачем: пример с репетитором по математике',
-              d: 'Студент спрашивает «How do I solve 5x + 2 = 3 for x?». Хороший репетитор должен:\n• сначала давать подсказки, а не готовое решение;\n• терпеливо вести по шагам;\n• показывать решения похожих задач как примеры.\nА не должен:\n• сразу выдавать ответ;\n• советовать «просто возьми калькулятор».',
+              t: 'Деталь API',
+              d: 'API не принимает system=None — параметр добавляют, только если промпт есть.',
             },
             {
-              t: 'Как работает system prompt',
-              d: 'Это обычная строка, которую передают в вызов create. Что она даёт:\n• подсказывает Claude, как отвечать;\n• Claude старается отвечать так, как ответил бы человек в заданной роли;\n• помогает Claude не уходить от задачи.',
-            },
-            {
-              t: 'Базовая структура',
-              d: 'system_prompt = """\nYou are a patient math tutor.\nDo not directly answer a student\'s questions.\nGuide them to a solution step by step.\n"""\nclient.messages.create(model=model, messages=messages, max_tokens=1000, system=system_prompt)\nSystem prompt идёт отдельным параметром system, а не сообщением в messages.',
-            },
-            {
-              t: 'Разница в ответах',
-              d: 'Без system prompt: Claude сразу даёт полное пошаговое решение — полезно, но студент сам не думает.\nС промптом репетитора: Claude задаёт наводящие вопросы — «What do you think would be a good first step to isolate x?»',
-            },
-            {
-              t: 'Гибкая функция chat',
-              d: 'Чтобы не зашивать промпт в код, chat принимает его параметром:\ndef chat(messages, system=None):\n  params = {"model": model, "max_tokens": 1000, "messages": messages}\n  if system:\n    params["system"] = system\n  message = client.messages.create(**params)\n  return message.content[0].text',
-            },
-            {
-              t: 'Важная деталь: API не принимает system=None',
-              d: 'Поэтому параметр system добавляют в запрос только тогда, когда промпт действительно передан, — отсюда if system в функции.',
-            },
-            {
-              t: 'Вызов с промптом и без',
-              d: 'answer = chat(messages) — без system prompt.\nanswer = chat(messages, system=system) — с промптом репетитора.\nОдни и те же messages — разные ответы.',
-            },
-            {
-              t: 'Итог урока',
-              d: 'System prompts нужны, чтобы приложение вело себя последовательно и подходяще своей задаче: общий ответ ИИ превращается в ответ в нужной роли.',
+              t: 'Длинный диалог и system prompt (не из курса, Exam 5.1)',
+              d: 'На 7–10-м ходу бот начинает отвечать общими фразами и «забывает» инструкции → контекст разросся, инструкции тонут. Держать историю компактной (сводка + case facts), а важное — в system prompt.',
             },
           ],
           check: [
-            { q: 'How do you give Claude a system prompt through the API?', a: 'Pass it as a plain string in the system parameter of client.messages.create(), separate from the messages list.' },
-            { q: 'What three things does a system prompt do, according to the lesson?', a: 'Guides how Claude responds, makes it respond like someone in the given role, and helps keep it on task.' },
-            { q: 'Why does the flexible chat() add the system parameter only "if system"?', a: 'The API does not accept system=None, so the parameter is included only when a prompt is provided.' },
+            { q: 'How do you give Claude a system prompt through the API?', a: 'Pass it as a string in the system parameter, separate from the messages list.' },
+            { q: 'Why add the system parameter only "if system"?', a: 'The API does not accept system=None.' },
             { q: 'Without a system prompt, how does Claude answer "How do I solve 5x + 2 = 3 for x?"', a: 'It gives the complete step-by-step solution immediately.' },
           ],
         },
@@ -6358,144 +6214,62 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Temperature',
           points: [
             {
-              t: 'Важно: temperature работает не везде',
-              d: 'Урок рассчитан на Claude Haiku 4.5 и пакет anthropic ниже версии 1 (из «Making a request»).\nClaude 4.7 и новее возвращают ошибку на любую temperature, кроме значения по умолчанию 1.0, а в новых версиях пакета аргумента temperature нет. На таких моделях вывод направляют промптом.\nПараметр effort — другое: он про то, сколько работы Claude вкладывает в ответ.',
-              off: true,
+              t: 'Temperature',
+              d: 'Число 0–1: насколько ответы предсказуемы или творческие. Близко к 0 — почти всегда самый вероятный токен; близко к 1 — разнообразнее.\n• 0.0–0.3 — факты, код, извлечение данных.\n• 0.4–0.7 — суммаризация, учебный контент.\n• 0.8–1.0 — брейншторм, творческий текст.\nНе гарантирует разные ответы — только меняет вероятность.\nClaude 4.7+ принимает только 1.0 — там вывод направляют промптом.',
             },
             {
-              t: 'Что такое temperature',
-              d: 'Параметр, который управляет тем, насколько ответы Claude предсказуемы или творческие.',
-            },
-            {
-              t: 'Как Claude генерирует текст — 3 шага',
-              d: '1. Tokenization — ввод режется на маленькие куски.\n2. Prediction — считаются вероятности возможных следующих слов.\n3. Sampling — по этим вероятностям выбирается токен.\nПример: на «What do you think?» — «about» 30%, «would» 20%, «of» 10% и так далее. Модель выбирает токен и повторяет всё заново, пока не соберёт предложения.',
-            },
-            {
-              t: 'Что делает temperature',
-              d: 'Десятичное число от 0 до 1, которое меняет вероятности выбора — «ручка креативности».\nБлизко к 0 — Claude почти детерминирован: почти всегда берёт самый вероятный токен.\nБлизко к 1 — вероятность распределяется ровнее, ответы разнообразнее и творческие.',
-            },
-            {
-              t: 'Демо: как меняется распределение',
-              d: 'При 0.0 «about» получает 100% — полностью детерминировано.\nПри 1.0 вероятности расходятся ровнее по всем токенам — появляются случайность и творчество.',
-            },
-            {
-              t: 'Какую temperature выбрать',
-              d: 'Низкая 0.0–0.3: фактические ответы, помощь с кодом, извлечение данных, модерация контента.\nСредняя 0.4–0.7: суммаризация, учебный контент, решение задач, творческий текст с ограничениями.\nВысокая 0.8–1.0: брейншторм, творческий текст, маркетинг, шутки.',
-            },
-            {
-              t: 'Temperature в коде',
-              d: 'def chat(messages, system=None, temperature=1.0):\n  params = {"model": model, "max_tokens": 1000, "messages": messages, "temperature": temperature}\n  if system:\n    params["system"] = system\n  message = client.messages.create(**params)\n  return message.content[0].text\nИзменения: параметр temperature=1.0 и "temperature": temperature в params.',
-            },
-            {
-              t: 'Проверка: идеи для фильмов',
-              d: 'chat(messages, temperature=0.0) — раз за разом похожий ответ, например «A time-traveling archaeologist must prevent ancient artifacts from being stolen».\nchat(messages, temperature=1.0) — заметно больше разнообразия в темах, героях и сюжетах.',
-            },
-            {
-              t: 'Итог урока',
-              d: 'Temperature не гарантирует разные ответы — она только меняет вероятность их получить. Даже при высокой temperature ответы иногда похожи.\n• нужны стабильные фактические ответы → низкая;\n• нужен брейншторм → выше;\n• что-то посередине → средняя подходит для большинства задач.',
+              t: 'На экзамене (по отзывам сдававших)',
+              d: '«Изменить temperature» встречается как отвлекающий вариант: проблемы с качеством, контекстом или форматом temperature не решает.',
             },
           ],
           check: [
-            { q: 'What three steps does Claude go through to generate the next token?', a: 'Tokenization, prediction, sampling.' },
-            { q: 'What happens at temperature 0 versus near 1?', a: 'Near 0 Claude almost always picks the highest-probability token (deterministic); near 1 probability spreads more evenly, giving more varied output.' },
+            { q: 'What happens at temperature 0 versus near 1?', a: 'Near 0 Claude almost always picks the most likely token; near 1 the output is more varied.' },
             { q: 'Which temperature range suits data extraction and coding help?', a: 'Low, 0.0–0.3.' },
-            { q: 'Does a high temperature guarantee a different answer every time?', a: 'No — it only changes the probability; similar answers can still appear.' },
-            { q: 'On Claude 4.7 and later, you set temperature to 0.2. What happens?', a: 'The API returns an error — only the default 1.0 is accepted; steer the output with the prompt instead.' },
+            { q: 'Does a high temperature guarantee a different answer every time?', a: 'No — it only changes the probability.' },
           ],
         },
         {
           lesson: 'Response streaming',
           points: [
             {
-              t: 'Зачем streaming',
-              d: 'Ответ может генерироваться 10–30 секунд, и всё это время пользователь смотрит на крутилку. Streaming показывает текст кусками по мере генерации — приложение ощущается гораздо отзывчивее.\nНа экзамене этого нет: streaming и server-sent events — в Out-of-Scope.',
-              off: true,
-            },
-            {
-              t: 'Проблема обычного ответа',
-              d: 'Сервер отправляет сообщение Claude и ждёт полный ответ, прежде чем что-то вернуть клиенту. Возникает пауза, в которой пользователь не видит, что вообще что-то происходит.',
-              off: true,
-            },
-            {
-              t: 'Как работает streaming',
-              d: 'Claude сразу отвечает, что принял запрос и начал генерацию. Затем приходит серия событий, в каждом — маленький кусок ответа.\nСервер пересылает эти куски клиенту по мере прихода — пользователь видит, как ответ собирается слово за словом.\nВсе эти события — часть одного запроса к Claude.',
-              off: true,
-            },
-            {
-              t: 'Типы событий stream',
-              d: 'MessageStart — начинается новое сообщение.\nContentBlockStart — начало нового блока: текст, tool use или другое содержимое.\nContentBlockDelta — куски сгенерированного текста.\nContentBlockStop — текущий блок закончен.\nMessageDelta — текущее сообщение завершено.\nMessageStop — конец информации о текущем сообщении.\nТекст для показа пользователю — в ContentBlockDelta.',
-              off: true,
-            },
-            {
-              t: 'Базовая реализация: stream=True',
-              d: 'stream = client.messages.create(model=model, max_tokens=1000, messages=messages, stream=True)\nfor event in stream:\n  print(event)\nПечатает каждое событие целиком.',
-              off: true,
-            },
-            {
-              t: 'Упрощённо: только текст',
-              d: 'Чтобы не разбирать события вручную, в SDK есть упрощённый интерфейс:\nwith client.messages.stream(model=model, max_tokens=1000, messages=messages) as stream:\n  for text in stream.text_stream:\n    print(text, end="")\nОн отбрасывает всё, кроме текста, — обычно это и нужно для показа.',
-              off: true,
-            },
-            {
-              t: 'Получить полное сообщение',
-              d: 'Для хранения или дальнейшей обработки нужен ответ целиком. После стрима:\nfinal_message = stream.get_final_message()\nИтог: пользователь видит текст в реальном времени, а приложение получает полный объект сообщения — например, чтобы сохранить в базу.',
-              off: true,
+              t: 'Streaming',
+              d: 'stream=True — текст приходит кусками по мере генерации (события; текст — в ContentBlockDelta), вместо 20 секунд крутилки. Полное сообщение после стрима — stream.get_final_message(). Streaming и SSE на экзамене — Out-of-Scope.',
             },
           ],
           check: [
-            { q: 'Users stare at a spinner for 20 seconds, then all text appears at once. What fixes this?', a: 'Response streaming — sending text chunks to the client as Claude generates them.' },
-            { q: 'Which stream event carries the generated text?', a: 'ContentBlockDelta.' },
-            { q: 'How do you turn streaming on in client.messages.create()?', a: 'Pass stream=True.' },
-            { q: 'After streaming with client.messages.stream(), how do you get the whole message for storage?', a: 'Call stream.get_final_message().' },
+            { q: 'Users stare at a spinner for 20 seconds, then all text appears at once. What fixes this?', a: 'Response streaming.' },
           ],
         },
         {
           lesson: 'Structured data',
           points: [
             {
-              t: 'Важно: prefill работает не на всех моделях',
-              d: 'Урок рассчитан на Claude Haiku 4.5. Claude 4.6 и новее возвращают ошибку, если запрос заканчивается заранее начатым сообщением assistant (prefill). На таких моделях JSON получают через structured outputs.',
-              off: true,
+              t: 'Проблема: Claude оборачивает данные',
+              d: 'Просишь JSON — получаешь JSON в markdown-блоке с пояснением, а нужны только сырые данные.',
             },
             {
-              t: 'Проблема: Claude добавляет пояснения',
-              d: 'Просишь JSON, Python-код или список — Claude хочет помочь и оборачивает результат пояснениями. Обычно это хорошо, но иногда нужны только сырые данные.\nПример: веб-приложение генерирует правила AWS EventBridge. Пользователь хочет скопировать чистый JSON целиком, а получает JSON в markdown-блоке с текстом — и выделяет нужную часть вручную.',
+              t: 'Prefill + stop sequence',
+              d: '• Prefill — начатое сообщение assistant: add_assistant_message(messages, "```json") — Claude думает, что уже открыл блок, и пишет только JSON.\n• Stop sequence — stop_sequences=["```"]: генерация останавливается, когда он пытается закрыть блок.\nРаботает для кода, списков, CSV. На Claude 4.6+ prefill возвращает ошибку — там structured outputs.',
             },
             {
-              t: 'Как выглядит ответ по умолчанию',
-              d: '```json\n{ "source": ["aws.ec2"], "detail-type": [...], "detail": {...} }\n```\nThis rule captures EC2 instance state changes…\nJSON правильный, но обёрнут в markdown и снабжён пояснением.',
+              t: 'Prefill на экзамене (по отзывам сдававших)',
+              d: 'Вопрос: бот глубоко в разговоре начинает каждый ответ с «Of course!» / «You are right!». Prefill задаёт начало ответа assistant — так управляют тем, с чего Claude начинает.',
             },
             {
-              t: 'Решение: prefill + stop sequences',
-              d: 'Stop sequence — строка, на которой ответ заканчивается, как только Claude её сгенерирует.\nchat получает список стоп-строк:\ndef chat(messages, system=None, temperature=1.0, stop_sequences=[]):\n  …\n  if stop_sequences:\n    params["stop_sequences"] = stop_sequences',
+              t: 'Надёжнее всего — tool use с JSON Schema (не из курса, Exam 4.3)',
+              d: '• Ответ строго по схеме — tool use с JSON Schema (+ tool_choice на этот tool): нет синтаксических ошибок JSON. Prefill + stop sequence — не лучший ответ на экзамене.\n• Схема не спасает от смысловых ошибок (позиции не сходятся с итогом, значение не в том поле) — нужна валидация.\n• Данных может не быть → поля nullable / необязательные, иначе модель выдумает. Неоднозначные случаи → в enum «unclear» / «other» (+ поле с деталями).',
             },
             {
-              t: 'Как они работают вместе',
-              d: 'add_user_message(messages, "Generate a very short event bridge rule as json")\nadd_assistant_message(messages, "```json")\ntext = chat(messages, stop_sequences=["```"])',
-            },
-            {
-              t: 'Почему это работает — 4 шага',
-              d: '1. Сообщение user говорит, что сгенерировать.\n2. Prefill — начатое сообщение assistant — заставляет Claude думать, что он уже открыл markdown-блок кода.\n3. Claude продолжает и пишет только JSON.\n4. Когда он пытается закрыть блок ```, stop sequence сразу останавливает генерацию.\nРезультат — чистый JSON без обёртки.',
-            },
-            {
-              t: 'Обработать ответ',
-              d: 'В ответе могут остаться лишние переводы строк:\nimport json\nclean_json = json.loads(text.strip())',
-            },
-            {
-              t: 'Не только JSON',
-              d: 'Приём подходит везде, где нужны данные без комментариев: Python-код, списки, CSV, любой форматированный контент.\nГлавное — понять, во что Claude обычно оборачивает результат, и использовать это как prefill и stop sequence. Для кода это обычно markdown-блок, для списков — другие маркеры.',
-            },
-            {
-              t: 'Для экзамена: надёжнее tool use с JSON Schema',
-              d: 'Не из урока, а из Exam Guide 4.3: самый надёжный способ получить ответ строго по схеме — tool use (tool_use) с JSON Schema; он убирает синтаксические ошибки JSON. Prefill + stop sequence на экзамене не лучший ответ.\nНо схема не спасает от смысловых ошибок: например, позиции не сходятся с итогом или значение попало не в то поле.',
-              ref: '4.3',
+              t: 'Как запомнить',
+              d: '• Чистый JSON быстро — prefill + stop sequence.\n• JSON строго по схеме — tool use + JSON Schema.\n• Модель выдумывает поля — nullable + «unclear».',
             },
           ],
           check: [
-            { q: 'Why does a plain "generate JSON" request often fail to give copy-ready output?', a: 'Claude wraps the JSON in a markdown code block and adds explanatory text.' },
-            { q: 'How do prefill and a stop sequence combine to return only JSON?', a: 'Prefill the assistant message with "```json" so Claude writes just the JSON, and set "```" as a stop sequence so generation ends when it tries to close the block.' },
-            { q: 'What is a stop sequence?', a: 'A string that ends the response as soon as Claude generates it.' },
-            { q: 'Exam: what is the most reliable way to get output that always matches a JSON schema?', a: 'Tool use with a JSON schema (tool_use), not prompting or prefill tricks.' },
+            { q: 'How do prefill and a stop sequence combine to return only JSON?', a: 'Prefill the assistant message with "```json" and set "```" as a stop sequence so generation ends when it tries to close the block.' },
+            { q: 'What is the most reliable way to get output that always matches a JSON schema?', a: 'Tool use with a JSON schema (forced via tool_choice), not prompting or prefill.' },
+            { q: 'Does a JSON schema prevent semantic errors?', a: 'No — it fixes syntax/shape, not meaning (e.g. line items not summing to the total); validate separately.' },
+            { q: 'A review-analysis schema makes the model hallucinate pros/cons and mislabel sarcasm. How do you fix the schema?', a: 'Make pros/cons optional (allow empty) and add "unclear" (and neutral) to the sentiment enum.' },
+            { q: 'Your bot starts every reply with "Of course!" deep in the conversation. Which technique controls how replies begin?', a: 'Prefill — start the assistant message yourself.' },
           ],
         },
         {
@@ -6517,13 +6291,10 @@ def fetch_doc(doc_id: str) -> str:
         'Getting an API key',
         'Making a request',
         'Multi-Turn conversations',
-        'Chat exercise',
         'System prompts',
-        'System prompts exercise',
         'Temperature',
         'Response streaming',
         'Structured data',
-        'Structured data exercise',
         'Quiz on accessing Claude with the API',
       ] },
       { title: 'Prompt evaluation', share: '1–3%', notes: [
@@ -6795,7 +6566,6 @@ def fetch_doc(doc_id: str) -> str:
         'Running the eval',
         'Model based grading',
         'Code based grading',
-        'Exercise on prompt evals',
         'Quiz on prompt evaluation',
       ] },
       { title: 'Prompt engineering techniques', share: '6–9%', notes: [
@@ -7025,7 +6795,6 @@ def fetch_doc(doc_id: str) -> str:
         'Being specific',
         'Structure with XML tags',
         'Providing examples',
-        'Exercise on prompting',
         'Quiz on prompt engineering techniques',
       ] },
       { title: 'Tool use with Claude', share: '6–9%', notes: [
