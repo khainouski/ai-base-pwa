@@ -10904,7 +10904,55 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
-      { title: 'Verify and Share', lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
+      { title: 'Verify and Share', notes: [
+        {
+          lesson: 'Trust It: Verifying Unsupervised Runs',
+          points: [
+            {
+              t: 'Проверяй пропорционально свободе',
+              d: 'Чем меньше смотрел, тем больше проверяешь. Короткая сессия на глазах — хватит беглого взгляда. Запуск без присмотра или job в CI — нужна настоящая проверка: никто не видел, что произошло, надо восстановить после.',
+            },
+            {
+              t: 'Unattended — в auto, не в bypass',
+              d: 'В auto classifier всё ещё проверяет большинство действий на опасность — эту страховку стоит оставить. Но он не судит о правильности кода, поэтому планка проверки не снижается.',
+            },
+            {
+              t: 'Сначала diff, а не summary',
+              d: '• /code-review — пройти изменения и пометить проблемы.\n• Свой взгляд: git diff пропускает новые, staged и закоммиченные файлы → git diff <коммит, с которого начал Claude> + git status и открыть новые файлы.\nЧитай файлы из плана, потом ищи то, что вне его. Аккуратная сводка — не доказательство чистого кода.',
+            },
+            {
+              t: 'Тесты — gate, а не обещание',
+              d: 'Прошли ли тесты и запускал ли их Claude на самом деле — не оставляй это доверию, сделай hook:\n• Stop hook — прогоняет тесты, не даёт закончить ход при падении.\n• PostToolUse hook — lint и type check после каждой правки.\nExit 2 возвращает ошибку Claude, и он чинит сам — проверка срабатывает, даже если ты забыл попросить.\nДве дыры: --bare пропускает hooks — не используй его здесь; на Stop блокируй JSON-ом (decision: block, exit 0), а не exit 2.',
+            },
+            {
+              t: 'Холодное второе мнение',
+              d: 'Свежая сессия или subagent ревьюит изменения без памяти о том, как код писался. У него нет ставки в подходе — он ловит то, что исходный запуск себе «объяснил».\nHeadless-запуски проверяй по JSON-результату и exit code.',
+            },
+            {
+              t: 'Доверие к автоматизации (не из курса, Exam 5.5)',
+              d: '• Общая точность 97% может прятать провалы по отдельным типам задач — смотри результаты по типам.\n• Стратифицированная выборка для human review, а не случайная по всему потоку.\n• Уверенность модели калибруй на размеченных данных; сомнительное — человеку.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Меньше смотрел — больше проверяй.\n• diff > summary.\n• Тесты — Stop hook (JSON block), lint — PostToolUse.\n• Без --bare, когда нужны hooks.\n• Второе мнение — свежий контекст.',
+            },
+            {
+              t: 'Основная идея',
+              d: '«Claude сделал, пока я не смотрел» не требует веры: читай diff, сделай тесты hook-gate, проверяй headless по JSON и exit code, бери холодное второе мнение.',
+            },
+          ],
+          check: [
+            { q: 'How much should you verify an unsupervised run?', a: 'In proportion to how much you let it run unwatched — the less you watched, the more you verify.' },
+            { q: 'Why keep unattended runs in auto mode instead of bypass?', a: 'The classifier still reviews most actions for danger; but it does not judge correctness, so verification stays the same.' },
+            { q: 'Why is plain git diff not enough after a run?', a: 'It skips new files and anything staged or committed; use git diff <start commit> and git status.' },
+            { q: 'Which two hooks turn tests into a gate?', a: 'A Stop hook that runs tests and refuses to end the turn on failure; a PostToolUse hook that lints and type-checks after each edit.' },
+            { q: 'Why leave --bare off runs that rely on hooks?', a: '--bare skips hooks.' },
+            { q: 'Why does a cold second reviewer catch more?', a: 'It has no memory of how the code was built and no stake in the approach, so it catches what the author rationalized away.' },
+            { q: 'How do you verify a headless run?', a: 'By its JSON result and exit code.' },
+          ],
+        },
+      ],
+        lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
       { title: 'Quiz', lessons: ['Course Quiz'] },
     ],
   }),
