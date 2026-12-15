@@ -10534,7 +10534,60 @@ def fetch_doc(doc_id: str) -> str:
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
     share: { value: '20–35%', note: 'закрывает 3.1, 3.6; частично 1.4, 1.5, 1.7, 3.2–3.4, 4.6, 5.4. Остальное из D3 — в Claude Code 101' },
     curriculum: [
-      { title: 'Steer the Work', lessons: ['Steering Long Sessions'] },
+      { title: 'Steer the Work', notes: [
+        {
+          lesson: 'Steering Long Sessions',
+          points: [
+            {
+              t: 'Две привычки для длинных сессий',
+              d: 'Длинная задача (рефакторинг десятка файлов, новая фича) идёт часы. Решают две привычки: scope — очертить работу до старта; steer — направлять по ходу.',
+            },
+            {
+              t: 'Scope: сначала plan mode',
+              d: 'В plan mode Claude исследует код, не правя исходники, и отдаёт план. Читай план внимательно, а не по диагонали: чего-то не хватает — попроси добавить. Итерации по плану быстрее, чем потом разгребать результат.',
+            },
+            {
+              t: 'Compact с инструкцией',
+              d: '/compact суммирует разговор, делает сводку новым контекстом и удаляет старые сообщения. Риск — важное выпадет, и Claude уйдёт в сторону.\nПоэтому пиши, что сохранить: /compact Focus on the --version flag implementation. Текст после команды определяет, что останется в сводке.',
+            },
+            {
+              t: 'Rewind (откат)',
+              d: 'Каждый промпт — checkpoint. Esc дважды на пустом промпте → меню:\n• Restore code and conversation — откатить всё.\n• Restore conversation — только чат.\n• Restore code — только файлы.\n• Summarize from here — сжать всё после checkpoint (была побочная ветка).\n• Summarize up to here — сжать всё до checkpoint (длинная подготовка), а реализацию сохранить.',
+            },
+            {
+              t: 'Goal и Loop — больше автономии',
+              d: '• /goal — условие завершения: Claude работает несколько ходов, пока быстрый evaluator не подтвердит «готово». /goal all tests in src/billing pass, and the type checker reports zero errors. Отмена — /goal clear.\nВажно: evaluator читает только transcript — условие должно проверяться по выводу (например, результат тестов).\n• /loop — промпт по интервалу (фиксированному или self-paced): опрашивать CI или deploy и действовать при изменении. Self-paced — остановить Esc; фиксированный — пока не отменишь или 7 дней.',
+            },
+            {
+              t: 'Worktrees — параллельная работа',
+              d: 'Две сессии в одних файлах — конфликты. claude --worktree feature-auth — у каждой сессии своё независимое дерево файлов. Чистый worktree удаляется при выходе (у именованной сессии Claude спросит).\n.worktreeinclude в корне — список git-ignored файлов (.env, локальный конфиг), которые копируются в каждый worktree.',
+            },
+            {
+              t: 'Сессии: resume и fork (не из курса, Exam 1.7)',
+              d: '• --resume <имя> — продолжить сессию с уже сделанной разведкой. Если код с тех пор менялся — скажи Claude, что именно: результаты старых tool calls устарели.\n• Результаты сильно устарели — надёжнее новая сессия со сводкой, чем resume.\n• fork_session — ветка от общей точки анализа, чтобы сравнить два подхода.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Сложно и долго? — сначала plan mode.\n• Контекст кончается? — /compact + что сохранить.\n• Claude ушёл не туда? — Esc Esc → rewind.\n• «Готово» описать проще, чем шаги? — /goal.\n• Ждать внешнее (CI, deploy)? — /loop.\n• Несколько агентов в одном репо? — worktrees.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Сначала очерти работу, потом направляй: управляемый compact, rewind при отклонении, goal для автономии, worktrees для параллели — и длинному прогону можно доверять без присмотра за каждым шагом.',
+            },
+          ],
+          check: [
+            { q: 'What are the two habits for long Claude Code sessions?', a: 'Scope the work before Claude starts (plan mode), and steer it while it runs.' },
+            { q: 'Why add instructions after /compact?', a: 'The summary may drop something important; the text after the command shapes what the summary keeps.' },
+            { q: 'How do you open the rewind menu, and what creates a checkpoint?', a: 'Double-tap Esc on an empty prompt; every user prompt creates a checkpoint.' },
+            { q: 'What is the difference between "Summarize from here" and "Summarize up to here"?', a: 'From here compresses everything after the checkpoint; up to here compresses everything before it and keeps the later part intact.' },
+            { q: 'What constraint applies to a /goal condition?', a: 'The evaluator reads only the transcript, so the condition must be checkable from Claude\'s output (e.g. test results).' },
+            { q: 'When do you use /loop?', a: 'To run a prompt on an interval — e.g. polling a CI run or deploy and acting when its state changes.' },
+            { q: 'Why run parallel agents in worktrees, and what is .worktreeinclude for?', a: 'Each session gets its own file tree so they cannot clobber each other; .worktreeinclude lists git-ignored files (like .env) to copy into each worktree.' },
+            { q: 'You resume a session days later after teammates changed the code. What should you do?', a: 'Tell Claude what changed — earlier tool results are stale; if very stale, start a fresh session with a summary.' },
+          ],
+        },
+      ],
+        lessons: ['Steering Long Sessions'] },
       { title: 'Configure Claude', lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
       { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
       { title: 'Verify and Share', lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
