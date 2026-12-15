@@ -10856,6 +10856,52 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'When do you use the Agent SDK?', a: 'When the work belongs inside your own TypeScript or Python product.' },
           ],
         },
+        {
+          lesson: 'GitHub Actions and Code Review',
+          points: [
+            {
+              t: 'Code Review или GitHub Action',
+              d: '• Code Review — комментарии к PR. Настраивает Owner организации Claude; нужен Team или Enterprise; поддерживать нечего.\n• GitHub Action — любая работа в CI, которую описал бы workflow. Настраивает админ репо; нужен способ входа (API key); поддерживаешь workflow-файл.',
+            },
+            {
+              t: 'Code Review',
+              d: 'Работает на инфраструктуре Anthropic. Owner включает переключатель, ставит Claude GitHub app и выбирает репо. Тайминг: на каждый push (по умолчанию, дороже), один раз при открытии PR или только по комментарию @claude review.\nНесколько review-агентов проверяют diff против всей кодовой базы, убирают дубли и ранжируют. Каждая находка — inline-комментарий с severity, объяснением и предложенным фиксом; check run — сводная таблица.\nТолько комментирует: не одобряет, не блокирует PR и не пушит фиксы — merge решают правила веток GitHub.\nПроверить фикс до push — /code-review в терминале (--fix применяет находки).',
+            },
+            {
+              t: 'GitHub Action',
+              d: 'anthropics/claude-code-action@v1. /install-github-app (нужны права админа репо): ставит app, сохраняет API key в секрет, может добавить workflow-файлы.\nВход prompt решает, когда запускаться:\n• без prompt — ждёт @claude в комментариях PR и issues;\n• с prompt — сразу при событии (в том числе schedule в блоке on).\nПример: «@claude implement the spec in the linked GitHub issue» → Claude пушит коммиты и пишет, что сделал. id-token: write — вход как Claude GitHub app.',
+            },
+            {
+              t: 'Ограничить запуск — claude_args',
+              d: 'Никого нет за клавиатурой → каждому job только нужное:\n• --max-turns — предел агентного цикла; превысил — запуск падает. Оставь запас: даже маленькая правка может занять больше 5 ходов.\n• --allowedTools — что можно без вопроса. Для job с prompt начни с read-only, добавь только нужное (например, tool для публикации результата).\n• --permission-mode dontAsk — всё остальное отклоняется, включая неперечисленные правки. Без него — auto mode, где safety review может пропустить неперечисленные tools.',
+            },
+            {
+              t: 'Под свою среду',
+              d: '• Подписка вместо API key — claude_code_oauth_token (секрет CLAUDE_CODE_OAUTH_TOKEN).\n• Без секретов — workload identity federation через service account в Claude Console.\n• Bedrock / Vertex / Foundry — use_bedrock / use_vertex / use_foundry: "true".\n• Другая идентичность — github_token; другая фраза — trigger_phrase (и поменять if в workflow).',
+            },
+            {
+              t: 'Ревью на экзамене (не из курса, Exam 4.6)',
+              d: '• Независимый reviewer (отдельная сессия/агент) лучше, чем самопроверка той же сессией: у автора предвзятость к своему коду.\n• Большой PR — несколько проходов: по каждому файлу отдельно (локальные баги) + отдельный проход по связям между файлами. Один проход по всему diff пропускает детали.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Нужны комментарии к PR, ничего не поддерживать — Code Review.\n• Claude должен менять код или работать по расписанию — GitHub Action.\n• Без prompt — ждёт @claude; с prompt — запускается сам.\n• Лимиты — --max-turns, --allowedTools, dontAsk.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Code Review — находки в PR без поддержки; GitHub Action — работа Claude в CI. Без человека за клавиатурой каждому запуску — только нужные tools и предел ходов.',
+            },
+          ],
+          check: [
+            { q: 'When do you use Code Review vs the GitHub Action?', a: 'Code Review for findings on pull requests with nothing to maintain; the GitHub Action when Claude should do work in CI (change code, run on a schedule).' },
+            { q: 'Does Code Review approve, block or fix a PR?', a: 'No — it only comments; GitHub branch rules decide what merges.' },
+            { q: 'What does each Code Review finding contain?', a: 'An inline comment with severity, explanation and a suggested fix.' },
+            { q: 'How does the prompt input change when the action runs?', a: 'Without a prompt it waits for @claude; with a prompt it runs as soon as the event fires.' },
+            { q: 'Which three claude_args limit an unattended run?', a: '--max-turns, --allowedTools, --permission-mode dontAsk.' },
+            { q: 'Why add dontAsk once your tool list is complete?', a: 'Without it the action uses auto mode, where the safety review can let unlisted tools through.' },
+            { q: 'A big PR gets a shallow single-pass review. Better approach?', a: 'Multiple passes: per-file review for local issues plus a separate cross-file pass, by an independent reviewer.' },
+          ],
+        },
       ],
         lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
       { title: 'Verify and Share', lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
