@@ -6149,7 +6149,57 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
-      { title: "Expanding Claude's reach", lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
+      { title: "Expanding Claude's reach", notes: [
+        {
+          lesson: 'Connecting your tools',
+          points: [
+            {
+              t: 'Connectors (коннекторы)',
+              d: 'Дают Claude доступ к инструментам, где лежит твоя работа: таблицам, почте, трекерам. Вместо копипаста спрашиваешь про настоящий файл или тред. Claude может искать, читать и — где разрешено — действовать от твоего имени: создавать задачи, обновлять записи.\nПодключение — вход и проверка прав; отключить можно в любой момент.',
+            },
+            {
+              t: 'MCP',
+              d: 'Connectors работают на Model Context Protocol — «USB-C для AI»: единый открытый стандарт, через который Claude подключается к разным приложениям. Разработчики могут сделать connector для любого инструмента.',
+            },
+            {
+              t: 'Два типа connectors',
+              d: '• Web connectors (веб-коннекторы) — облачные сервисы: Gmail, Notion, Slack, Asana, Linear, Stripe.\n• Desktop extensions (расширения для desktop) — работают локально через Claude Desktop: локальные файлы, управление браузером, нативные приложения на macOS и Windows.\nВыбор зависит от того, где живёт работа: локально — extension, в интернете — web connector.',
+            },
+            {
+              t: 'Connector directory',
+              d: 'Каталог connectors от Anthropic с поиском и фильтрами. В нём connectors, а не приложения: Atlassian покрывает и Jira, и Confluence. Если нужного нет — можно добавить custom connector. Также доступны изнутри Claude и через меню + в чате.',
+            },
+            {
+              t: 'Как подключить',
+              d: '• Web connector: найти в каталоге → Connect (в Team и Enterprise Owner сначала добавляет его для организации) → войти в сервис → проверить и разрешить права → проверить: «Can you access my [tool]?».\n• Desktop extension: установить Claude Desktop → Settings → Extensions → Install → доп. настройка.',
+            },
+            {
+              t: 'Примеры использования',
+              d: '• Трекеры (Jira, Linear, Asana): «какие у меня приоритетные задачи на неделю?», «создай задачу на ревью».\n• Общение (Slack, Gmail): «найди тред про контракт», «что решили вчера по срокам?».\n• Документация (Notion, Drive, Confluence): «что говорит наш style guide о…».\n• Бизнес (Stripe, HubSpot): «покажи тренд выручки за квартал».',
+            },
+            {
+              t: 'Безопасность',
+              d: '• Scoped access — права только нужные, отдельные можно выключать.\n• Claude sees what you see — доступ только к тому, что видишь ты: подключённая почта — это твоя почта, а не CEO.\n• Revocable — отключить можно в любой момент. Custom connectors — только из доверенных источников.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Web connector — работа в интернете?\n• Desktop extension — работа на компьютере?\n• MCP — как всё это подключается?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Connectors превращают Claude из ассистента, который знает только то, что ты вставил, в коллегу, который работает с твоими настоящими данными.',
+            },
+          ],
+          check: [
+            { q: 'What do connectors let Claude do?', a: 'Search, read, and (where permitted) take actions in the tools where your work lives, on your behalf.' },
+            { q: 'What powers connectors?', a: 'The Model Context Protocol (MCP) — a universal open standard, like USB-C for AI.' },
+            { q: 'What are the two types of connectors?', a: 'Web connectors (cloud services) and desktop extensions (local tools via the Claude Desktop app).' },
+            { q: 'Does connecting your work email give Claude access to other people\'s inboxes?', a: 'No — Claude sees only what you have access to.' },
+            { q: 'Why might you not find Jira in the connector directory by name?', a: 'The directory lists connectors, not apps: the Atlassian connector covers both Jira and Confluence.' },
+          ],
+        },
+      ],
+        lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
       { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
       { title: 'Conclusion & certificate', lessons: ["What's next?", 'Certificate of completion'] },
     ],
