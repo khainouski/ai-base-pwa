@@ -7577,262 +7577,129 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Agents and workflows',
           points: [
             {
-              t: 'Workflows и agents — что это',
-              d: 'Стратегии для задач, которые Claude не решит за один запрос. По ходу курса ты уже делал оба: когда давал tools и Claude сам решал, как выполнить задачу, — это был agent.',
+              t: 'Workflow vs agent',
+              d: '• Workflow — заранее заданная последовательность вызовов Claude. Когда шаги известны.\n• Agent — Claude получает цель и tools и сам решает, как дойти. Когда шаги заранее неизвестны.',
             },
             {
-              t: 'When to Use Workflows vs Agents — как выбрать',
-              d: 'Решает то, насколько хорошо ты понимаешь задачу:\n• workflow — когда можешь представить точные шаги, которые Claude должен пройти, или UX приложения ограничивает пользователя набором задач;\n• agent — когда не знаешь точно, какую задачу и с какими параметрами получит Claude.',
-              ref: '1.6',
-            },
-            {
-              t: 'Определения',
-              d: 'Workflow — серия вызовов Claude, решающая конкретную задачу через заранее заданную последовательность шагов.\nAgent — Claude получает цель и набор tools и сам решает, как достичь цели с их помощью.',
-              ref: '1.6',
-            },
-            {
-              t: 'Example: Image to CAD Workflow — пример',
-              d: 'Веб-приложение: пользователь перетаскивает фото металлической детали, а мы делаем из него STEP-файл (стандарт 3D-моделей).\nЧто делать с картинкой — понятно, и это легко записать кодом как заранее заданные шаги, — идеальный кандидат на workflow.\n1. Картинка → Claude описывает объект;\n2. по описанию Claude моделирует объект через библиотеку CadQuery;\n3. создать рендер;\n4. Claude сравнивает рендер с исходной картинкой; есть проблемы — исправить.',
-            },
-            {
-              t: 'The Evaluator-Optimizer Pattern',
-              d: '• Producer — берёт вход и создаёт выход (Claude моделирует деталь через CadQuery и делает рендер);\n• Grader — оценивает выход по критериям;\n• Feedback loop — если grader не принял, обратная связь возвращается producer на доработку;\n• Iteration — цикл повторяется, пока grader не примет результат.',
-              ref: '4.6',
-            },
-            {
-              t: 'Why Learn Workflow Patterns — зачем паттерны',
-              d: 'Паттерны — набор повторяемых рецептов для реализации своих фич. Evaluator-Optimizer хорошо зарекомендовал себя у других инженеров — стоит применять.\nСамо название паттерна ничего не делает — код всё равно пишешь сам, но проверенные паттерны стоит знать и применять.',
+              t: 'Evaluator-optimizer',
+              d: 'Producer создаёт результат → grader проверяет по критериям → не принят — обратная связь producer-у → повтор до принятия. Пример: фото детали → CAD-модель → рендер → сравнение с фото.',
             },
           ],
           check: [
-            { q: 'When should you use a workflow instead of an agent?', a: 'When you can picture the exact steps Claude should go through, or the app\'s UX constrains users to a set of tasks.' },
-            { q: 'What is the difference between a workflow and an agent?', a: 'A workflow is a predetermined series of Claude calls; an agent gets a goal and tools and decides itself how to reach the goal.' },
-            { q: 'Describe the evaluator-optimizer pattern.', a: 'A producer creates output, a grader evaluates it against criteria, feedback goes back to the producer if rejected, repeating until the grader accepts.' },
-            { q: 'Why is the image-to-CAD feature a good workflow candidate?', a: 'The steps are known in advance and can be written in code: describe the image, model with CadQuery, render, grade against the original and fix.' },
+            { q: 'When should you use a workflow instead of an agent?', a: 'When you can picture the exact steps in advance.' },
+            { q: 'Describe the evaluator-optimizer pattern.', a: 'A producer creates output, a grader checks it against criteria, feedback returns to the producer until accepted.' },
           ],
         },
         {
           lesson: 'Parallelization workflows',
           points: [
             {
-              t: 'Parallelization — разбить сложное на части',
-              d: 'Задачи, простые на вид, оказываются сложными при реализации. Parallelization workflow разбивает сложную задачу на сфокусированные управляемые части.',
-              ref: '1.6',
+              t: 'Parallelization',
+              d: 'Разбить на независимые под-задачи → запустить параллельно → агрегировать. Пример: подбор материала — отдельный запрос с критериями на каждый материал вместо одного огромного промпта. Под-задачи могут иметь свои промпты и tools.',
             },
             {
-              t: 'The Problem with Complex Single Prompts — один большой промпт',
-              d: 'Приложение-подборщик материала: пользователь загружает фото детали, нужно выбрать лучший материал — metal, polymer, ceramic, composite, elastomer или wood.\nОдин простой промпт может сработать, но на Claude много работы за раз, а без критериев по каждому материалу результат ненадёжен.\nЗапихнуть подробные критерии всех материалов в один огромный промпт — новая проблема: Claude жонглирует всеми соображениями сразу, путается, результат хуже.',
-            },
-            {
-              t: 'A Better Approach: Parallelization — решение',
-              d: '• одно и то же изображение отправляется Claude несколько раз одновременно;\n• в каждом запросе — специализированные критерии одного материала (metal, polymer, ceramic…);\n• Claude оценивает пригодность детали для каждого материала независимо;\n• все результаты собираются и подаются на финальный шаг агрегации: Claude сравнивает их и даёт итоговую рекомендацию.',
-            },
-            {
-              t: 'How Parallelization Workflows Work — структура',
-              d: '1. Разбить задачу на под-задачи — сфокусированные специализированные оценки;\n2. запустить под-задачи параллельно — быстрее;\n3. агрегировать результаты в финальное решение.\nПод-задачи не обязаны быть одинаковыми: у каждой может быть свой промпт, набор tools или критерии.',
-            },
-            {
-              t: 'Benefits — плюсы',
-              d: '• Focused attention — Claude сосредоточен на одном аспекте, анализ тщательнее и точнее;\n• Easier optimization — промпт каждого материала улучшается и тестируется отдельно, не задевая остальные;\n• Better scalability — новый материал = ещё один параллельный запрос, без переписывания существующих;\n• Improved reliability — меньше нагрузка на модель, результаты стабильнее.',
-            },
-            {
-              t: 'When to Use Parallelization — когда',
-              d: 'Когда сложное решение можно разложить на независимые оценки: много критериев, сравнение нескольких вариантов, решения из разных областей экспертизы.\nГлавное — задачи действительно разделимы: каждая параллельная под-задача работает независимо и даёт свой отдельный вклад в итог.',
+              t: 'Параллельные subagents (не из курса, Exam 1.2–1.3)',
+              d: '• Параллельный запуск — несколько вызовов Task в одном ответе координатора, а не по одному за ход.\n• Делить область без пересечений: каждому subagent свои подтемы или типы источников — меньше дублей.\n• Слишком узкая нарезка темы координатором → пробелы в покрытии (исследовали только часть вопроса).',
             },
           ],
           check: [
-            { q: 'Why is one giant prompt with criteria for all materials a poor solution?', a: 'Claude must juggle all considerations at once, leading to confusion and suboptimal results.' },
-            { q: 'What are the steps of a parallelization workflow?', a: 'Split the task into sub-tasks, run them in parallel, aggregate the results into a final decision.' },
-            { q: 'Must the parallel sub-tasks be identical?', a: 'No — each can have its own specialized prompt, tools or criteria.' },
-            { q: 'Name the four benefits of parallelization from the lesson.', a: 'Focused attention, easier optimization, better scalability, improved reliability.' },
-            { q: 'When is parallelization a good fit?', a: 'When a complex decision splits into independent evaluations, each contributing a distinct piece to the final result.' },
+            { q: 'What are the steps of a parallelization workflow?', a: 'Split into independent sub-tasks, run in parallel, aggregate.' },
+            { q: 'How does a coordinator spawn three subagents in parallel?', a: 'By emitting three Task tool calls in a single response.' },
+            { q: 'A research report on a broad topic covers only a few narrow subtopics. Likely root cause?', a: 'The coordinator decomposed the topic too narrowly.' },
           ],
         },
         {
           lesson: 'Chaining workflows',
           points: [
             {
-              t: 'Chaining — один из самых полезных паттернов',
-              d: 'Выглядит очевидно, но очень полезен — особенно для сложных задач и длинных промптов, которые Claude выполняет нестабильно.',
-              ref: '1.6',
+              t: 'Chaining',
+              d: 'Последовательные шаги, каждый строится на предыдущем; между шагами можно обработать или проверить вывод кодом. Длинный промпт, где Claude нарушает часть правил (emoji, упоминание AI) → первый черновик, затем отдельный шаг правки по этим правилам.',
             },
             {
-              t: 'What is Workflow Chaining? — цепочка шагов',
-              d: 'Большая сложная задача разбивается на маленькие последовательные под-задачи: каждый шаг строится на предыдущем.\nПример — инструмент маркетинга, который сам делает и публикует видео:\n1. найти трендовые темы в Twitter;\n2. выбрать самую интересную (Claude);\n3. исследовать тему (Claude);\n4. написать сценарий короткого видео (Claude);\n5. сделать видео с AI-аватаром и text-to-speech;\n6. опубликовать в соцсетях.',
-              ref: '1.6',
-            },
-            {
-              t: 'Why Chain Instead of One Big Prompt? — почему не один промпт',
-              d: 'Главное — фокус: одна конкретная задача за раз, и Claude делает её хорошо, а не жонглирует требованиями.\n• разбить большую задачу на маленькие под-задачи, которые нельзя распараллелить;\n• между шагами можно делать обработку без LLM;\n• Claude сосредоточен на одном аспекте общей задачи.',
-            },
-            {
-              t: 'The Long Prompt Problem — проблема длинного промпта',
-              d: 'Просим техническую статью с ограничениями: не упоминать, что писал AI; без emoji; без клише и слишком casual языка; профессиональный технический тон.\nДаже при чётко прописанных правилах Claude может нарушить часть: emoji, упоминание AI, непрофессиональный тон.',
-            },
-            {
-              t: 'The Chaining Solution — два шага',
-              d: 'Шаг 1: отправить исходный промпт и принять, что первый результат может быть неидеальным.\nШаг 2: follow-up только на исправление: дать написанную статью и точечные инструкции — «Revise the article… 1. найти и убрать места, где автор назван AI; 2. убрать все emoji; 3. заменить cringey-текст на текст технического писателя».\nРаботает, потому что Claude целиком сосредоточен на правке, а не балансирует создание текста и соблюдение ограничений.',
-            },
-            {
-              t: 'When to Use Chaining — когда',
-              d: '• сложные задачи с множеством требований;\n• Claude стабильно игнорирует часть ограничений в длинном промпте;\n• между шагами нужно обработать или проверить вывод;\n• каждое взаимодействие должно быть сфокусированным и управляемым.\nКажется лишней работой, но часто даёт лучше, чем всё в одном промпте.',
+              t: 'Декомпозиция (не из курса, Exam 1.6)',
+              d: '• Большое review: проход по каждому файлу отдельно + отдельный проход на связи между файлами — так внимание не размывается.\n• Предсказуемая задача → фиксированная цепочка (prompt chaining).\n• Открытая задача («добавь тесты в legacy-код») → динамическая декомпозиция: сначала разведать структуру, потом план по найденному, план меняется по ходу.',
             },
           ],
           check: [
-            { q: 'What is a chaining workflow, and how does it differ from parallelization?', a: 'It splits a task into sequential subtasks, each building on the previous one; parallelization runs independent subtasks at the same time.' },
-            { q: 'Claude keeps violating some constraints (emojis, AI mentions) in a long article prompt. What does the lesson recommend?', a: 'Chain: accept the first draft, then send a focused follow-up asking Claude to revise it with targeted steps for each constraint.' },
-            { q: 'Name the advantages of chaining listed in the lesson.', a: 'Splits large non-parallelizable tasks into smaller ones, allows non-LLM processing between steps, keeps Claude focused on one aspect.' },
+            { q: 'Claude keeps violating some constraints in a long prompt. What does chaining suggest?', a: 'Accept the first draft, then a focused revision step for those constraints.' },
+            { q: 'A single-pass review of 14 files misses issues and contradicts itself. Better structure?', a: 'Per-file analysis passes plus a separate cross-file integration pass.' },
+            { q: 'Fixed chain or dynamic decomposition for "add tests to a legacy codebase"?', a: 'Dynamic — map the structure first, then plan based on what is discovered.' },
           ],
         },
         {
           lesson: 'Routing workflows',
           points: [
             {
-              t: 'Routing — разные запросы, разная обработка',
-              d: 'Разные типы запросов требуют разных подходов. Вместо одного промпта на всё запрос классифицируется и направляется в специализированный pipeline.',
-              ref: '1.6',
+              t: 'Routing',
+              d: 'Первый вызов классифицирует запрос → вход идёт в один специализированный pipeline (свой промпт или tools). «Python functions» → Educational → образовательный шаблон. В отличие от parallelization, вход идёт только в одну ветку.',
             },
             {
-              t: 'The Problem with Generic Prompts — проблема',
-              d: 'Инструмент генерирует сценарии видео по теме. «Programming» требует образовательного контента с понятными объяснениями и определениями, «surfing» — развлекательного, с азартом и визуальной привлекательностью.\nОдин общий промпт хорошо с обоими не справится.',
-            },
-            {
-              t: 'Setting Up Content Categories — категории',
-              d: '• Entertainment — энергичный, актуальный контент с трендовым языком;\n• Educational — ясные объяснения с понятными примерами;\n• Comedy — острый, неожиданный, с меткими наблюдениями и таймингом;\n• Personal vlog — искренний, личный, разговорный сторителлинг;\n• Reviews — решительный, на опыте, сильные и слабые стороны;\n• Storytelling — погружение, яркие детали, эмоциональная связь.\nУ каждой категории — свой шаблон промпта (например, educational: «develop a clear, engaging script that transforms complex information into digestible insights…»).',
-            },
-            {
-              t: 'How Routing Works in Practice — два шага',
-              d: '1. Categorization — тема отправляется Claude с просьбой отнести её к одной из заданных категорий;\n2. Specialized Processing — по категории выбирается шаблон промпта и генерируется контент.\n«Python functions» → промпт «Categorize the topic… <topic>…</topic> <categories>…</categories>» → Claude: «Educational» → сценарий по educational-шаблону.',
-            },
-            {
-              t: 'Routing Workflow Architecture — архитектура',
-              d: '• вход пользователя сначала идёт в router;\n• router классифицирует запрос первым вызовом Claude;\n• по категории вход уходит в один конкретный pipeline;\n• у каждого pipeline свой workflow, промпты или tools, заточенные под категорию.\nГлавное: вход идёт только в один специализированный pipeline, а не во все — поэтому каждый можно сильно оптимизировать.',
-            },
-            {
-              t: 'When to Use Routing — когда',
-              d: '• приложение обрабатывает разные типы запросов, которым нужны разные подходы;\n• можно чётко определить категории, покрывающие сценарии;\n• Claude надёжно справляется с классификацией;\n• выигрыш от специализированной обработки больше накладных расходов на шаг routing.\nОсобенно полезно для customer service ботов, генерации контента — везде, где правильный ответ зависит от типа запроса.',
+              t: 'Координатор выбирает (не из курса, Exam 1.2)',
+              d: 'Координатор анализирует запрос и вызывает только нужных subagents, а не гонит каждый запрос через весь pipeline.',
             },
           ],
           check: [
-            { q: 'What are the two steps of a routing workflow?', a: 'Categorize the input with an initial Claude call, then send it to the specialized pipeline/prompt for that category.' },
-            { q: 'How does routing differ from parallelization in where the input goes?', a: 'Routing sends input to only one specialized pipeline; parallelization sends it to all sub-tasks at once.' },
-            { q: 'When is routing worth its overhead?', a: 'When requests are diverse and need different handling, categories are clear, Claude classifies reliably, and specialized processing pays off.' },
-            { q: 'The topic "Python functions" is entered. What does the router do?', a: 'Asks Claude to categorize it (→ Educational) and then generates the script with the educational prompt template.' },
+            { q: 'What are the two steps of a routing workflow?', a: 'Classify the input, then send it to the specialized pipeline for that category.' },
+            { q: 'Every query runs through all subagents, even simple ones. Better design?', a: 'The coordinator analyzes the query and invokes only the subagents it needs.' },
           ],
         },
         {
           lesson: 'Agents and tools',
           points: [
             {
-              t: 'Agents — цель и tools вместо жёстких шагов',
-              d: 'Workflows хороши, когда точные шаги известны. Agents — когда шаги неизвестны: Claude получает цель и набор tools и сам решает, как их комбинировать.\nГибкость удобна для разных, непредсказуемых задач: сделал agent один раз, добился нормальной работы — и он решает широкий круг проблем. Но за гибкость платишь надёжностью и стоимостью (об этом позже).',
-              ref: '1.6',
+              t: 'Абстрактные комбинируемые tools',
+              d: 'Сила agent — в комбинации простых tools: «какой день недели через 11 дней» → get_current_datetime + add_duration_to_datetime. Не хватает данных — спросит («когда куплен товар?»). Claude Code: bash, read, write, edit, glob, grep вместо «refactor code» — решают непредусмотренные задачи.',
             },
             {
-              t: 'How Tools Make the Agent — сила в комбинации',
-              d: 'Простые datetime tools: get_current_datetime, add_duration_to_datetime, set_reminder.\n• «What\'s the time?» → только get_current_datetime;\n• «What day of the week is it in 11 days?» → get_current_datetime, затем add_duration_to_datetime;\n• напоминание о спортзале в следующую среду → все три по очереди.',
+              t: 'Hooks вместо промпта (не из курса, Exam 1.4–1.5)',
+              d: '• Промпт — вероятностное соблюдение, есть процент сбоев. Правило обязано выполняться всегда (проверка личности до денег) → код.\n• Prerequisite gate: process_refund блокируется, пока get_customer не вернул проверенный ID.\n• Hook на исходящий вызов: возврат > $500 → блок и перевод на человека.\n• PostToolUse hook: привести форматы разных tools к одному (Unix timestamp, ISO 8601, коды статусов) до того, как их увидит модель.',
             },
             {
-              t: 'Claude понимает, когда не хватает данных',
-              d: '«When does my 90-day warranty expire?» — Claude сначала спросит, когда куплен товар, и только потом посчитает дату окончания.',
-            },
-            {
-              t: 'Tools Should Be Abstract — абстрактные tools',
-              d: 'Ключ к эффективному agent — достаточно абстрактные tools, а не узкоспециализированные. Пример — Claude Code:\nbash (любая команда), read (любой файл), write (создать файл), edit (изменить), glob (найти файлы), grep (поиск по содержимому).\nНет специальных «refactor code» или «install dependencies» — Claude сам собирает их из базовых tools. Поэтому он справляется с бесчисленными сценариями, которые разработчики не планировали.',
-              ref: '2.1',
-            },
-            {
-              t: 'Best Practice: Combinable Tools — комбинируемые tools',
-              d: 'Agent для видео в соцсети: bash (FFMPEG для обработки видео), generate_image, text_to_speech, post_media.\nЭтот набор позволяет и простой поток (сделать и опубликовать видео), и интерактивный: сначала пример картинки, одобрение пользователя, потом видео.\nAgent подстраивает подход под отзывы и предпочтения пользователя — в жёстком workflow так сложно.',
-              ref: '2.1',
+              t: 'Передача человеку (не из курса, Exam 1.4)',
+              d: 'При эскалации — структурированная сводка: ID клиента, причина, сумма, что рекомендуется. У человека нет доступа к переписке.',
             },
           ],
           check: [
-            { q: 'When should you build an agent rather than a workflow, and what is the trade-off?', a: 'When you don\'t know the exact steps in advance; the flexibility costs reliability and money.' },
-            { q: 'How does Claude answer "What day of the week is it in 11 days?" with datetime tools?', a: 'It chains get_current_datetime and then add_duration_to_datetime.' },
-            { q: 'Why does Claude Code have bash/read/write/edit/glob/grep instead of tools like "refactor code"?', a: 'Abstract, combinable tools let Claude handle countless tasks the developers never planned for.' },
-            { q: 'A user asks "When does my 90-day warranty expire?". What should a good agent do?', a: 'Ask when the item was purchased before calculating the expiry date.' },
+            { q: 'Why does Claude Code use bash/read/write/edit/glob/grep instead of tools like "refactor code"?', a: 'Abstract, combinable tools handle tasks nobody planned for.' },
+            { q: 'The agent sometimes issues refunds before verifying the customer, despite prompt instructions. Fix?', a: 'A programmatic prerequisite that blocks process_refund until identity is verified — prompts have a non-zero failure rate.' },
+            { q: 'MCP tools return dates as Unix timestamps, ISO 8601 and custom strings. Where do you normalize?', a: 'In a PostToolUse hook, before the model sees the results.' },
+            { q: 'What should a handoff to a human agent contain?', a: 'A structured summary: customer ID, root cause, amounts, recommended action — the human has no transcript.' },
           ],
         },
         {
           lesson: 'Environment inspection',
           points: [
             {
-              t: 'Environment inspection — Claude действует вслепую',
-              d: 'Часто упускаемая идея при создании agents: Claude должен видеть и понимать результаты своих действий, иначе он работает вслепую.',
-            },
-            {
-              t: 'Why Environment Inspection Matters — пример computer use',
-              d: 'В computer use после каждого действия (ввод текста, клик) Claude сразу получает скриншот. Это не удобство, а необходимость.\nКлик может открыть новую страницу, меню или вызвать что угодно — без результата Claude не знает, удалось ли действие и каково теперь состояние среды.',
-              off: true,
-            },
-            {
-              t: 'Reading Before Writing — сначала прочитать',
-              d: 'Тот же принцип для файлов: прежде чем менять файл, Claude должен понять его текущее содержимое. Кажется очевидным, но этому паттерну стоит следовать всегда.\nПример: добавить новый route в Python-файл — Claude сначала читает код, разбирается в структуре и только потом безопасно правит, не ломая существующее.',
-            },
-            {
-              t: 'System Prompts for Environment Inspection — через system prompt',
-              d: 'Направить Claude проверять среду можно в system prompt — особенно для сложных задач. Agent для видео должен: сгенерировать видео через FFmpeg, проверить расстановку диалога, проверить визуальные элементы.\nИнструкции, например:\n• bash → whisper.cpp, сделать субтитры с таймкодами и проверить, где звучит диалог;\n• FFmpeg → извлечь скриншоты через равные интервалы и визуально проверить результат;\n• сравнить результат с исходными требованиями.',
-            },
-            {
-              t: 'Benefits of Environment Inspection — что даёт',
-              d: '• Better progress tracking — Claude понимает, насколько близок к завершению;\n• Error handling — неожиданные результаты обнаруживаются и исправляются;\n• Quality assurance — результат проверяется до того, как задача считается выполненной;\n• Adaptive behavior — Claude меняет подход по тому, что видит.',
-            },
-            {
-              t: 'Practical Implementation — главный вопрос',
-              d: 'Всегда спрашивай: «Как Claude узнает, что действие сработало?» Для файлов, API, интерфейсов — дай tools и инструкции, чтобы видеть результат:\n• читать файл перед изменением;\n• скриншот после действий в UI;\n• проверять ответ API на ожидаемые данные;\n• сверять созданное с требованиями.\nТак Claude из слепого исполнителя команд становится agent, который понимает среду и подстраивается.',
+              t: 'Видеть результат действий',
+              d: 'Без обратной связи agent действует вслепую: computer use получает скриншот после каждого действия; перед правкой файла — прочитать его. Вопрос к каждому действию: «Как Claude узнает, что оно сработало?» — и дать tool, чтобы проверить.',
             },
           ],
           check: [
-            { q: 'Why does computer use send Claude a screenshot after every action?', a: 'Claude can\'t otherwise know whether the action worked or what the new state is — it would be acting blindly.' },
-            { q: 'Claude is asked to add a route to a Python file. What should it do first, and why?', a: 'Read the existing file to understand its structure, so it can change it without breaking existing functionality.' },
-            { q: 'How can a video-generation agent verify its own output?', a: 'Use whisper.cpp captions with timestamps to check dialogue placement, extract FFmpeg screenshots at intervals to inspect visuals, compare against requirements.' },
-            { q: 'What question should you ask about every action when designing an agent?', a: '"How will Claude know if this action worked?" — and give it tools/instructions to observe the result.' },
+            { q: 'Claude must add a route to a Python file. What first?', a: 'Read the file to understand its structure.' },
+            { q: 'What question should you ask about every agent action?', a: '"How will Claude know if this action worked?"' },
           ],
         },
         {
           lesson: 'Workflows vs agents',
           points: [
             {
-              t: 'Два архитектурных подхода',
-              d: 'При создании AI-приложений часто приходится выбирать между workflows и agents. У каждого свои плюсы и компромиссы под разные сценарии.',
-              ref: '1.6',
+              t: 'Что выбрать',
+              d: '• Workflow: выше точность, легко тестировать, предсказуемо; но негибко.\n• Agent: гибко, справляется с непредусмотренным; но ниже доля успеха, труднее тестировать.\nРекомендация: workflow везде, где можно; agent — только когда без него нельзя. Пользователю нужна надёжность, а не «модный agent».',
             },
             {
-              t: 'What Are Workflows? — что такое',
-              d: 'Заранее заданная серия вызовов Claude для известной задачи или набора задач. Используют, когда поток шагов можно представить заранее.\nБольшая задача разбивается на маленькие конкретные под-задачи; каждый шаг сосредоточен на одной области — Claude работает точнее.',
+              t: 'Координатор и subagents (не из курса, Exam 1.2–1.3)',
+              d: '• Hub-and-spoke: координатор раскладывает задачу, делегирует, собирает результаты. Subagents общаются только через него — наблюдаемость и единая обработка ошибок.\n• Контекст subagent изолирован: историю координатора он не наследует → всё нужное передать в его промпт явно (полные находки прошлых шагов).\n• Передавать структурой: содержание отдельно от метаданных (URL, документ, страница) — источники не теряются.\n• Spawn через Task tool: "Task" должен быть в allowedTools координатора. Тип subagent — AgentDefinition: description, system prompt, ограничение tools.\n• Промпт subagent: цель и критерии качества, а не пошаговая инструкция.\n• Итерации: координатор проверяет синтез на пробелы и до-делегирует.',
             },
             {
-              t: 'What Are Agents? — что такое',
-              d: 'Claude получает набор базовых tools и сам составляет план, как с их помощью выполнить задачу. Какие задачи придут — заранее неизвестно, поэтому система должна быть адаптивной.\nAgent творчески справляется с разными задачами, комбинируя tools неожиданными способами.',
-            },
-            {
-              t: 'Benefits of Workflows — плюсы',
-              d: '• Claude сосредоточен на одной под-задаче — обычно выше точность;\n• гораздо проще оценивать и тестировать — каждый шаг известен;\n• предсказуемее и надёжнее;\n• лучше для конкретных, чётко определённых задач.',
-            },
-            {
-              t: 'Benefits of Agents — плюсы',
-              d: '• более гибкий UX;\n• гораздо гибче в выполнении задач — Claude комбинирует tools неожиданными способами;\n• справляется с ситуациями, которые не предусмотрели при разработке;\n• может спросить у пользователя дополнительные данные.',
-            },
-            {
-              t: 'Downsides of Workflows — минусы',
-              d: '• гораздо менее гибкие — заточены под конкретные типы задач;\n• обычно более ограниченный UX — нужно знать точные входы потока;\n• больше предварительного планирования и проектирования.',
-            },
-            {
-              t: 'Downsides of Agents — минусы',
-              d: '• ниже доля успешно выполненных задач, чем у workflows;\n• сложнее инструментировать, тестировать и оценивать — часто неизвестно, какие шаги agent выполнит;\n• менее предсказуемое поведение.',
-            },
-            {
-              t: 'When to Use Each Approach — что выбрать',
-              d: 'Главная цель инженера — решать задачи надёжно. Пользователю всё равно, что у тебя «модный agent», — ему нужен продукт, который стабильно работает.\nРекомендация: везде, где можно, делать workflows, а к agents прибегать, только когда они действительно нужны.\nWorkflows — для чётко определённых процессов; agents — для непредсказуемых, разнообразных запросов, где нужно творческое решение.',
-              ref: '1.6',
+              t: 'Как запомнить',
+              d: '• Шаги известны — workflow; неизвестны — agent.\n• Subagent ничего не знает сам — передай явно.\n• Всё общение — через координатора.\n• Правило «всегда» — hook, а не промпт.',
             },
           ],
           check: [
-            { q: 'What is the general recommendation: workflows or agents?', a: 'Use workflows wherever possible; resort to agents only when they are truly required.' },
-            { q: 'Name two benefits of workflows over agents.', a: 'Higher accuracy (one subtask at a time), much easier to evaluate and test, more predictable and reliable.' },
-            { q: 'Name the downsides of agents.', a: 'Lower task completion rate, harder to instrument/test/evaluate, less predictable behavior.' },
-            { q: 'Your users submit unpredictable, varied requests that need creative tool combinations. Workflow or agent?', a: 'An agent — the steps can\'t be predetermined.' },
+            { q: 'What is the general recommendation: workflows or agents?', a: 'Workflows wherever possible; agents only when truly needed.' },
+            { q: 'The synthesis subagent produces answers missing facts the search subagent found. Likely cause?', a: 'Subagents do not inherit context — the coordinator must pass the findings explicitly in the synthesis prompt.' },
+            { q: 'Should subagents communicate directly with each other?', a: 'No — route everything through the coordinator for observability and consistent error handling.' },
+            { q: 'The coordinator cannot spawn subagents. What configuration is missing?', a: '"Task" in the coordinator\'s allowedTools.' },
           ],
         },
         {
