@@ -10734,6 +10734,65 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Name two actions the auto classifier is designed to block.', a: 'Production deploys/migrations, force pushes, piping downloaded code into a shell, sending sensitive data out, irreversibly deleting pre-existing files (any two).' },
           ],
         },
+        {
+          lesson: 'Hooks',
+          points: [
+            {
+              t: 'Hook закрывает разрыв',
+              d: 'Правило в CLAUDE.md — просьба: обычно выполняется, но может быть пропущено. Hook — код в фиксированной точке цикла Claude, пропустить его нельзя. Для долгого прогона без присмотра «обычно» недостаточно.',
+            },
+            {
+              t: 'Три части',
+              d: 'В .claude/settings.json:\n• event — когда (PreToolUse — перед вызовом tool);\n• matcher — какие tools ("Bash|Monitor" — обе запускают shell; Monitor — в фоне, hook только на Bash его не перепишет);\n• command — что делать (скрипт, через ${CLAUDE_PROJECT_DIR}).\nСкрипт получает детали JSON-ом в stdin и отвечает exit code или JSON. /hooks — проверить, что hook зарегистрирован. "if": "Bash(curl *)" сужает до одной команды.',
+            },
+            {
+              t: 'Какое событие',
+              d: 'Остановить действие может только hook до него. Самые частые из ~30:\n• PreToolUse — остановить или изменить вызов tool.\n• PostToolUse — format/lint после успешного вызова.\n• Stop — не дать закончить ход, пока проверка не пройдёт.\n• SubagentStop — то же для subagent.\n• SessionStart — подготовить среду, добавить контекст (срабатывает и после compaction; только новые — matcher startup).\n• InstructionsLoaded — какие CLAUDE.md/rules загрузились.\n• PreCompact / PostCompact — вокруг compaction.',
+            },
+            {
+              t: 'Exit code',
+              d: '• 0 — успех, Claude Code читает напечатанный JSON.\n• 2 — заблокировать (где событие умеет блокировать).\n• Любой другой (включая 1!) — действие идёт дальше.\nЧто делает 2:\n• PreToolUse — вызов не выполняется, stderr — причина для Claude.\n• Stop — Claude продолжает работу, stderr — что осталось сделать.\n• PostToolUse — tool уже выполнен, ничего не остановить; stderr Claude читает.\n• SessionStart, Notification — ничего не блокируется.',
+            },
+            {
+              t: 'Stop hook с тестами — блокируй JSON-ом',
+              d: 'У exit 2 на Stop/SubagentStop дыра: пустой stdout + в stderr «No such file» / «can\'t open» → Claude Code решит, что скрипта нет, и даст остановиться (даже если это вывод упавшего теста).\nПоэтому: {"decision": "block", "reason": "..."} и exit 0, больше ничего в stdout. Вывод тестов — через jq: tail -n 50 test.log | jq -Rs \'{decision: "block", reason: .}\'.',
+            },
+            {
+              t: 'JSON: allow / deny / ask + updatedInput',
+              d: 'PreToolUse печатает JSON и exit 0; поле permissionDecision:\n• allow — пропустить; deny — остановить; ask — решаешь ты.\npermissionDecisionReason — объяснение для Claude: «Don\'t push to main. Open a pull request instead.»\nupdatedInput — переписать вызов. Заменяет весь input: неизменённые поля тоже включи, иначе пропадут.',
+            },
+            {
+              t: 'Пример: убрать секрет из команды',
+              d: 'Скрипт ищет sk_live_… в tool_input.command, заменяет на REDACTED через updatedInput и возвращает ask (ты подтверждаешь); ничего не нашёл — ничего не печатает.\nВажно: упавший hook обычно не блокирует — неверный путь или нет jq, и команда уйдёт с ключом. Проверь: echo sk_live_test123 → в запросе REDACTED. Коммить скрипт и settings вместе.',
+            },
+            {
+              t: 'Контекст после compact',
+              d: 'SessionStart с matcher "compact" — текст из stdout попадает в контекст Claude (например, git status --short — какие файлы изменены). Вывод PostCompact — нет. Так же добавляют текст UserPromptSubmit и UserPromptExpansion.',
+            },
+            {
+              t: 'Hooks в Agent SDK (не из курса, Exam 1.4–1.5)',
+              d: '• PostToolUse — нормализовать данные из tool до того, как их увидит модель (даты, форматы).\n• PreToolUse — перехватить вызов, нарушающий бизнес-правило (refund > $500), и передать человеку.\nHook — гарантия; инструкция в промпте — только вероятность.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Блок — exit 2, а не 1.\n• Stop hook с тестами — JSON decision: block + exit 0.\n• Тонкий ответ — permissionDecision allow/deny/ask; переписать — updatedInput (весь объект).\n• Вернуть контекст после compact — SessionStart + "compact".',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Правило, которое должно держаться без присмотра, — в hook: PreToolUse охраняет tools, Stop — конец хода, SessionStart возвращает контекст.',
+            },
+          ],
+          check: [
+            { q: 'What are the three parts of a hook?', a: 'An event (when), a matcher (which tools), a command (what runs).' },
+            { q: 'Which exit code blocks an action, and what does exit 1 do?', a: 'Exit 2 blocks; exit 1 does not block — the action goes ahead.' },
+            { q: 'What does exit 2 do on a Stop hook?', a: 'Claude keeps working and reads stderr as what is left to do.' },
+            { q: 'Why should a Stop hook that runs tests block with JSON instead of exit 2?', a: 'Empty stdout plus "No such file"/"can\'t open" in stderr is treated as a missing script, letting Claude stop; print {"decision":"block","reason":...} and exit 0.' },
+            { q: 'What are the three permissionDecision values in a PreToolUse JSON answer?', a: 'allow, deny, ask.' },
+            { q: 'What is the catch with updatedInput?', a: 'It replaces the whole input object — include unchanged fields or they are lost.' },
+            { q: 'Does a hook that fails (wrong path, missing jq) block the call?', a: 'Usually not — the call goes ahead, so test the hook.' },
+            { q: 'How do you restore context after compaction with a hook?', a: 'SessionStart with matcher "compact" — its stdout goes into Claude\'s context (PostCompact output does not).' },
+          ],
+        },
       ],
         lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
       { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
