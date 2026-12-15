@@ -9744,6 +9744,55 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Do real projects usually implement both a client and a server?', a: 'No — usually one or the other; the course builds both to show how they work together.' },
           ],
         },
+        {
+          lesson: 'Defining resources',
+          points: [
+            {
+              t: 'Resources (ресурсы)',
+              d: 'Отдают данные клиенту — как GET-обработчики в HTTP-сервере. Для получения информации, а не для действий.',
+            },
+            {
+              t: 'Пример: упоминание документа',
+              d: 'Пользователь пишет @document_name. Нужно две операции:\n• список всех документов — для автодополнения;\n• содержимое конкретного документа — при упоминании.\nСодержимое автоматически вставляется в промпт для Claude — ему не нужно вызывать tools.',
+            },
+            {
+              t: 'Как работают',
+              d: 'Request-response: клиент шлёт ReadResourceRequest с URI → сервер по URI запускает нужную функцию → возвращает ReadResourceResult.\nТвой код → MCP client → MCP server → результат обратно.',
+            },
+            {
+              t: 'Direct vs Templated',
+              d: '• Direct — статический URI, без параметров:\n@mcp.resource("docs://documents", mime_type="application/json")\ndef list_docs() -> list[str]: return list(docs.keys())\n• Templated — параметры в URI; SDK сам разбирает их в keyword arguments:\n@mcp.resource("docs://documents/{doc_id}", mime_type="text/plain")\ndef fetch_doc(doc_id: str) -> str: ...',
+            },
+            {
+              t: 'mime_type и сериализация',
+              d: 'Resource может вернуть что угодно — строку, JSON, бинарные данные. mime_type подсказывает клиенту тип:\n• "application/json" — структурированные данные;\n• "text/plain" — текст;\n• "application/pdf" — бинарные файлы.\nSDK сам сериализует результат — просто верни структуру, в JSON-строку переводить не нужно.',
+            },
+            {
+              t: 'Проверка в Inspector',
+              d: 'uv run mcp dev mcp_server.py (без uv — npx @modelcontextprotocol/inspector mcp run mcp_server.py) → подключиться → вкладка Resources:\n• URIs — direct resources;\n• Templates — templated resources (нужно ввести параметры).\nInspector показывает точный ответ, который получит клиент: MIME type и данные.',
+            },
+            {
+              t: 'Главное отличие',
+              d: '• Tool — действие; решает Claude.\n• Resource — данные только для чтения; забирает приложение и вставляет в контекст.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Нужен параметр в URI? — templated ("docs://documents/{doc_id}").\n• Без параметров? — direct ("docs://documents").\n• Какой тип данных? — mime_type.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Resources — простой способ отдать данные только для чтения из MCP server без сложности tool calls.',
+            },
+          ],
+          check: [
+            { q: 'What are MCP resources similar to?', a: 'GET request handlers in a typical HTTP server — they expose data rather than perform actions.' },
+            { q: 'Which message does the client send to read a resource?', a: 'ReadResourceRequest with a URI; the server returns a ReadResourceResult.' },
+            { q: 'You want a resource that fetches different documents by ID, like docs://documents/report.pdf. Which type?', a: 'A templated resource with parameters in the URI.' },
+            { q: 'What is the mime_type parameter for?', a: 'A hint to clients about the kind of data returned (application/json, text/plain, application/pdf…).' },
+            { q: 'Do you need to convert return values to JSON strings yourself?', a: 'No — the SDK serializes return values automatically.' },
+            { q: 'Where do direct and templated resources appear in the Inspector?', a: 'Resources tab: URIs for direct resources, Templates for templated ones.' },
+          ],
+        },
       ],
         lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
