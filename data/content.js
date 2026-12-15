@@ -7885,6 +7885,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-mcp-adv': stub('Model Context Protocol: Advanced Topics', 'Конспект курса Partner Academy.', {
+    share: { value: '≈1%', note: 'тем курса в Exam Guide нет; hosting MCP-серверов и SSE — Out-of-Scope. Полезно только 2.2 (структурированные ошибки)' },
     curriculum: [
       { title: 'Course Overview', lessons: ['Introduction', "Let's get started!"] },
       { title: 'Core MCP features', notes: [
@@ -7892,217 +7893,67 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Sampling',
           points: [
             {
-              t: 'Курс про MCP до ревизии 2026-07-28',
-              d: 'Курс учит MCP в том виде, как он работал до ревизии спецификации 2026-07-28. Она объявляет устаревшими sampling, logging и roots, а также убирает initialize handshake и session ID, о которых говорят уроки про транспорт.\nВсё из курса по-прежнему работает на версии 1 MCP Python SDK — её и ставят проекты walkthrough.',
-            },
-            {
-              t: 'Что такое sampling',
-              d: 'Sampling позволяет серверу получить доступ к языковой модели (например, Claude) через подключённый MCP client. Сервер не вызывает Claude сам, а просит клиента сделать вызов за него.\nТак ответственность и стоимость генерации текста переходят с сервера на клиента.',
-            },
-            {
-              t: 'The Problem Sampling Solves — какую проблему решает',
-              d: 'Пример: у сервера есть research tool, который тянет данные из Wikipedia, а потом всё это надо свести в отчёт.\n• Option 1 — дать серверу прямой доступ к Claude: свой API key, аутентификация, учёт расходов, весь код интеграции. Работает, но сильно усложняет сервер.\n• Option 2 — sampling: сервер готовит prompt и просит клиента «вызови Claude за меня». У клиента связь с Claude уже есть — он вызывает и возвращает результат.',
-            },
-            {
-              t: 'How Sampling Works — поток',
-              d: '1. Сервер делает свою работу (например, получает статьи из Wikipedia).\n2. Сервер составляет prompt для генерации текста.\n3. Сервер шлёт клиенту sampling request.\n4. Клиент вызывает Claude с этим prompt.\n5. Клиент возвращает сгенерированный текст серверу.\n6. Сервер использует текст в своём ответе.',
-            },
-            {
-              t: 'Benefits of Sampling — плюсы',
-              d: '• Reduces server complexity — серверу не нужна интеграция с моделями;\n• Shifts cost burden — за токены платит клиент, а не сервер;\n• No API keys needed — серверу не нужны credentials для Claude;\n• Perfect for public servers — публичный сервер не набирает AI-расходы за каждого пользователя.',
-            },
-            {
-              t: 'Server Side — create_message',
-              d: 'Нужен код с обеих сторон. На сервере внутри tool-функции вызывают ctx.session.create_message(...): messages (SamplingMessage с role="user" и TextContent с prompt), max_tokens, system_prompt.\nЕсли result.content.type == "text" — вернуть result.content.text, иначе бросить ValueError("Sampling failed").',
-            },
-            {
-              t: 'Client Side — sampling_callback',
-              d: 'На клиенте пишут sampling_callback(context, params): он вызывает Claude через Anthropic SDK с params.messages и возвращает CreateMessageResult (role="assistant", model, TextContent с текстом).\nCallback передают при создании сессии: ClientSession(read, write, sampling_callback=sampling_callback), затем session.initialize().',
-            },
-            {
-              t: 'Осторожно: callback принимает всё',
-              d: 'Такой callback принимает каждый запрос, и каждый оплачивается с твоего API key.\nПрежде чем подключаться к серверу, который ты не контролируешь, дай пользователю просматривать и отклонять запросы и ограничь, как часто сервер может просить.',
-            },
-            {
-              t: 'When to Use Sampling — когда применять',
-              d: 'Sampling ценнее всего для публично доступных MCP-серверов: не хочется, чтобы случайные пользователи генерировали неограниченный текст за твой счёт. Каждый клиент платит за свой AI, но пользуется функциями сервера.\nПо сути, сложность AI-интеграции переезжает с сервера на клиента, у которого связи и credentials обычно уже есть.',
+              t: 'Sampling (не в Exam Guide; устарел в ревизии MCP 2026-07-28)',
+              d: 'Сервер не вызывает Claude сам, а просит клиента сделать вызов за него. Серверу не нужны API-ключ и интеграция с моделью, за токены платит клиент — удобно для публичных серверов.\nОсторожно: callback клиента принимает каждый запрос за твой счёт → для чужого сервера дать пользователю просматривать и отклонять запросы.',
             },
           ],
           check: [
-            { q: 'What is sampling in MCP?', a: 'A server asks the connected client to call the language model (e.g. Claude) on its behalf, instead of calling it directly.' },
-            { q: 'Who pays for the tokens when a server uses sampling?', a: 'The client — the cost of text generation shifts from the server to the client.' },
-            { q: 'Which function does the server call to request text generation, and what does the client implement?', a: 'Server: ctx.session.create_message(...). Client: a sampling_callback passed to ClientSession that calls Claude and returns CreateMessageResult.' },
-            { q: 'Why is sampling especially useful for public MCP servers?', a: 'Random users can\'t generate unlimited text at the server owner\'s expense — each client pays for its own AI usage, and the server needs no API key.' },
-            { q: 'What should a client do before connecting its sampling callback to a server it doesn\'t control?', a: 'Let the user review and deny requests, and limit how often the server can ask — otherwise every request is billed to your API key.' },
+            { q: 'What is sampling in MCP, and who pays for the tokens?', a: 'The server asks the client to call the model on its behalf; the client pays.' },
+            { q: 'What should a client do before connecting its sampling callback to a server it doesn\'t control?', a: 'Let the user review and reject sampling requests.' },
           ],
         },
         {
           lesson: 'Sampling walkthrough',
           points: [
             {
-              t: '1. Initiating sampling',
-              d: 'На сервере во время вызова tool запускают метод create_message() и передают в него сообщения, которые хотят отправить языковой модели.',
-            },
-            {
-              t: '2. Sampling callbacks',
-              d: 'На клиенте пишут sampling_callback(context, params) — функцию, которую MCP вызывает на каждый sampling request сервера. Внутри она и обращается к Claude.\n(Шаги 2–6 написаны по названиям шагов и коду урока Sampling — текст шагов не видел.)',
-            },
-            {
-              t: '3. Message formats',
-              d: 'Сервер шлёт сообщения в формате MCP (SamplingMessage с TextContent). Перед вызовом Claude через Anthropic SDK их приводят к формату Messages API.',
-            },
-            {
-              t: '4. Returning generated text',
-              d: 'Callback возвращает ответ модели в формате MCP: CreateMessageResult с role="assistant", model и TextContent с текстом.',
-            },
-            {
-              t: '5. Connecting the callback',
-              d: 'Callback передают при создании сессии: ClientSession(read, write, sampling_callback=sampling_callback). Без этого клиент не принимает sampling requests.',
-            },
-            {
-              t: '6. Getting the result',
-              d: 'Сервер получает результат из create_message(): если result.content.type == "text" — возвращает result.content.text как ответ tool, иначе ValueError("Sampling failed").',
+              t: 'В коде',
+              d: 'Сервер: ctx.session.create_message(...). Клиент: sampling_callback вызывает Claude и возвращает CreateMessageResult; передаётся в ClientSession.',
             },
           ],
-          check: [
-            { q: 'Where is create_message() called, and where is the sampling callback defined?', a: 'create_message() — on the server, inside a tool call; sampling_callback — on the client.' },
-            { q: 'How does the client register its sampling callback?', a: 'Pass it when creating the session: ClientSession(read, write, sampling_callback=sampling_callback).' },
-            { q: 'What does the sampling callback return to the server?', a: 'A CreateMessageResult with role="assistant", the model name and TextContent holding the generated text.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Log and progress notifications',
           points: [
             {
-              t: 'Ревизия 2026-07-28: logging устарел',
-              d: 'Ревизия спецификации MCP 2026-07-28 объявляет logging устаревшим. На версии 1 MCP Python SDK, которую использует курс, он по-прежнему работает.',
-            },
-            {
-              t: 'Зачем logging и progress',
-              d: 'Реализуются просто, но сильно улучшают UX. Когда tool работает долго (исследует тему, обрабатывает данные), пользователь обычно ничего не видит до конца и не понимает — работает или зависло.\nС уведомлениями он видит в реальном времени progress bars, статусы и подробные логи.',
-            },
-            {
-              t: 'How It Works — через Context',
-              d: 'В Python SDK уведомления идут через аргумент Context, который автоматически передаётся в tool-функцию. Пример research: context.info("About to do research..."), context.report_progress(20, 100), потом "Writing report..." и report_progress(70, 100).\n• context.info() — отправить клиенту лог-сообщение;\n• context.report_progress() — обновить прогресс (текущее и total).',
-            },
-            {
-              t: 'Client-Side Implementation — колбэки',
-              d: 'Сервер только шлёт уведомления; как их показать — решает клиент. Нужны два callback: logging_callback(params) печатает params.data; print_progress_callback(progress, total, message) считает процент, если total известен.\nlogging_callback передают при создании ClientSession, а progress_callback — в каждый session.call_tool(...). Так разные типы уведомлений обрабатываются по-разному.',
-            },
-            {
-              t: 'Presentation Options — как показывать',
-              d: '• CLI — просто печатать в терминал;\n• Web — WebSockets, server-sent events или polling, чтобы доставить обновления в браузер;\n• Desktop — progress bars и статусы в UI.',
-            },
-            {
-              t: 'Это необязательно',
-              d: 'Уведомления можно полностью игнорировать, показывать только часть или подавать как удобно приложению. Это чистое улучшение UX для долгих операций.',
+              t: 'Logging и progress (не в Exam Guide)',
+              d: 'Долгий tool сообщает ход работы: context.info(), context.report_progress(). Как показывать — решает клиент; это только улучшение UX. Logging устарел в ревизии 2026-07-28.',
             },
           ],
-          check: [
-            { q: 'Which Context methods does a tool use to send logs and progress?', a: 'context.info() for log messages and context.report_progress(current, total) for progress.' },
-            { q: 'Where does the client pass the logging callback and the progress callback?', a: 'logging_callback — when creating the ClientSession; progress_callback — on each call_tool() call.' },
-            { q: 'Who decides how notifications are presented to the user?', a: 'The client application — the server only emits them (print in CLI, push via WebSockets/SSE/polling in web, progress bars in desktop).' },
-            { q: 'Are logging and progress notifications required?', a: 'No — they are optional UX enhancements; the client may ignore them or show only some.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Notifications walkthrough',
           points: [
             {
-              t: '1. Tool function receives Context argument',
-              d: 'Tool-функции автоматически получают Context последним аргументом. У этого объекта есть методы для логирования и отчёта о прогрессе клиенту.',
-            },
-            {
-              t: '2. Create logs and progress with context',
-              d: 'По ходу tool-функции вызывают info(), warning(), debug() или error() — разные типы лог-сообщений для клиента. И report_progress() — оценить, сколько работы осталось.',
-            },
-            {
-              t: '3. Define callbacks on the client',
-              d: 'Клиент определяет logging и progress callbacks — они вызываются автоматически, когда сервер шлёт лог или прогресс. Их задача — показать эти данные пользователю.',
-            },
-            {
-              t: '4. Pass callbacks to appropriate functions',
-              d: 'Logging callback передают в ClientSession, а progress callback — в функцию call_tool().',
+              t: 'В коде',
+              d: 'Tool получает Context последним аргументом. Logging callback — в ClientSession, progress callback — в call_tool().',
             },
           ],
-          check: [
-            { q: 'How does a tool function get access to logging and progress methods?', a: 'It automatically receives a Context object as its last argument.' },
-            { q: 'Which Context methods log messages of different levels?', a: 'info(), warning(), debug() and error(); report_progress() estimates remaining work.' },
-            { q: 'Where do you pass the logging callback and the progress callback?', a: 'Logging callback — to ClientSession; progress callback — to call_tool().' },
-          ],
+          check: [],
         },
         {
           lesson: 'Roots',
           points: [
             {
-              t: 'Ревизия 2026-07-28: roots устарели',
-              d: 'Ревизия спецификации MCP 2026-07-28 объявляет roots устаревшими. На версии 1 MCP Python SDK, которую использует курс, они по-прежнему работают.',
-            },
-            {
-              t: 'Что такое roots',
-              d: 'Способ дать MCP-серверу доступ к конкретным файлам и папкам на локальной машине. Это как система разрешений: «сервер, вот эти файлы тебе можно» — но roots делают больше, чем просто разрешают.',
-            },
-            {
-              t: 'The Problem Roots Solve — какую проблему решают',
-              d: 'Пример: tool конвертирует MP4 в MOV по пути к файлу. Пользователь говорит «convert biking.mp4 to mov format», и Claude вызывает tool с одним именем файла — искать его по всей файловой системе он не может.\nПользователь знает, что файл в Movies, а Claude — нет. Требовать всегда полный путь можно, но это неудобно: никто не хочет каждый раз его набирать.',
-            },
-            {
-              t: 'Roots in Action — как меняется поток',
-              d: '1. Пользователь просит сконвертировать видео.\n2. Claude вызывает list_roots — какие папки ему доступны.\n3. Claude вызывает read_dir по доступным папкам и находит файл.\n4. Claude вызывает tool конвертации с полным путём.\nВсё автоматически — пользователь по-прежнему пишет просто «convert biking.mp4».',
-            },
-            {
-              t: 'Security and Boundaries — границы',
-              d: 'Roots говорят серверу, в каких папках оставаться, а соблюдать это сервер должен сам. Если доступ дан только к Desktop, сервер, проверяющий roots, откажет в файлах из Documents или Downloads.\nПри попытке выйти за roots Claude получает ошибку и может сказать пользователю, что файл недоступен в текущей конфигурации сервера.',
-            },
-            {
-              t: 'Implementation Details — is_path_allowed()',
-              d: 'MCP SDK сам ограничения roots не применяет — это реализуешь ты. Типичный приём — helper is_path_allowed(): берёт запрошенный путь, получает список approved roots, проверяет, лежит ли путь внутри одного из них, и возвращает true/false.\nЕго вызывают в каждом tool, работающем с файлами или папками, до самой операции.',
-            },
-            {
-              t: 'Key Benefits — плюсы',
-              d: '• User-friendly — полные пути не нужны;\n• Focused search — Claude ищет только в разрешённых папках, поэтому быстрее;\n• Security — нет случайного доступа к чувствительным файлам вне разрешённых зон;\n• Flexibility — roots можно отдавать через tools или вставлять прямо в prompts.\nИтог: сервер и мощнее, и безопаснее — у Claude есть контекст, чтобы найти файлы, и чёткие границы доступа.',
+              t: 'Roots (не в Exam Guide; устарели в ревизии 2026-07-28)',
+              d: 'Папки, к которым пользователь разрешил доступ серверу. «convert biking.mp4» → Claude смотрит list_roots, ищет файл только там, вызывает tool с полным путём.\nГлавное: SDK ограничения не применяет — сервер сам проверяет каждый путь (is_path_allowed) во всех tools. Вне roots — отказ.',
             },
           ],
           check: [
-            { q: 'What problem do roots solve?', a: 'Claude can\'t search the whole file system for a bare filename; roots tell it which directories it may look in, so users needn\'t type full paths.' },
-            { q: 'Describe the workflow with roots when a user says "convert biking.mp4".', a: 'Claude calls list_roots, then read_dir on accessible directories to find the file, then calls the conversion tool with the full path.' },
-            { q: 'Does the MCP SDK enforce root restrictions automatically?', a: 'No — the server must enforce them itself, e.g. with an is_path_allowed() helper called in every file-accessing tool before the operation.' },
-            { q: 'What happens when Claude tries to access a file outside the approved roots?', a: 'It gets an error and can tell the user the file isn\'t accessible from the current server configuration.' },
+            { q: 'Does the MCP SDK enforce root restrictions automatically?', a: 'No — the server must check every path itself (e.g. is_path_allowed) in all tools.' },
+            { q: 'What problem do roots solve?', a: 'They tell the server which folders it may use, so Claude can find files without full paths and stays out of other areas.' },
           ],
         },
         {
           lesson: 'Roots walkthrough',
           points: [
             {
-              t: '1. Defining roots',
-              d: 'В идеале пользователь сам решает, к каким файлам и папкам у MCP-сервера есть доступ. Программа принимает список CLI-аргументов — это пути, к которым пользователь разрешает доступ.\nЭтот список передаётся в MCPClient.',
-            },
-            {
-              t: '2. Creating root objects',
-              d: 'По спецификации MCP у каждого root должен быть URI, начинающийся с file://. Функция берёт список путей от пользователя и превращает их в объекты Root.',
-            },
-            {
-              t: '3. Roots callback',
-              d: 'Клиент не отдаёт roots серверу сразу — сервер может запросить их позже. Поэтому пишут callback, который выполняется, когда сервер просит roots; он возвращает список внутри ListRootsResult.\nCallback передают в ClientSession.',
-            },
-            {
-              t: '4. Using the roots',
-              d: 'Текст шага не видел. По уроку Roots: сервер использует полученные roots, чтобы искать файлы только в разрешённых папках и проверять пути.',
-            },
-            {
-              t: '5. Accessing the roots',
-              d: 'На сервере roots получают вызовом ctx.session.list_roots(). Это отправляет сообщение клиенту, и тот запускает свой callback со списком roots.',
-            },
-            {
-              t: 'Авторизация в каждом tool',
-              d: 'Собрав функцию авторизации вроде is_path_allowed, используй её во всех tools, чтобы проверять, что запрошенный путь доступен.',
+              t: 'В коде',
+              d: 'Пути от пользователя → Root с URI file://. Клиент отдаёт их не сразу, а по запросу: сервер вызывает ctx.session.list_roots(), клиент отвечает через callback.',
             },
           ],
-          check: [
-            { q: 'What URI scheme must every root use according to the MCP spec?', a: 'file://' },
-            { q: 'Does the client send roots to the server immediately?', a: 'No — the server requests them later; the client\'s roots callback then returns them in a ListRootsResult.' },
-            { q: 'How does the server access the roots?', a: 'By calling ctx.session.list_roots(), which messages the client and runs its root-listing callback.' },
-          ],
+          check: [],
         },
       ],
         lessons: ['Sampling', 'Sampling walkthrough', 'Log and progress notifications', 'Notifications walkthrough', 'Roots', 'Roots walkthrough', 'Survey'] },
@@ -8111,209 +7962,78 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'JSON message types',
           points: [
             {
-              t: 'Ревизия 2026-07-28: серверы больше не инициируют запросы',
-              d: 'Урок описывает сообщения MCP до ревизии спецификации 2026-07-28. В ней серверы больше не начинают собственных запросов. Серверы и клиенты на версии 1 MCP Python SDK, которую использует курс, работают так, как описано здесь.',
+              t: 'Два вида сообщений',
+              d: 'Всё — JSON-сообщения. Request → result (Call Tool, List Prompts, Read Resource) и notification — в одну сторону, без ответа (progress, logging). Авторитетный список — репозиторий спецификации MCP.',
             },
             {
-              t: 'Message Format — всё на JSON',
-              d: 'Всё общение клиента и сервера в MCP идёт JSON-сообщениями; у каждого типа своя цель — вызвать tool, получить список resources, уведомить о событии.\nПример: Claude нужно вызвать tool — клиент шлёт "Call Tool Request", сервер запускает tool и отвечает "Call Tool Result" с выводом.',
+              t: 'Структурированные ошибки tools (не из курса, Exam 2.2)',
+              d: '• Сбой tool возвращается результатом с isError: true, а не обрывом.\n• Категория: transient (таймаут, 503), validation (неверный ввод), business (нарушение правила), permission (нет прав).\n• isRetryable: true/false — агент не тратит повторы на то, что не исправится.\n• Понятное описание — агент может объяснить пользователю, что случилось.\n• Общее «Operation failed» не даёт агенту выбрать, что делать.',
             },
             {
-              t: 'MCP Specification — где описаны типы',
-              d: 'Полный список типов сообщений — в официальном репозитории спецификации MCP на GitHub. Он отдельный от SDK-репозиториев (Python, TypeScript) и является авторитетным источником того, как MCP должен работать.\nТипы записаны на TypeScript для удобства — не как исполняемый код, а потому что TypeScript ясно описывает структуры данных.',
-            },
-            {
-              t: 'Message Categories — две категории',
-              d: '• Request-Result — всегда парой: отправил запрос, ждёшь результат. Call Tool, List Prompts, Read Resource, Initialize — Request → Result.\n• Notification — односторонние, сообщают о событии без ответа: Progress, Logging Message, Tool List Changed, Resource Updated.',
-            },
-            {
-              t: 'Client vs Server Messages — кто отправляет',
-              d: 'Спецификация группирует сообщения по отправителю. Client messages — запросы клиента серверу (например, вызовы tools) и уведомления клиента. Server messages — запросы сервера клиенту и уведомления, которые рассылает сервер.',
-            },
-            {
-              t: 'Why This Matters — двунаправленный протокол',
-              d: 'Важно, что сервер тоже может слать сообщения клиенту: у некоторых транспортов, например streamable HTTP, есть ограничения, какие сообщения в какую сторону могут идти.\nГлавное: MCP задуман как двунаправленный протокол — общение могут начинать обе стороны. Это решает при выборе транспорта.',
+              t: 'Как запомнить',
+              d: '• Ошибка — тоже результат: isError.\n• Что случилось — категория.\n• Повторять ли — isRetryable.',
             },
           ],
           check: [
-            { q: 'What are the two main categories of MCP messages?', a: 'Request-Result messages (always in pairs, e.g. Call Tool Request → Call Tool Result) and Notification messages (one-way, no response).' },
-            { q: 'Give two examples of notification messages.', a: 'Progress Notification, Logging Message Notification, Tool List Changed Notification, Resource Updated Notification.' },
-            { q: 'Where is the authoritative list of MCP message types, and why is it written in TypeScript?', a: 'In the official MCP specification repository on GitHub (separate from the SDKs); TypeScript is used only as a clear way to describe data structures.' },
-            { q: 'Why does it matter that servers can send messages to clients?', a: 'MCP is bidirectional, and some transports (like streamable HTTP) limit which messages can flow in which direction — this affects transport choice.' },
+            { q: 'What are the two categories of MCP messages?', a: 'Request–result pairs and one-way notifications.' },
+            { q: 'An MCP tool returns "Operation failed" for every error. Why is this a problem, and what should it return?', a: 'The agent cannot choose a recovery; return isError with an error category, isRetryable and a readable description.' },
+            { q: 'A refund is blocked by company policy. What error category and retry flag fit?', a: 'A business error with isRetryable: false, plus an explanation the agent can pass to the customer.' },
           ],
         },
         {
           lesson: 'The STDIO transport',
           points: [
             {
-              t: 'Ревизия 2026-07-28: без initialize handshake',
-              d: 'Ревизия спецификации MCP 2026-07-28 убирает initialize handshake, описанный в уроке. Клиенты и серверы на версии 1 MCP Python SDK, которую использует курс, по-прежнему начинают каждое соединение с handshake.',
-            },
-            {
-              t: 'Что такое transport',
-              d: 'Клиент и сервер обмениваются JSON-сообщениями, а канал, по которому они передаются, называется transport. Вариантов много — от HTTP-запросов до WebSockets и даже JSON на открытке (для прода не советуют).',
-            },
-            {
-              t: 'The Stdio Transport — как работает',
-              d: 'Самый частый транспорт при разработке. Клиент запускает MCP-сервер как subprocess и общается через стандартные потоки:\n• клиент пишет серверу в его stdin;\n• сервер отвечает, записывая в stdout;\n• любая сторона может отправить сообщение в любой момент;\n• работает, только если клиент и сервер на одной машине.',
-            },
-            {
-              t: 'Seeing Stdio in Action — тест из терминала',
-              d: 'Сервер можно проверить прямо из терминала без отдельного клиента: uv run server.py слушает stdin и пишет ответы в stdout. Вставляешь JSON-сообщения в терминал и сразу видишь ответы — весь обмен, включая инициализацию и вызовы tools.',
-            },
-            {
-              t: 'MCP Connection Sequence — handshake из трёх сообщений',
-              d: '1. Initialize Request — клиент шлёт первым;\n2. Initialize Result — сервер отвечает своими capabilities;\n3. Initialized Notification — клиент подтверждает (ответа не ждёт).\nТолько после handshake можно слать другие запросы — вызовы tools, списки prompts.',
-            },
-            {
-              t: 'Message Types and Flow — сообщения в обе стороны',
-              d: 'Одни сообщения требуют ответа (request → result), другие нет (notifications). И клиент, и сервер могут начать общение в любой момент.',
-            },
-            {
-              t: 'Four Communication Scenarios — четыре сценария',
-              d: 'Любой транспорт должен поддерживать четыре паттерна:\n• Client → Server request — клиент пишет в stdin;\n• Server → Client response — сервер пишет в stdout;\n• Server → Client request — сервер пишет в stdout;\n• Client → Server response — клиент пишет в stdin.\nВ stdio всё просто: любая сторона начинает когда угодно по двум каналам.',
-            },
-            {
-              t: 'Why This Matters — stdio как эталон',
-              d: 'Stdio — «идеальный» случай, где двунаправленное общение бесшовно. В HTTP появятся ограничения: сервер не всегда может сам начать запрос к клиенту. Stdio — точка отсчёта, как выглядит полное MCP-общение.\nДля разработки и тестов stdio идеален; для прода, где клиент и сервер на разных машинах, нужны другие транспорты со своими компромиссами.',
+              t: 'stdio',
+              d: 'Клиент запускает сервер как subprocess: пишет в его stdin, читает stdout. Обе стороны могут начать общение. Стандарт для локальной разработки, клиент и сервер на одной машине.',
             },
           ],
           check: [
-            { q: 'How does the stdio transport work?', a: 'The client launches the server as a subprocess; the client writes to the server\'s stdin, the server writes to stdout. Both sides can send at any time; same machine only.' },
-            { q: 'What three messages make up the MCP connection handshake?', a: 'Initialize Request (client), Initialize Result (server, with capabilities), Initialized Notification (client, no response).' },
-            { q: 'Name the four communication scenarios every transport must handle.', a: 'Client→Server request, Server→Client response, Server→Client request, Client→Server response.' },
-            { q: 'Why is stdio considered the baseline transport, and when is it not enough?', a: 'Bidirectional communication is seamless; it is not enough in production when client and server run on different machines.' },
+            { q: 'Which transport requires client and server on the same machine?', a: 'stdio.' },
           ],
         },
         {
           lesson: 'The StreamableHTTP transport',
           points: [
             {
-              t: 'Ревизия 2026-07-28: каждый запрос сам по себе',
-              d: 'Урок описывает streamable HTTP до ревизии спецификации 2026-07-28. В ней каждый запрос самостоятельный — без initialize handshake и без session ID. Серверы и клиенты на версии 1 MCP Python SDK, которую использует курс, работают так, как описано в уроке.',
-            },
-            {
-              t: 'Что даёт streamable HTTP',
-              d: 'Позволяет клиентам подключаться к удалённым серверам по HTTP. В отличие от stdio, где клиент и сервер на одной машине, это открывает дорогу публичным MCP-серверам, доступным кому угодно.\nОговорка: некоторые настройки сильно урезают функциональность. Если локально на stdio всё работает, а после деплоя на HTTP ломается — скорее всего, дело в них.',
-            },
-            {
-              t: 'Configuration Settings That Matter — две настройки',
-              d: '• stateless_http — управление состоянием соединения;\n• json_response — формат ответов.\nПо умолчанию обе false, но некоторые сценарии деплоя вынуждают ставить true. Тогда ломаются progress notifications, logging и запросы, которые начинает сервер.',
-            },
-            {
-              t: 'The HTTP Communication Challenge — почему так',
-              d: 'В обычном HTTP:\n• клиент легко шлёт запрос серверу — у сервера известный URL;\n• сервер легко отвечает на эти запросы;\n• сервер не может легко начать запрос к клиенту — у клиента нет известного URL;\n• ответы от клиента обратно серверу становятся проблемой.',
-            },
-            {
-              t: 'MCP Message Types Affected — что страдает',
-              d: '• Server-initiated requests: Create Message (sampling), List Roots;\n• Notifications: Progress, Logging, Initialized, Cancelled.\nИменно это ломается при ограничительных настройках: пропадают progress bars, перестаёт работать logging, падают sampling-запросы сервера.',
-            },
-            {
-              t: 'The Streamable HTTP Solution — компромисс',
-              d: 'У streamable HTTP есть хитрый обход ограничений HTTP, но с компромиссами. Ставя stateless_http=True или json_response=True, ты велишь транспорту работать внутри ограничений HTTP, а не обходить их.\nЭто помогает решить: какой транспорт брать под деплой, как проектировать сервер, чтобы он мягко переносил ограничения, и когда урезанная функциональность стоит удалённого хостинга. Если сервер сильно зависит от запросов сервера или уведомлений в реальном времени — пересмотри транспорт или придумай другие паттерны общения.',
+              t: 'Streamable HTTP (hosting — Out-of-Scope экзамена)',
+              d: 'Для удалённых и публичных серверов. По HTTP сервер не может сам начать запрос к клиенту → stateless_http или json_response = true ломают sampling, roots, progress и logging.',
             },
           ],
           check: [
-            { q: 'What does the streamable HTTP transport enable that stdio does not?', a: 'Connecting clients to remotely hosted (e.g. public) MCP servers over HTTP, not just on the same machine.' },
-            { q: 'Which two settings can limit a streamable HTTP server, and what are their defaults?', a: 'stateless_http and json_response; both default to false.' },
-            { q: 'Why is it hard for a server to initiate requests over plain HTTP?', a: 'Clients don\'t have known URLs, so the server can\'t easily send requests to them.' },
-            { q: 'Which MCP features break when stateless_http or json_response is set to true?', a: 'Server-initiated requests (sampling/Create Message, List Roots) and notifications (progress, logging, initialized, cancelled).' },
+            { q: 'Which MCP features break with stateless_http or json_response set to true?', a: 'Server-initiated ones: sampling, roots, progress and logging notifications.' },
           ],
         },
         {
           lesson: 'StreamableHTTP in depth',
           points: [
             {
-              t: 'Ревизия 2026-07-28: без handshake и session ID',
-              d: 'Ревизия спецификации MCP 2026-07-28 убирает initialize handshake и session ID, описанные в уроке. Серверы и клиенты на версии 1 MCP Python SDK, которую использует курс, по-прежнему работают так.',
+              t: 'Обход через SSE (SSE — Out-of-Scope экзамена)',
+              d: 'Клиент открывает долгоживущее SSE-соединение (GET), по которому сервер шлёт ему сообщения; на каждый вызов tool — отдельный SSE-поток. Session ID в заголовке mcp-session-id.',
             },
             {
-              t: 'The Core Problem — основная проблема',
-              d: 'Sampling, notifications и logging требуют, чтобы сервер сам начинал запросы к клиенту, а HTTP задуман для запросов клиента к серверу. StreamableHTTP обходит это хитрым приёмом через Server-Sent Events (SSE).',
-            },
-            {
-              t: 'Initial Connection Setup — начало соединения',
-              d: '1. Клиент шлёт Initialize Request.\n2. Сервер отвечает Initialize Result со специальным заголовком mcp-session-id.\n3. Клиент шлёт Initialized Notification с этим session ID.\nSession ID уникально идентифицирует клиента и обязателен во всех следующих запросах.',
-            },
-            {
-              t: 'Session vs connection — сессия и соединение',
-              d: 'Не из урока — твоё дополнение.\n• Session — логическое взаимодействие MCP Client и MCP Server. Хранит уникальный идентификатор (Mcp-Session-Id), информацию о клиенте, согласованные capabilities и состояние взаимодействия. Может жить и после закрытия отдельного HTTP-соединения.\n• Connection — физический канал, по которому идут данные. В рамках одной сессии соединения могут открываться и закрываться.',
-            },
-            {
-              t: 'The SSE Workaround — обход через SSE',
-              d: 'После инициализации клиент делает GET-запрос и открывает SSE-соединение — долгоживущий HTTP-ответ, через который сервер может в любой момент стримить сообщения клиенту.\nЭто и есть ключ к общению сервер → клиент: через этот постоянный канал сервер шлёт запросы, уведомления и прочее.',
-              off: true,
-            },
-            {
-              t: 'Tool Calls and Dual SSE Connections — два SSE-соединения',
-              d: 'При вызове tool возникают два отдельных SSE-соединения:\n• Primary SSE Connection — для запросов сервера, открыто бессрочно;\n• Tool-Specific SSE Connection — создаётся на каждый вызов tool и закрывается автоматически, когда отправлен tool result.',
-              off: true,
-            },
-            {
-              t: 'Message Routing — что по какому каналу',
-              d: '• Progress notifications — через primary SSE connection;\n• Logging messages и tool results — через tool-specific SSE connection.',
-              off: true,
-            },
-            {
-              t: 'Configuration Flags That Break the Workaround',
-              d: 'stateless_http и json_response. Если поставить True, обход через SSE может сломаться. Иногда их включать нужно, но тогда урезается функциональность MCP, зависящая от общения сервер → клиент.',
-            },
-            {
-              t: 'Key Takeaways — итог',
-              d: 'StreamableHTTP сложнее других транспортов, потому что обходит ограничения HTTP. Обход через SSE даёт полный MCP поверх HTTP, но для отладки и оптимизации надо понимать модель с двумя соединениями.\nПомни: session ID обязателен во всех запросах после инициализации, а несколькими SSE-соединениями система управляет сама.',
+              t: 'Session vs connection (твоё дополнение)',
+              d: 'Session — логическое взаимодействие client и server (ID, capabilities, состояние), connection — физический канал; соединения в одной сессии открываются и закрываются.',
             },
           ],
           check: [
-            { q: 'How does StreamableHTTP let the server send messages to the client?', a: 'Through a Server-Sent Events (SSE) connection: the client opens a long-lived GET response that the server streams messages over.' },
-            { q: 'What is the mcp-session-id header and when is it needed?', a: 'Returned by the server in the Initialize Result; it uniquely identifies the client and must be included in all requests after initialization.' },
-            { q: 'What two SSE connections exist during a tool call, and what goes over each?', a: 'Primary (open indefinitely; server-initiated requests and progress notifications) and tool-specific (closes after the tool result; logging messages and the tool result).' },
-            { q: 'What is the difference between an MCP session and a connection?', a: 'A session is the logical client–server interaction (Mcp-Session-Id, client info, negotiated capabilities, state) and can outlive a single HTTP connection; a connection is the physical channel carrying data, and several can open and close within one session.' },
-            { q: 'Which configuration flags can break the SSE workaround?', a: 'stateless_http=True and json_response=True.' },
+            { q: 'How does StreamableHTTP let the server send messages to the client?', a: 'Through a long-lived SSE connection the client opens.' },
           ],
         },
         {
           lesson: 'State and the StreamableHTTP transport',
           points: [
             {
-              t: 'Ревизия 2026-07-28: без session ID',
-              d: 'Ревизия спецификации MCP 2026-07-28 убирает session ID — там каждый запрос самостоятельный. На версии 1 MCP Python SDK, которую использует курс, сессии и оба флага из урока работают как описано.',
+              t: 'Флаги',
+              d: '• stateless_http=True — для нескольких инстансов за load balancer; теряешь session ID и запросы сервер → клиент.\n• json_response=True — без стриминга, только финальный JSON.\nРазрабатываешь на stdio, деплой на HTTP → тестируй на том же транспорте, что в проде.',
             },
             {
-              t: 'Зачем разбираться во флагах',
-              d: 'stateless_http и json_response управляют фундаментальными сторонами поведения сервера. Понимать, когда и зачем их включать, особенно важно, если сервер будет масштабироваться или пойдёт в прод.',
-            },
-            {
-              t: 'When You Need Stateless HTTP — масштабирование',
-              d: 'Сервер стал популярным: сначала несколько клиентов на одном инстансе, потом тысячи — один инстанс не тянет. Типичное решение — horizontal scaling: несколько инстансов за load balancer.\nНо у клиента два отдельных канала: GET SSE для запросов сервер → клиент и POST для вызовов tools и ответов. Load balancer может отправить их на разные инстансы. Если tool использует Claude через sampling, сервер с POST должен координироваться с сервером, держащим GET SSE, — сложная координация между серверами.',
-            },
-            {
-              t: 'How Stateless HTTP Solves This — цена решения',
-              d: 'stateless_http=True убирает проблему координации, но с серьёзными потерями:\n• нет session ID — сервер не отличает клиентов;\n• нет запросов сервер → клиент — путь GET SSE недоступен;\n• нет sampling — нельзя использовать Claude и другие модели;\n• нет progress reports;\n• нет subscriptions — нельзя уведомлять об обновлении resources.\nПлюс один: инициализация не нужна — клиент шлёт запросы сразу, без handshake.',
-            },
-            {
-              t: 'Understanding JSON Response — что делает json_response',
-              d: 'json_response=True проще: отключает стриминг ответов на POST. Вместо нескольких SSE-сообщений во время работы tool приходит только финальный результат обычным JSON.\nБез стриминга: нет промежуточного progress, нет логов во время выполнения — только итоговый tool result.',
-            },
-            {
-              t: 'Polling vs SSE vs WebSocket',
-              d: 'Не из урока — дополнение по твоей просьбе.\n• Polling — клиент сам периодически шлёт HTTP-запросы «есть новое?». Просто и работает везде, но обновления приходят с задержкой, а пустые запросы тратят ресурсы.\n• SSE (Server-Sent Events) — один долгоживущий HTTP-ответ, по которому сервер стримит события клиенту. Только в одну сторону: сервер → клиент; клиент отвечает отдельными запросами. Именно это использует StreamableHTTP (GET SSE и стриминг ответов на POST).\n• WebSocket — постоянное двунаправленное соединение (после HTTP Upgrade): обе стороны шлют сообщения когда угодно. Среди стандартных транспортов MCP его нет — там stdio и Streamable HTTP.',
-            },
-            {
-              t: 'When to Use These Flags — когда включать',
-              d: 'Stateless HTTP: нужен horizontal scaling с load balancer; не нужно общение сервер → клиент; tools не используют sampling; хочется минимизировать накладные расходы на соединения.\nJSON response: стриминг не нужен; предпочитаешь простые HTTP-ответы без стриминга; интеграция с системами, которые ждут обычный JSON.',
-            },
-            {
-              t: 'Development vs Production — тестируй на боевом транспорте',
-              d: 'Если разрабатываешь локально на stdio, а деплоить будешь на HTTP — тестируй на том же транспорте, что в проде. Разница stateful и stateless может быть существенной, и лучше поймать проблемы при разработке, а не после деплоя.\nФлаги меняют работу сервера в корне — выбирай их по требованиям к масштабу и функциональности.',
+              t: 'Polling vs SSE vs WebSocket (дополнение по твоей просьбе)',
+              d: 'Polling — клиент периодически спрашивает; SSE — сервер стримит клиенту в одну сторону (это использует StreamableHTTP); WebSocket — двунаправленный канал, среди стандартных транспортов MCP его нет.',
             },
           ],
           check: [
-            { q: 'Why does horizontal scaling behind a load balancer cause problems for a stateful StreamableHTTP server?', a: 'The client\'s GET SSE connection and its POST requests may hit different instances, so e.g. sampling would require coordination between servers.' },
-            { q: 'What do you lose with stateless_http=True, and what do you gain?', a: 'Lose: session IDs, server-to-client requests, sampling, progress reports, subscriptions. Gain: no initialization handshake required.' },
-            { q: 'What does json_response=True change?', a: 'It disables streaming of POST responses — only the final tool result as plain JSON, no intermediate progress or logs.' },
-            { q: 'How do polling, SSE and WebSocket differ?', a: 'Polling: the client repeatedly asks the server for updates. SSE: one long-lived HTTP response streaming server→client only (used by StreamableHTTP). WebSocket: a persistent full-duplex connection where both sides send anytime (not a standard MCP transport).' },
-            { q: 'When should you use stateless HTTP?', a: 'When you need horizontal scaling with load balancers and don\'t need server-to-client communication or sampling.' },
-            { q: 'You develop locally on stdio but will deploy on HTTP. What should you do?', a: 'Test with the same transport (and flags) you\'ll use in production, since stateful and stateless behavior differ significantly.' },
+            { q: 'You develop on stdio but deploy on HTTP. What should you do?', a: 'Test on the same transport as production.' },
           ],
         },
       ],
