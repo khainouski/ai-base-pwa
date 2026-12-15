@@ -6055,6 +6055,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why should you name project files descriptively?', a: 'Claude uses file names to understand and retrieve the right information.' },
           ],
         },
+        {
+          lesson: 'Creating with artifacts',
+          points: [
+            {
+              t: 'Artifacts (артефакты)',
+              d: 'Результаты работы с Claude: документ, презентация, дизайн, дашборд, прототип. Открываются в отдельном окне рядом с чатом, а не теряются в тексте.\nClaude делает artifact, когда результат самостоятельный — его будут редактировать, переиспользовать, делиться. Можно попросить явно: «Create this as an artifact».\nВсё сохраняется во вкладке Artifacts: чат — где создаёшь, вкладка Artifacts — где живёт результат.',
+            },
+            {
+              t: 'Design, Slides, Docs',
+              d: '• Claude Design — визуальная работа: лендинги, one-pager, макеты, прототипы интерфейсов; можно подключить свой design system и править на холсте.\n• Claude Slides — презентации: план, текст и вёрстка слайдов; показ прямо в Claude или экспорт в PowerPoint, Google Slides, PDF.\n• Claude Docs — living documents (живые документы): пишете вместе, Claude объясняет решения в комментариях, коллеги редактируют одновременно. Графики из connected tools — снимок, а не live feed: для свежих данных попроси обновить.\nДоступны на всех планах, включая Free; в Team и Enterprise может отключить админ. Одно превращается в другое: «сделай из документа презентацию».',
+            },
+            {
+              t: 'Artifact vs file creation',
+              d: 'Кроме Design, Slides и Docs, Claude делает artifact из графика, схемы, интерактивной страницы или рабочего кода — на любом плане.\nFile creation — другое: скачиваемые Word, Excel, PowerPoint, PDF. Разница: artifact открывается и обновляется в Claude и делится ссылкой, а file creation отдаёт файл для других приложений.',
+            },
+            {
+              t: 'Три способа менять artifact',
+              d: '• Edit directly — править самому: текст, слайд, элементы на холсте. Опечатку быстрее исправить руками, чем описывать.\n• Comment for Claude — комментарий на конкретном месте, Claude правит там; в документе @-упоминание — и он объяснит, что изменил.\n• Just ask — попросить в чате, Claude покажет все изменения.\nClaude использует уже имеющийся контекст: файлы, разговор, знания проекта, connected tools.',
+            },
+            {
+              t: 'Sharing (доступ)',
+              d: 'Artifacts приватны, пока не поделишься. Design, Slides, Docs: по имени или email с правами view, comment или edit (у docs — view и edit), или ссылкой для всей организации. Делится только artifact — разговор остаётся приватным.\nPro и Max — приватно или всем по ссылке; Team и Enterprise — внешний доступ решает админ.\nExport: deck → .pptx, Google Slides, .pdf; design → .pptx, .pdf, .html; doc → Google Docs, .docx.',
+            },
+            {
+              t: 'Tips',
+              d: '• Проси результат, а не содержание: не «подведи итоги Q3», а «сделай из итогов Q3 одностраничник для руководства».\n• Будь конкретен в требованиях.\n• Опиши конечного пользователя: «для новых сотрудников» и «для инженеров» дают разное.\n• Лучшие artifacts — в конце разговора, когда Claude уже понял задачу.\n• Данные в графиках не обновляются сами — попроси обновить.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Design — как это выглядит?\n• Slides — как это показать?\n• Docs — как это написать вместе?\n• File creation — нужен файл для другого приложения?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Artifact — это готовый результат, который живёт отдельно от чата: его можно править, переиспользовать и отдавать коллегам ссылкой.',
+            },
+          ],
+          check: [
+            { q: 'When does Claude create an artifact?', a: 'When you ask for something that stands on its own — something you will edit, reuse, or share rather than read once — or when you ask explicitly.' },
+            { q: 'What is the difference between an artifact and file creation?', a: 'An artifact opens and updates in Claude and is shared by link; file creation produces a downloadable Word, Excel, PowerPoint, or PDF file.' },
+            { q: 'What are the three ways to change an artifact?', a: 'Edit it directly, comment for Claude, or just ask in the conversation.' },
+            { q: 'Do charts in Claude Docs update automatically from connected tools?', a: 'No — they are a snapshot; ask Claude to refresh them.' },
+            { q: 'When you share an artifact, is the conversation shared too?', a: 'No — only the artifact is shared; the conversation stays private.' },
+          ],
+        },
       ],
         lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
       { title: "Expanding Claude's reach", lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
