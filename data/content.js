@@ -10266,7 +10266,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
-      { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
+      { title: 'Customizing Claude Code', notes: [
+        {
+          lesson: 'The CLAUDE.md file',
+          points: [
+            {
+              t: 'CLAUDE.md',
+              d: 'Markdown-файл в корне проекта — постоянная память Claude Code о проекте. Читается автоматически в начале каждой сессии и добавляется к промпту. Как onboarding-скрипт для кодовой базы.\nБез него Claude каждый раз заново исследует код, зависимости и фичи и делает допущения.\nЕсли нет CLAUDE.md (и CLAUDE.local.md), но есть AGENTS.md — Claude Code по умолчанию читает его.',
+            },
+            {
+              t: 'Что в нём писать',
+              d: 'Стек, команды и стиль кода. Например: «Next.js 15, App Router, Tailwind, Drizzle»; «pnpm dev / pnpm test / pnpm lint»; «2 пробела, named exports, server actions вместо API routes».\nТогда на «создай React-компонент» Claude сразу возьмёт Tailwind и твои соглашения. Пример ближе к дому — CLAUDE.md этого приложения: «после добавления файла подними VERSION в sw.js».',
+            },
+            {
+              t: 'Уровни',
+              d: '• Project-level — в корне проекта, коммитится в git и общий для команды.\n• User-level — в твоей папке конфигурации, только для тебя и для всех проектов: личные предпочтения.',
+            },
+            {
+              t: 'Tips',
+              d: '• Сохраняй поправки: часто поправляешь Claude — попроси добавить правило в CLAUDE.md.\n• Ссылайся на документы через @: «See @README.md for the project overview». Импортированный файл грузится каждую сессию — импортируй только то, что нужно всегда.\n• Начни без CLAUDE.md: так видно, где реально приходится поправлять модель, и файл остаётся компактным. Готов — /init сгенерирует его.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Stack — На чём проект?\n• Commands — Как запустить, тестировать, линтить?\n• Style — Как здесь принято писать?\n• Corrections — Что я повторяю Claude снова и снова?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Хорошая сессия от плохой часто отличается контекстом. CLAUDE.md — короткая памятка для «нового коллеги»: только то, что ему действительно надо знать, и растёт по мере поправок.',
+            },
+          ],
+          check: [
+            { q: 'What does CLAUDE.md do?', a: 'It gives Claude Code persistent project memory: it is read automatically at the start of every session and appended to the prompt.' },
+            { q: 'What is the difference between project-level and user-level CLAUDE.md?', a: 'Project-level lives in the project root and is shared with the team; user-level lives in your config folder and applies to all your projects, just for you.' },
+            { q: 'When does Claude Code read AGENTS.md?', a: 'When there is no CLAUDE.md or CLAUDE.local.md in the working directory or above it.' },
+            { q: 'How do you reference another doc from CLAUDE.md, and what is the cost?', a: 'With @path (e.g. @README.md); the imported file is loaded every session, so import only what is always needed.' },
+            { q: 'Why start a project without a CLAUDE.md?', a: 'To see where you constantly have to correct the model, keeping the file compact; then run /init.' },
+          ],
+        },
+      ],
+        lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
     ],
   }),
