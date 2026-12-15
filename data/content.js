@@ -10456,7 +10456,23 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
-      { title: 'Quiz', lessons: ['Course quiz'] },
+      { title: 'Quiz', notes: [
+        {
+          lesson: 'Course quiz',
+          check: [
+            { q: 'What is Claude Code in one sentence?', a: 'An agentic coding tool that reads your codebase, edits files, runs commands and connects to external tools.' },
+            { q: 'Where can you run it?', a: 'Terminal, VS Code, JetBrains and the Claude Desktop app.' },
+            { q: 'What does the context window determine?', a: 'How much of the conversation, file contents and command output Claude can store and reference.' },
+            { q: 'Name the three permission behaviors.', a: 'Default behavior, auto-accept, and plan mode (Shift+Tab).' },
+            { q: 'What are the four steps of the daily workflow?', a: 'Explore, Plan, Code, Commit.' },
+            { q: 'What does CLAUDE.md give Claude Code?', a: 'Persistent memory about your project.' },
+            { q: 'Why does each subagent have its own context window?', a: 'So it can break a task down and run parts in parallel without consuming the main context.' },
+            { q: 'What is the cost of having many MCP servers configured?', a: 'Their tool definitions sit in the context window even when unused, leaving less context available.' },
+            { q: 'What makes hooks different from skills, subagents and CLAUDE.md?', a: 'Hooks are deterministic — they always run at their point in the lifecycle.' },
+          ],
+        },
+      ],
+        lessons: ['Course quiz'] },
     ],
   }),
   'cx-cc-action': stub('Claude Code in Action', 'Конспект курса Partner Academy.', {
