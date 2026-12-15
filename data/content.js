@@ -9525,7 +9525,53 @@ def fetch_doc(doc_id: str) -> str:
   'cx-mcp': stub('Introduction to Model Context Protocol', 'Конспект курса Partner Academy.', {
     share: { value: '5–10%', note: 'частично 2.1 и 2.4 (resources); isError и области .mcp.json в курсе не подтверждены' },
     curriculum: [
-      { title: 'Introduction', lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
+      { title: 'Introduction', notes: [
+        {
+          lesson: 'Introducing MCP',
+          points: [
+            {
+              t: 'MCP (Model Context Protocol)',
+              d: 'Слой связи, который даёт Claude контекст и tools без кучи скучного кода интеграций.\nСуть: определение и выполнение tools переезжает с твоего сервера на специализированные MCP servers.',
+            },
+            {
+              t: 'Архитектура',
+              d: 'MCP Client (твой сервер) ↔ MCP Servers.\nКаждый MCP Server — интерфейс к внешнему сервису и содержит tools, prompts и resources.',
+            },
+            {
+              t: 'Какую проблему решает',
+              d: 'Чат, где пользователь спрашивает Claude про свой GitHub: «Какие открытые PR во всех моих репозиториях?»\nУ GitHub огромный функционал (repos, PR, issues, projects…). Без MCP пришлось бы самому писать, тестировать и поддерживать множество tool schemas и функций.',
+            },
+            {
+              t: 'Как работает',
+              d: 'GitHub MCP Server уже оборачивает функционал GitHub в стандартный набор tools (например, get_repos()) и сам ходит в GitHub API.\nТвой сервер просто подключается к нему, а не пишет всё с нуля.',
+            },
+            {
+              t: 'Частые вопросы',
+              d: '• Кто пишет MCP servers? — Кто угодно; часто сами провайдеры делают официальные (например, AWS).\n• Чем отличается от прямого вызова API? — Tool schemas и функции уже написаны за тебя; с API пишешь их сам.\n• MCP = tool use? — Нет, они дополняют друг друга. MCP даёт готовые tools, tool use — то, как Claude их вызывает.',
+            },
+            {
+              t: 'Главное отличие',
+              d: 'MCP vs tool use — вопрос в том, кто делает работу:\n• Tool use — Claude вызывает tools.\n• MCP — эти tools уже кто-то реализовал за тебя.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• MCP Client — кто спрашивает? (твой сервер)\n• MCP Server — кто умеет? (обёртка над внешним сервисом)\n• Tool use — как Claude вызывает?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Вместо того чтобы самому поддерживать сложные интеграции, подключаешь готовый MCP server — он берёт тяжёлую работу на себя.',
+            },
+          ],
+          check: [
+            { q: 'What problem does MCP solve?', a: 'It removes the need to write, test and maintain lots of tool schemas and functions for an outside service yourself — an MCP server already provides them.' },
+            { q: 'What does an MCP server contain?', a: 'Tools, prompts and resources, exposed in a standardized way as an interface to an outside service.' },
+            { q: 'Who authors MCP servers?', a: 'Anyone; often service providers make official implementations (e.g. AWS).' },
+            { q: 'How is MCP different from calling an API directly?', a: 'With MCP the tool schemas and functions are already defined; calling an API directly means authoring them yourself.' },
+            { q: 'Is MCP the same as tool use?', a: 'No — they are complementary. MCP provides ready-made tools; tool use is how Claude actually calls them.' },
+          ],
+        },
+      ],
+        lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
       { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
       { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
