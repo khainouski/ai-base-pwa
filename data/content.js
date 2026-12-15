@@ -9877,6 +9877,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Name the four key benefits of MCP prompts.', a: 'Consistency, expertise, reusability, maintenance.' },
           ],
         },
+        {
+          lesson: 'Prompts in the client',
+          points: [
+            {
+              t: 'list_prompts()',
+              d: 'Получить все prompts сервера:\nasync def list_prompts(self) -> list[types.Prompt]:\n    result = await self.session().list_prompts()\n    return result.prompts',
+            },
+            {
+              t: 'get_prompt() и подстановка переменных',
+              d: 'async def get_prompt(self, prompt_name, args: dict[str, str]):\n    result = await self.session().get_prompt(prompt_name, args)\n    return result.messages\nargs становятся keyword arguments функции prompt. Пример: {"doc_id": "plan.md"} подставится в шаблон format_document.',
+            },
+            {
+              t: 'Проверка в CLI',
+              d: 'Набери / — prompts появятся как команды.\n• Выдели format стрелками и нажми пробел (не Enter!) — появится список документов.\n• Enter до выбора документа роняет приложение: сначала выдели документ, потом Enter.\nClaude получает инструкции + doc ID и сам через tools достаёт и обрабатывает документ.',
+            },
+            {
+              t: 'Как работают prompts',
+              d: '1. Написать и проверить prompt под задачи сервера.\n2. Определить его через @mcp.prompt.\n3. Клиент запрашивает prompt в любой момент.\n4. Аргументы клиента → keyword arguments функции.\n5. Функция возвращает готовые сообщения для модели.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Какие prompts есть? — list_prompts().\n• Получить готовый с подставленными значениями? — get_prompt(name, args).\n• В CLI: / → пробел → документ → Enter.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Prompts — переиспользуемые шаблоны с параметрами: структура инструкций всегда одинаковая, а переменные дают гибкость.',
+            },
+          ],
+          check: [
+            { q: 'Which client method lists all prompts from the server?', a: 'list_prompts() — returns result.prompts from session().list_prompts().' },
+            { q: 'What does get_prompt() return and how are variables filled in?', a: 'result.messages; the args dict is passed to the prompt function as keyword arguments and interpolated into the template.' },
+            { q: 'For the format prompt, what would the args dictionary look like?', a: '{"doc_id": "plan.md"}' },
+            { q: 'In the CLI, which key do you press after highlighting the format prompt?', a: 'Space (not Enter) to list documents; Enter only after a document is highlighted.' },
+            { q: 'Who fetches the document content after the prompt is sent?', a: 'Claude, using the available tools with the document ID from the prompt.' },
+          ],
+        },
       ],
         lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
