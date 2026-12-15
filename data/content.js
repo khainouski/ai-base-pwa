@@ -6535,471 +6535,180 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Introducing tool use',
           points: [
             {
-              t: 'Что такое tools',
-              d: 'Tools дают Claude доступ к информации из внешнего мира, за пределами того, что он выучил при обучении.\nПо умолчанию Claude знает только обучающие данные: нет текущих событий, real-time данных и внешних систем. Tool use — структурированный способ запросить и получить свежую информацию.',
-            },
-            {
-              t: 'The Problem Without Tools — проблема',
-              d: 'На вопрос «What\'s the weather in San Francisco, California?» Claude может ответить только «I\'m sorry, but I don\'t have access to up-to-date weather information.»\nПользователю досадно: с доступом к свежим данным Claude мог бы помочь.',
-            },
-            {
-              t: 'How Tool Use Works — поток из 4 шагов',
-              d: '1. Initial Request — ты шлёшь вопрос + инструкции, как получить доп. данные из внешних источников;\n2. Tool Request — Claude решает, что нужна информация, и просит конкретные данные;\n3. Data Retrieval — твой сервер выполняет код и достаёт данные из внешних API или БД;\n4. Final Response — ты отправляешь данные обратно, Claude отвечает, опираясь на вопрос и свежие данные.',
-            },
-            {
-              t: 'Weather Example in Practice — на примере погоды',
-              d: 'В промпт добавлены инструкции, как получить погоду. Claude понимает, что нужны текущие данные, и запрашивает погоду для конкретного города.\nТвой сервер вызывает weather API и возвращает данные; Claude объединяет их с вопросом и даёт точный актуальный ответ.\nВажно: инструмент выполняет твой код, а не Claude — Claude только просит.',
-            },
-            {
-              t: 'Key Benefits — что даёт',
-              d: '• Real-time Information — данные, которых не было при обучении;\n• External System Integration — БД, API, другие сервисы;\n• Dynamic Responses — ответы по самой свежей информации;\n• Structured Interaction — Claude точно знает, что ему нужно и как это попросить.',
-            },
-            {
-              t: 'Итог — от статичной базы к динамичному ассистенту',
-              d: 'Tool use превращает Claude из статичной базы знаний в ассистента, работающего с живыми данными: погода, котировки, запросы к базе — любая real-time информация для пользователей.',
+              t: 'Tool use',
+              d: 'Claude знает только обучающие данные — нет текущих событий и внешних систем. Tools дают доступ к ним.\nПоток: запрос + описания tools → Claude просит tool → твой сервер выполняет код (Claude только просит!) → результат обратно → финальный ответ.',
             },
           ],
           check: [
-            { q: 'Why can\'t Claude answer "What\'s the weather in San Francisco?" without tools?', a: 'It only knows its training data and has no access to current, real-time data or external systems.' },
-            { q: 'List the four steps of the tool use flow.', a: 'Initial request (question + instructions for getting data), tool request from Claude, data retrieval by your server, final response from Claude using the data.' },
-            { q: 'Who actually runs the code that fetches the weather data: Claude or your application?', a: 'Your application/server; Claude only requests the data it needs.' },
-            { q: 'Name the four key benefits of tool use from the lesson.', a: 'Real-time information, external system integration, dynamic responses, structured interaction.' },
+            { q: 'Who actually runs the code that fetches the data: Claude or your application?', a: 'Your application; Claude only requests the call.' },
+            { q: 'List the four steps of the tool use flow.', a: 'Request with tools, Claude\'s tool request, your server runs the tool, Claude\'s final response using the result.' },
           ],
         },
         {
           lesson: 'Project overview',
           points: [
             {
-              t: 'Проект — напоминания на будущие даты',
-              d: 'Учим Claude ставить напоминания. Звучит просто, но вскрывает несколько интересных проблем, которые решаются своими tools.\nЦель: сказать «Set a reminder for my doctor\'s appointment. It\'s a week from Thursday» и получить «OK, I will remind you.»',
-            },
-            {
-              t: 'Why This Is Challenging — три проблемы',
-              d: '• Limited time awareness — Claude может знать текущую дату, но не точное время;\n• Date calculation issues — Claude не всегда хорошо прибавляет время, особенно на много дней вперёд;\n• No reminder capability — встроенного механизма для напоминаний у Claude нет.\nКаждая проблема — разрыв между тем, что Claude умеет сам, и тем, что нужно. Его закрывают tools.',
-            },
-            {
-              t: 'Tools We Need — три инструмента',
-              d: '• Get the current date time — точные текущие дата и время;\n• Add duration to date time — надёжное сложение даты и длительности;\n• Set a reminder — реально поставить напоминание в системе.\nДелаем по одному, начиная с самого простого, — чтобы сначала понять, как работает tool calling. В итоге Claude сам комбинирует их для запросов вроде «remind me in a week».',
-            },
-            {
-              t: 'Ключевой принцип',
-              d: 'Если у модели есть ограничение — расширяй её возможности инструментами, а не пытайся обойти ограничение формулировками в промпте.',
+              t: 'Проект и принцип',
+              d: 'Напоминания на будущие даты: Claude не знает точного времени, ошибается в арифметике дат и не умеет ставить напоминания → три tools: текущее время, прибавить длительность, поставить напоминание.\nПринцип: ограничение модели закрывают tool-ом, а не формулировками в промпте.',
             },
           ],
           check: [
-            { q: 'What three limitations does the reminder project need to overcome?', a: 'Claude may not know the exact current time, isn\'t reliable at date arithmetic, and has no built-in way to set reminders.' },
-            { q: 'Which three tools does the project build?', a: 'Get the current date time, add duration to date time, set a reminder.' },
-            { q: 'Claude miscalculates "a week from Thursday". Should you fix this with more prompt instructions or with a tool?', a: 'With a tool (add duration to date time): extend the model\'s capabilities with tools rather than working around limitations in the prompt.' },
+            { q: 'Claude miscalculates "a week from Thursday". Prompt or tool?', a: 'A tool (add duration to date time) — extend capabilities with tools, not prompt workarounds.' },
           ],
         },
         {
           lesson: 'Tool functions',
           points: [
             {
-              t: 'Tool functions — зачем',
-              d: 'Чтобы дать Claude доступ к real-time информации или возможность выполнять действия, пишут tool functions — Python-функции, которые Claude может вызвать, когда ему нужны данные.\nВ проекте их три: текущие дата и время, сложение длительности с датой, установка напоминания. Начинаем с первой.',
+              t: 'Tool function',
+              d: 'Обычная функция, которую твой код запускает, когда Claude попросил. Описательные имена, проверка входов, понятные ошибки: «Location cannot be empty» → Claude повторит вызов с исправленными параметрами.',
             },
             {
-              t: 'What Are Tool Functions? — что это',
-              d: 'Обычная Python-функция, которая выполняется автоматически, когда Claude решил, что ему нужна доп. информация.\nНапример, на «What time is it?» Claude вызовет твой tool для даты и времени.\nВ примере урока — weather tool: проверяет входы и даёт понятные сообщения об ошибках.',
-            },
-            {
-              t: 'Best Practices for Tool Functions',
-              d: '• описательные имена — и у функции, и у параметров;\n• проверять входы — пустые или неверные параметры → raise;\n• понятные сообщения об ошибках — Claude их видит и может повторить вызов с исправленными параметрами.\nПример: ошибка «Location cannot be empty» → Claude вызовет функцию снова, уже с нормальным location.',
-              ref: '2.2',
-            },
-            {
-              t: 'Связь с экзаменом (не из урока, а из Exam Guide 2.2)',
-              d: 'Гайд развивает ту же мысль: ошибка инструмента должна быть структурированной (в MCP — isError, категория ошибки, можно ли повторять), чтобы агент понял, повторить вызов или менять подход.',
-              ref: '2.2',
-            },
-            {
-              t: 'Building Your First Tool Function — get_current_datetime',
-              d: 'def get_current_datetime(date_format="%Y-%m-%d %H:%M:%S"):\n    if not date_format:\n        raise ValueError("date_format cannot be empty")\n    return datetime.now().strftime(date_format)\nПараметр date_format позволяет Claude просить время в разных форматах; по умолчанию год-месяц-день час:минута:секунда.',
-            },
-            {
-              t: 'Проверка с разными форматами',
-              d: 'get_current_datetime() → «2024-01-15 14:30:25»\nget_current_datetime("%H:%M") → «14:30»\nПроверка на пустой date_format вряд ли сработает на практике, но показывает шаблон: валидировать входы и давать полезные ошибки, на которых Claude учится.',
-            },
-            {
-              t: 'Next Steps — дальше JSON schema',
-              d: 'Функция — только первый шаг. Дальше: написать JSON schema, описывающую функцию для Claude, и встроить её в чат.\nПодход с tool functions даёт Claude сильные возможности и держит код организованным.',
+              t: 'Структурированные ошибки (не из курса, Exam 2.2)',
+              d: 'Ошибка должна подсказать агенту, что делать:\n• 503, таймаут — transient, isRetryable: true → повторить (с backoff).\n• 400, неверный ввод — validation → исправить параметры, не повторять как есть.\n• 404 — не найдено: это ответ, а не сбой («заказа нет») → не повторять.\n• Нет прав — permission; нарушение правила — business → объяснить, эскалировать.\nОбщее «Operation failed» не даёт агенту выбрать. Пустой результат ≠ сбой доступа — различай их.',
             },
           ],
           check: [
-            { q: 'What is a tool function?', a: 'A plain Python function that your app runs automatically when Claude decides it needs extra information or an action.' },
-            { q: 'Why should a tool function raise clear error messages like "Location cannot be empty"?', a: 'Claude sees the error and may retry the call with corrected parameters.' },
-            { q: 'Name three best practices for writing tool functions.', a: 'Descriptive function and parameter names, input validation, meaningful error messages.' },
-            { q: 'After writing the Python function, what must you create so Claude can use it?', a: 'A JSON schema describing the function, then integrate it into the chat.' },
+            { q: 'Why should a tool function raise clear error messages?', a: 'Claude sees them and can retry with corrected parameters.' },
+            { q: 'Three tools fail with 400, 404 and 503. How should these be reported?', a: 'As structured tool errors: 400 — validation (fix input), 404 — not found (a valid answer, no retry), 503 — transient and retryable.' },
+            { q: 'An external source behind a tool is sometimes unavailable. Best error strategy?', a: 'Return a structured, retryable transient error (retry with backoff) and distinguish it from an empty result.' },
           ],
         },
         {
           lesson: 'Tool schemas',
           points: [
             {
-              t: 'Зачем JSON schema',
-              d: 'После функции нужна JSON schema: какие аргументы ждёт функция и как её использовать.\nЭто документация, которую читает Claude, чтобы понять, когда и как вызывать tool.',
+              t: 'Три части спецификации',
+              d: '• name — описательное ("get_weather").\n• description — 3–4 предложения: что делает, когда использовать, что возвращает + описание каждого аргумента. Главное, по чему Claude выбирает tool.\n• input_schema — JSON Schema аргументов.\nSchema удобно генерировать самим Claude по коду функции и документации.',
             },
             {
-              t: 'Understanding JSON Schema — что это',
-              d: 'JSON Schema — не изобретение AI: это давно распространённая спецификация валидации данных. AI-сообщество взяло её как удобный способ описать параметры функции и проверить данные.',
-            },
-            {
-              t: 'Три части спецификации tool',
-              d: '• name — понятное описательное имя (например, "get_weather");\n• description — что делает tool, когда его использовать и что возвращает;\n• input_schema — собственно JSON schema аргументов функции.',
-              ref: '2.1',
-            },
-            {
-              t: 'Writing Effective Descriptions — хорошее описание',
-              d: 'Description — главное, по чему Claude решает, когда вызывать функцию:\n• 3–4 предложения о том, что делает tool;\n• когда Claude стоит его использовать;\n• какие данные он возвращает;\n• подробное описание каждого аргумента.',
-              ref: '2.1',
-            },
-            {
-              t: 'The Easy Way to Generate Schemas — пусть пишет Claude',
-              d: 'Не писать schema с нуля:\n1. скопировать код функции;\n2. попросить Claude написать JSON schema для tool calling;\n3. приложить документацию Anthropic по tool use;\n4. Claude сгенерирует schema по best practices.\nПромпт: «Write a valid JSON schema spec for the purposes of tool calling for this function. Follow the best practices listed in the attached documentation.»',
-            },
-            {
-              t: 'Implementing the Schema in Code — schema в коде',
-              d: 'get_current_datetime_schema = { "name": "get_current_datetime", "description": "Returns the current date and time…", "input_schema": { "type": "object", "properties": { "date_format": { "type": "string", "description": "…strftime format codes.", "default": "%Y-%m-%d %H:%M:%S" } }, "required": [] } }\nШаблон имён: function_name и рядом function_name_schema — легко сопоставить schema с функцией.',
-            },
-            {
-              t: 'Adding Type Safety — ToolParam',
-              d: 'from anthropic.types import ToolParam\nget_current_datetime_schema = ToolParam({ … })\nДля работы не обязательно, но предотвращает ошибки типов при передаче schema в API и делает код надёжнее.',
+              t: 'Описания и границы (не из курса, Exam 2.1)',
+              d: '• Специальный tool проигрывает знакомым общим командам, если в description не сказано, чем он лучше и когда его брать.\n• Пересекающиеся описания путают модель → разделить или переименовать tools, прописать границы («для X, не для Y»).\n• Tool зависит от другого без нужды (всегда резолвит адрес, хотя ID уже есть) → убрать обязательный шаг: принимать ID напрямую.',
             },
           ],
           check: [
             { q: 'What are the three parts of a tool specification?', a: 'name, description and input_schema.' },
-            { q: 'What should a good tool description include?', a: '3–4 sentences: what the tool does, when to use it, what it returns, plus detailed descriptions of each argument.' },
-            { q: 'Claude keeps calling the wrong tool or not calling yours at all. What part of the spec should you improve first?', a: 'The description — Claude relies on it to decide when to use the tool.' },
-            { q: 'What naming pattern does the lesson suggest for schemas?', a: 'function_name for the function and function_name_schema for its schema.' },
-            { q: 'What does wrapping the schema in ToolParam give you?', a: 'Type checking that prevents type errors when passing the schema to the API; not required for functionality.' },
+            { q: 'Claude keeps calling the wrong tool. What do you improve first?', a: 'The description — what it does, when to use it versus similar tools, what it returns.' },
+            { q: 'A tool always calls another tool to resolve an address even when the caller has the property ID, and that call sometimes fails. Best fix?', a: 'Remove the mandatory dependency — let the tool accept the property ID directly.' },
           ],
         },
         {
           lesson: 'Handling message blocks',
           points: [
             {
-              t: 'Новая структура ответа — multi-block',
-              d: 'С tools ответ Claude устроен иначе: вместо одного текстового блока может прийти сообщение из нескольких блоков — текст и информация о вызове tool.',
-            },
-            {
-              t: 'Making Tool-Enabled API Calls — параметр tools',
-              d: 'client.messages.create(model=model, max_tokens=1000, messages=messages, tools=[get_current_datetime_schema])\nВопрос пользователя в примере: «What is the exact time, formatted as HH:MM:SS?»\ntools — список JSON schemas доступных функций, которые Claude может вызвать.',
-            },
-            {
-              t: 'Understanding Multi-Block Messages — из чего состоит',
-              d: 'Решив использовать tool, Claude возвращает assistant message с несколькими блоками в списке content:\n• Text Block — текст для человека: «I can help you find out the current time. Let me find that information for you»;\n• ToolUse Block — инструкции для твоего кода: какой tool вызвать и с какими параметрами.',
-            },
-            {
-              t: 'Что внутри ToolUse Block',
-              d: '• id — для отслеживания вызова;\n• name — имя функции (например, "get_current_datetime");\n• input — параметры в виде словаря;\n• type — "tool_use".',
-            },
-            {
-              t: 'Managing Conversation History — сохранить все блоки',
-              d: 'Claude не хранит историю — её ведёшь ты. С tools нужно сохранять content целиком, со всеми блоками:\nmessages.append({"role": "assistant", "content": response.content})\nТак в истории остаются и текст, и tool_use — это нужно для следующих вызовов API.',
-            },
-            {
-              t: 'The Complete Tool Usage Flow — пять шагов',
-              d: '1. Отправить user message вместе с tool schema;\n2. Получить assistant message с text block и tool use block;\n3. Достать данные о вызове и выполнить настоящую функцию;\n4. Отправить tool result обратно вместе со всей историей;\n5. Получить финальный ответ Claude.\nНа каждом шаге важна правильная структура сообщений, чтобы у Claude был полный контекст.',
-            },
-            {
-              t: 'Updating Helper Functions — обновить хелперы',
-              d: 'add_user_message() и add_assistant_message() пока умеют только один текстовый блок. Их нужно доработать под multi-block content с tool use блоками.\nБез этого не построить надёжное приложение с tools и правильным ходом диалога.',
+              t: 'Multi-block ответ',
+              d: 'tools=[schema, ...] в запросе. Ответ может содержать несколько блоков: text (для человека) и tool_use (id, name, input, type).\nВ историю сохранять content целиком — со всеми блоками: messages.append({"role": "assistant", "content": response.content}).',
             },
           ],
           check: [
-            { q: 'How do you make tools available to Claude in an API call?', a: 'Pass a tools parameter: a list of JSON schemas describing the functions.' },
-            { q: 'What blocks does a multi-block assistant message with tool use typically contain?', a: 'A text block (human-readable explanation) and a tool_use block (which tool to call with what input).' },
-            { q: 'What fields does a tool_use block include?', a: 'id, name, input (a dict of parameters) and type "tool_use".' },
-            { q: 'How should you append Claude\'s tool-use response to the conversation history, and why?', a: 'Append {"role": "assistant", "content": response.content} — the full content with all blocks, so the context is preserved for the next call.' },
+            { q: 'What fields does a tool_use block include?', a: 'id, name, input and type "tool_use".' },
+            { q: 'How should you append Claude\'s tool-use response to the history?', a: 'The full content with all blocks, as an assistant message.' },
           ],
         },
         {
           lesson: 'Sending tool results',
           points: [
             {
-              t: 'Отправить результат — завершить цикл',
-              d: 'Claude запросил tool — ты выполняешь функцию и отправляешь результат обратно. Так Claude получает запрошенную информацию, и tool use workflow завершается.',
-            },
-            {
-              t: 'Running the Tool Function — найти блок по type',
-              d: 'tool_use = next(b for b in response.content if b.type == "tool_use")\nИскать блок по типу, а не по позиции: Claude не всегда пишет текст перед tool use, и фиксированный индекс вроде response.content[1] может бросить IndexError.\ntool_use.input — словарь аргументов; функция ждёт keyword-аргументы, поэтому распаковка: get_current_datetime(**tool_use.input).',
-            },
-            {
-              t: 'Tool Result Block — что отправляем',
-              d: 'Результат отправляется блоком tool_result внутри user message. Свойства:\n• tool_use_id — должен совпадать с id блока tool_use, на который это ответ;\n• content — вывод функции, сериализованный в строку;\n• is_error — True, если произошла ошибка.',
-              ref: '2.2',
-            },
-            {
-              t: 'Handling Multiple Tool Calls — несколько вызовов',
-              d: 'Claude может запросить несколько tools в одном ответе: на «What\'s 10 + 10 and what\'s 30 + 30?» — два отдельных блока tool_use.\nУ каждого свой уникальный id, и в ответах их нужно сопоставить — так Claude поймёт, какой результат к какому запросу, даже если они пришли в другом порядке.',
-            },
-            {
-              t: 'Building the Follow-up Request — история + tool_result',
-              d: 'messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": tool_use.id, "content": "15:04:22", "is_error": False}]})\nВ истории теперь три сообщения: исходный user message → assistant с tool_use → user с tool_result.',
-            },
-            {
-              t: 'Making the Final Request — tools снова передать',
-              d: 'В follow-up запросе всё равно передаётся tools=[get_current_datetime_schema], даже если новый вызов не ожидается: без schema Claude не поймёт ссылки на tool в истории.\nClaude отвечает финальным сообщением, встраивая результат в естественный ответ — workflow завершён.',
+              t: 'tool_result',
+              d: 'Выполнить функцию (блок искать по type, а не по индексу) и вернуть в user message блок tool_result: tool_use_id (= id вызова), content (строка), is_error.\nНесколько tool_use в одном ответе → на каждый свой tool_result с его id; порядок не важен.\nВ follow-up снова передать tools — иначе Claude не поймёт ссылки на tool в истории.',
             },
           ],
           check: [
-            { q: 'Why find the tool_use block by type instead of using response.content[1]?', a: 'Claude doesn\'t always write a text block first, so a fixed index can raise an IndexError.' },
-            { q: 'How do you pass tool_use.input to a Python function that expects keyword arguments?', a: 'Unpack the dict: get_current_datetime(**tool_use.input).' },
-            { q: 'What are the properties of a tool_result block, and in which role\'s message does it go?', a: 'tool_use_id (matches the tool_use id), content (output as a string), is_error; it goes in a user message.' },
-            { q: 'Claude returns two tool_use blocks in one response. How does it know which result answers which call?', a: 'Each tool_result carries the tool_use_id of its call, so order doesn\'t matter.' },
-            { q: 'You don\'t expect another tool call in the follow-up request. Do you still pass tools?', a: 'Yes — Claude needs the schema to understand the tool references in the history.' },
+            { q: 'What are the properties of a tool_result block, and in which role\'s message does it go?', a: 'tool_use_id, content, is_error; in a user message.' },
+            { q: 'Claude returns two tool_use blocks. How does it match the results?', a: 'Each tool_result carries the tool_use_id of its call.' },
+            { q: 'You don\'t expect another tool call in the follow-up. Do you still pass tools?', a: 'Yes — Claude needs the schemas to understand the history.' },
           ],
         },
         {
           lesson: 'Multi-turn conversations with tools',
           points: [
             {
-              t: 'Несколько tools подряд на один вопрос',
-              d: 'Иногда для ответа Claude нужно вызвать несколько tools по очереди. «What day is 103 days from today?» — сначала узнать текущую дату, потом прибавить 103 дня.\nПолучается multi-turn: несколько запросов tools до финального ответа, и приложение должно обрабатывать это автоматически.',
-            },
-            {
-              t: 'The Multi-Turn Tool Pattern — как это выглядит',
-              d: '1. Пользователь: «What day is 103 days from today?»\n2. Claude: tool_use → get_current_datetime;\n3. Сервер вызывает функцию и возвращает результат;\n4. Claude понимает, что нужно ещё, и просит add_duration_to_datetime;\n5. Сервер вызывает и возвращает результат;\n6. Информации хватает — Claude даёт финальный ответ.',
-            },
-            {
-              t: 'Building a Conversation Loop — цикл',
-              d: 'run_conversation(messages): while True → response = chat(messages) → add_assistant_message → если Claude не просит tool — break → иначе tool_result_blocks = run_tools(response) и add_user_message → повтор.\nЦикл крутится, пока Claude запрашивает tools.\n(В уроке условие выхода пока псевдокод; не из урока, а из Exam Guide 1.1: проверяют stop_reason — "tool_use" значит продолжать, "end_turn" — выйти.)',
-              ref: '1.1',
-            },
-            {
-              t: 'Refactoring Helper Functions — подготовка',
-              d: 'До цикла нужно обновить хелперы, чтобы они правильно работали с сообщениями из нескольких блоков.',
-            },
-            {
-              t: 'Updating Message Handlers — add_user/assistant_message',
-              d: 'Раньше они ждали только текст. Теперь:\n"content": message.content if isinstance(message, Message) else message\n(Message из anthropic.types). Можно передать строку, список блоков или целый объект Message.',
-            },
-            {
-              t: 'Updating the Chat Function — tools и полный Message',
-              d: 'chat(messages, system=None, temperature=1.0, stop_sequences=[], tools=None): если tools переданы — params["tools"] = tools.\nВозвращает весь message, а не только текст, — чтобы сохранить все блоки, включая tool_use.',
-            },
-            {
-              t: 'Extracting Text from Messages — text_from_message',
-              d: 'def text_from_message(message):\n    return "\\n".join([block.text for block in message.content if block.type == "text"])\nСобирает все text-блоки сообщения — удобно, чтобы показать пользователю финальный ответ.',
-            },
-            {
-              t: 'Key Improvements — итог',
-              d: '• Flexible message handling — хелперы принимают разные форматы;\n• Tool support in chat — chat принимает и передаёт schemas;\n• Full message returns — целые Message, все блоки сохраняются;\n• Text extraction utility — простой способ достать читаемый текст.\nДальше — сам цикл, который автоматически обрабатывает сколько угодно вызовов tools.',
+              t: 'Несколько tools подряд',
+              d: '«What day is 103 days from today?» → get_current_datetime → результат → add_duration_to_datetime → результат → ответ. Приложение должно крутить это автоматически в цикле. chat() возвращает весь Message (все блоки), текст для пользователя — из text-блоков.',
             },
           ],
           check: [
-            { q: 'Why does "What day is 103 days from today?" need a multi-turn tool conversation?', a: 'Claude must first call get_current_datetime, then add_duration_to_datetime with that result, before answering.' },
-            { q: 'When does the conversation loop stop?', a: 'When Claude\'s response no longer asks for a tool (in the API: stop_reason is "end_turn" rather than "tool_use").' },
-            { q: 'Why should chat() now return the full Message instead of just text?', a: 'To preserve all content blocks, including tool_use blocks, for the history and tool execution.' },
-            { q: 'What does text_from_message do?', a: 'Joins the text of all text-type blocks in a message, for showing the final answer to the user.' },
+            { q: 'Why does "What day is 103 days from today?" need several tool turns?', a: 'Claude must get the current date first, then add 103 days with a second tool.' },
           ],
         },
         {
           lesson: 'Implementing multiple turns',
           points: [
             {
-              t: 'Цикл до финального ответа',
-              d: 'Диалог с tools — это цикл, который вызывает Claude, пока тот запрашивает tools. Перестал просить — значит, финальный ответ для пользователя готов.',
-              ref: '1.1',
+              t: 'Агентный цикл',
+              d: 'while True:\n  response = chat(messages, tools=...)\n  добавить response в историю\n  if response.stop_reason != "tool_use": break\n  выполнить все tool_use → tool_result-блоки → одним user message\nИсключение в tool → всё равно tool_result с "Error: ..." и is_error: True. Роутер run_tool по имени — новый tool без правки цикла.',
             },
             {
-              t: 'Detecting Tool Requests — stop_reason',
-              d: 'Хочет ли Claude вызвать tool, видно по полю stop_reason ответа: если нужен tool, там "tool_use".\nif response.stop_reason != "tool_use":\n    break  # Claude закончил, tools больше не нужны',
-              ref: '1.1',
+              t: 'Цикл на экзамене (не из курса, Exam 1.1)',
+              d: '• Продолжать — пока stop_reason == "tool_use"; "end_turn" — конец.\n• Не решать по тексту ответа («кажется, готово») и не опираться на произвольный лимит итераций как основной стоп — лимит только страховка.\n• Результаты tools добавлять в историю, чтобы следующий шаг на них опирался.',
             },
             {
-              t: 'The Conversation Loop — run_conversation',
-              d: 'while True:\n  response = chat(messages, tools=[get_current_datetime_schema])\n  add_assistant_message(messages, response); print(text_from_message(response))\n  if response.stop_reason != "tool_use": break\n  tool_results = run_tools(response); add_user_message(messages, tool_results)\nКрутится, пока Claude не даст финальный ответ без запроса tools.',
-              ref: '1.1',
+              t: 'tool_choice (не из курса, Exam 2.3)',
+              d: '• auto — Claude решает сам (по умолчанию).\n• any — обязан вызвать какой-то tool.\n• tool — обязан вызвать конкретный (так гарантируют structured output по схеме).\n• none — tools не вызывать.\nКаждому агенту — только нужные tools (4–5, а не 18): лишние ухудшают выбор.',
             },
             {
-              t: 'Handling Multiple Tool Calls — несколько tools в ответе',
-              d: 'В одном ответе может быть несколько tool_use блоков. run_tools отфильтровывает их:\ntool_requests = [block for block in message.content if block.type == "tool_use"]\nи обрабатывает каждый по отдельности.',
-            },
-            {
-              t: 'Tool Result Blocks — по результату на каждый вызов',
-              d: 'На каждый tool_use — свой tool_result, связь через совпадающий id:\n{"type": "tool_result", "tool_use_id": tool_request.id, "content": json.dumps(tool_output), "is_error": False}\nВывод функции сериализуется через json.dumps.',
-            },
-            {
-              t: 'Error Handling — ошибка тоже результат',
-              d: 'Вызов run_tool оборачивают в try/except. При исключении Claude всё равно получает tool_result:\n"content": f"Error: {e}", "is_error": True\nВсе блоки собираются в tool_result_blocks и возвращаются одним списком.',
-              ref: '2.2',
-            },
-            {
-              t: 'Scalable Tool Routing — run_tool',
-              d: 'Роутер по имени: if tool_name == "get_current_datetime": return get_current_datetime(**tool_input), elif … для других tools.\nНовый tool добавляется в роутер, а основная логика диалога не меняется.',
-            },
-            {
-              t: 'Complete Workflow — итог',
-              d: '1. user message + доступные tools → Claude;\n2. Claude отвечает текстом и/или запросами tools;\n3. выполнить все запрошенные tools, собрать result-блоки;\n4. отправить их как user message;\n5. повторять до финального ответа.\nИстория хранит весь контекст, и Claude строит ответ на предыдущих результатах tools.',
+              t: 'Как запомнить',
+              d: '• tool_use — выполнить и продолжить; end_turn — стоп.\n• Ошибка tool — tool_result с is_error.\n• Нужен JSON по схеме — tool_choice на конкретный tool.',
             },
           ],
           check: [
-            { q: 'Which response field tells you Claude wants to call a tool, and what value does it have?', a: 'stop_reason, set to "tool_use".' },
-            { q: 'When does run_conversation exit its loop?', a: 'When response.stop_reason is not "tool_use" — Claude has given a final answer.' },
-            { q: 'Claude returns two tool_use blocks in one response. How many tool_result blocks do you send, and how are they linked?', a: 'Two — one per tool_use, each with the matching tool_use_id, sent together in one user message.' },
-            { q: 'A tool raises an exception. What do you send back to Claude?', a: 'Still a tool_result for that tool_use_id, with content like "Error: …" and is_error: True.' },
-            { q: 'How does run_tool make it easy to add new tools?', a: 'It routes by tool name to the implementation; new tools are added there without touching the conversation loop.' },
+            { q: 'Which response field tells you Claude wants a tool, and what value does it have?', a: 'stop_reason, "tool_use".' },
+            { q: 'A tool raises an exception. What do you send back?', a: 'A tool_result for that tool_use_id with the error text and is_error: true.' },
+            { q: 'Why not stop the agent loop when the text says "done" or after a fixed number of iterations?', a: 'Termination should follow stop_reason ("end_turn"); text parsing is unreliable and an iteration cap is only a safety net.' },
+            { q: 'How do you force Claude to return output matching a specific schema?', a: 'Define a tool with that input schema and set tool_choice to that tool.' },
+            { q: 'Four agents share 18 tools and keep calling irrelevant ones. Fix?', a: 'Give each agent only the 4–5 tools its role needs.' },
           ],
         },
         {
           lesson: 'Using multiple tools',
           points: [
             {
-              t: 'Новые tools — по простому шаблону',
-              d: 'Когда базовая инфраструктура для tools готова, добавлять новые просто — по одному и тому же шаблону.',
+              t: 'Добавить tool — 4 шага',
+              d: 'Функция → schema → schema в список tools → case в run_tool. «Reminder 177 days after Jan 1st, 2050» → add_duration_to_datetime (June 27, 2050) → set_reminder.',
             },
             {
-              t: 'The Tools We\'re Adding — три инструмента',
-              d: '• Get current date time — Claude нужно знать текущие дату и время;\n• Add duration to date time — Claude ошибается в сложении дат;\n• Set a reminder — способ поставить напоминание.\nФункции add_duration_to_datetime и set_reminder и их schemas уже даны — большая часть работы сделана.',
-            },
-            {
-              t: 'Adding Tools to the Conversation — список tools',
-              d: 'В run_conversation передать все три schemas:\nresponse = chat(messages, tools=[get_current_datetime_schema, add_duration_to_datetime_schema, set_reminder_schema])\nТак Claude знает обо всех доступных инструментах.',
-            },
-            {
-              t: 'Updating the Tool Router — run_tool',
-              d: 'Для каждого нового tool — свой elif: tool_name == "add_duration_to_datetime" → add_duration_to_datetime(**tool_input), "set_reminder" → set_reminder(**tool_input).\nШаблон: проверить имя, вызвать функцию с input, вернуть результат.',
-            },
-            {
-              t: 'Testing Multiple Tool Usage — проверка',
-              d: 'Запрос: «Set a reminder for my doctors appointment. Its 177 days after Jan 1st, 2050.»\nClaude должен сначала посчитать дату (add_duration_to_datetime), потом поставить напоминание (set_reminder).\nClaude объясняет, что сделает, и вызывает tools по очереди: дата — June 27, 2050, на неё ставится напоминание.',
-            },
-            {
-              t: 'Understanding the Message Flow — история',
-              d: 'В истории: user message с запросом → assistant message с text и tool_use блоками → сообщения с tool results → следующие assistant messages.\nВидно, что в одном сообщении Claude совмещает поясняющий текст и запрос tool.',
-            },
-            {
-              t: 'The Simple Pattern for Adding Tools — 4 шага',
-              d: '1. Написать функцию tool;\n2. Описать schema;\n3. Добавить schema в список tools в run_conversation;\n4. Добавить case в run_tool.\nМодульный подход: возможности растут без перестройки существующего кода.',
+              t: 'Гонки между tools (не из курса, Exam 2.1)',
+              d: 'get_availability → book_appointment: 15% бронирований падают, слот заняли между вызовами. Решение — убрать разрыв: атомарная операция (забронировать с проверкой в одном вызове или hold слота), а не повторы.',
             },
           ],
           check: [
-            { q: 'What four steps add a new tool to an existing tool-handling setup?', a: 'Write the function, define its schema, add the schema to the tools list in run_conversation, add a case in run_tool.' },
-            { q: 'For "Set a reminder… 177 days after Jan 1st, 2050", which tools does Claude call and in what order?', a: 'add_duration_to_datetime to compute June 27, 2050, then set_reminder for that date.' },
-            { q: 'Can a single assistant message contain both explanatory text and a tool request?', a: 'Yes — it can hold a text block and tool_use blocks together.' },
+            { q: 'What four steps add a new tool?', a: 'Write the function, define its schema, add it to the tools list, add a case in run_tool.' },
+            { q: '15% of bookings fail because the slot was taken between get_availability and book_appointment. Best design?', a: 'Make check-and-book atomic (or hold the slot) instead of retrying.' },
           ],
         },
         {
           lesson: 'Fine grained tool calling',
           points: [
             {
-              t: 'Tool use + streaming',
-              d: 'Если совместить tool use со streaming, аргументы tool приходят в реальном времени, пока Claude их генерирует. Интерфейс отзывчивее, но есть важные детали того, как это устроено.',
-              off: true,
-            },
-            {
-              t: 'Basic Tool Streaming — InputJsonEvent',
-              d: 'Кроме знакомых событий вроде ContentBlockDelta для tool use приходит InputJsonEvent (chunk.type == "input_json"):\n• partial_json — кусок JSON с частью аргументов;\n• snapshot — аргументы, полученные на данный момент, уже разобранные в Python-словарь.',
-              off: true,
-            },
-            {
-              t: 'How JSON Validation Works — буферизация',
-              d: 'API не шлёт каждый кусок сразу: он буферизует и валидирует.\nЖдёт, пока целиком готова пара ключ–значение верхнего уровня (например, весь "abstract"), проверяет её по schema и отправляет все куски разом; потом то же для "meta".\nПоэтому даже со streaming видны паузы, а потом всплески текста.',
-              off: true,
-            },
-            {
-              t: 'Fine-Grained Tool Calling — что делает',
-              d: 'Одно главное: отключает валидацию JSON на стороне API. Итог:\n• куски приходят, как только Claude их сгенерировал;\n• нет задержек между ключами верхнего уровня;\n• обычное поведение streaming;\n• критично: валидации нет — невалидный JSON обрабатывает твой код.\nВключается на tool: {**save_article_schema, "eager_input_streaming": True}. Например, word_count придёт раньше, не дожидаясь всего объекта meta.',
-              off: true,
-            },
-            {
-              t: 'Handling Invalid JSON — обработать ошибки',
-              d: 'Claude может выдать невалидное, например "word_count": undefined. client.messages.stream разбирает куски на лету и на таком бросает ValueError — весь цикл оборачивают в try/except ValueError и с неполными аргументами tool не запускают.\nБез fine-grained валидация API поймала бы ошибку и, возможно, обернула бы значение в строку — что может не совпасть с твоей schema.',
-              off: true,
-            },
-            {
-              t: 'When to Use — когда включать',
-              d: '• нужно показывать пользователю прогресс генерации аргументов;\n• хочется как можно раньше начать обработку частичных результатов;\n• задержки буферизации портят UX;\n• готов написать надёжную обработку ошибок JSON.\nДля большинства приложений хватает поведения по умолчанию с валидацией.',
-              off: true,
+              t: 'Fine-grained tool calling',
+              d: 'При streaming аргументы tool приходят рывками: API буферизует и валидирует каждую пару ключ–значение. "eager_input_streaming": True отключает валидацию — куски идут сразу, но невалидный JSON обрабатывает твой код. Streaming — Out-of-Scope экзамена.',
             },
           ],
-          check: [
-            { q: 'What two properties does an InputJsonEvent carry?', a: 'partial_json (a raw JSON chunk of the arguments) and snapshot (the arguments so far, parsed into a dict).' },
-            { q: 'Why do tool arguments arrive in bursts even with streaming enabled?', a: 'The API buffers chunks until a full top-level key-value pair is complete and validated against the schema, then sends them at once.' },
-            { q: 'What does fine-grained tool calling change, and how do you enable it?', a: 'It disables API-side JSON validation so chunks arrive immediately; set "eager_input_streaming": True on the tool.' },
-            { q: 'With fine-grained tool calling, Claude emits "word_count": undefined. What should your code do?', a: 'Catch the ValueError raised while streaming and not run the tool with the incomplete/invalid arguments.' },
-          ],
+          check: [],
         },
         {
           lesson: 'The text edit tool',
           points: [
             {
-              t: 'Важное примечание — версии tool',
-              d: 'Строки версий tool для всех моделей — на странице документации: platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.',
-            },
-            {
-              t: 'Встроенный text editor tool',
-              d: 'У Claude есть один встроенный tool, который не нужно создавать с нуля, — text editor. Он даёт Claude работать с файлами и папками, как в обычном текстовом редакторе.',
-            },
-            {
-              t: 'What the Text Editor Tool Can Do — возможности',
-              d: '• смотреть содержимое файла или папки;\n• смотреть диапазон строк файла;\n• заменять текст в файле;\n• создавать файлы;\n• вставлять текст в нужную строку.\nПо сути, Claude сразу может работать как software engineer.',
-            },
-            {
-              t: 'Implementation Requirements — реализация твоя',
-              d: 'Путаница: schema встроена в Claude, но реализацию пишешь ты. Claude знает, как попросить операцию с файлом, а код, который её выполняет, — твой.\nУ обычных tools ты пишешь и schema, и функцию; у text editor schema даёт Claude, а функции для создания файлов, чтения папок, замены текста и т.д. — ты.',
-            },
-            {
-              t: 'Schema Versions — короткая заглушка',
-              d: 'В запрос всё равно передаётся маленький stub schema; он зависит от модели:\n• claude-3*: {"type": "text_editor_20250124", "name": "str_replace_editor"};\n• новые: {"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}.\nClaude сам разворачивает его в полную спецификацию tool.',
-            },
-            {
-              t: 'Practical Example — на примере',
-              d: '«Open the ./main.py file and summarize its contents» → Claude смотрит файл через tool, читает и делает summary.\n«…write out a function to calculate pi to the 5th digit. Then create a ./test.py file…» → смотрит main.py, заменяет содержимое новой реализацией и создаёт test.py с unit-тестами.',
-            },
-            {
-              t: 'Why Use the Text Editor Tool? — зачем',
-              d: 'Полезен, когда:\n• приложению нужно программно редактировать файлы;\n• нет полноценного редактора кода;\n• хочется встроить редактирование файлов в своё приложение на Claude.\nПо сути, повторяет многое из AI-редактора кода внутри твоего приложения — с полным контролем над тем, как Claude работает с файловой системой.',
+              t: 'Text editor tool',
+              d: 'Встроенный tool для файлов: смотреть файл/папку и диапазон строк, заменять, создавать, вставлять. Schema встроена (в запрос — короткий stub с версией по модели), а реализацию операций пишешь ты.',
             },
           ],
           check: [
-            { q: 'The text editor tool is built into Claude. What do you still have to write yourself?', a: 'The implementation — the code that actually views, creates, replaces and inserts in files; Claude only supplies the schema knowledge and the requests.' },
-            { q: 'What do you pass in the tools list to enable the text editor tool?', a: 'A small schema stub with a type (e.g. "text_editor_20250728") and name (e.g. "str_replace_based_edit_tool"); Claude expands it into the full spec. The exact version depends on the model.' },
-            { q: 'Name the operations the text editor tool supports.', a: 'View a file or directory, view a line range, replace text, create a file, insert text at a line.' },
-            { q: 'When is the text editor tool useful compared to an AI code editor?', a: 'When your application must edit files programmatically, there\'s no full code editor, or you want file editing built into your own Claude app.' },
+            { q: 'The text editor tool is built in. What do you still write yourself?', a: 'The implementation of the file operations.' },
           ],
         },
         {
           lesson: 'The web search tool',
           points: [
             {
-              t: 'Важное примечание — включён по умолчанию',
-              d: 'Web search включён для организации, если администратор не отключил его в Claude Console.',
-            },
-            {
-              t: 'Встроенный web search tool — реализация не нужна',
-              d: 'Claude сам ищет в интернете актуальную или специальную информацию для ответа.\nВ отличие от других tools реализацию писать не надо: весь поиск Claude делает автоматически, нужна только простая schema.',
-            },
-            {
-              t: 'Setting Up the Web Search Tool — schema',
-              d: '{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}\ntype и name обязательны, max_uses — нет.\nmax_uses ограничивает число поисков за один ход: Claude может искать повторно по первым результатам, и лимит не даёт делать лишние вызовы. Один поиск возвращает несколько результатов.',
-            },
-            {
-              t: 'How the Response Works — блоки ответа',
-              d: '• Text blocks — пояснения Claude;\n• ServerToolUseBlock — точный поисковый запрос;\n• WebSearchToolResultBlock — результаты поиска;\n• WebSearchResultBlock — отдельный результат: заголовок и URL;\n• Citation blocks — текст, подтверждающий утверждения Claude.\nВидно, что именно Claude искал, какие источники нашёл, и цитаты с URL источников.',
-            },
-            {
-              t: 'Restricting Search Domains — allowed_domains',
-              d: 'Необязательное поле ограничивает поиск доменами: "allowed_domains": ["nih.gov"].\nПолезно, когда нужны надёжные источники: для медицинских советов или упражнений — PubMed (nih.gov), доказательная информация вместо случайных блогов.',
-            },
-            {
-              t: 'Rendering Search Results — как показать в UI',
-              d: '• text blocks — обычный контент;\n• web search results — список источников сверху;\n• citations — inline рядом с текстом: домен, заголовок страницы, URL и цитата.\nПользователь видит, как Claude пришёл к ответу и откуда какая информация, — это прозрачность и доверие.',
-              ref: '5.6',
-            },
-            {
-              t: 'Practical Usage — когда использовать',
-              d: '• текущие события и свежие новости;\n• специальная информация, которой нет в обучающих данных;\n• проверка фактов и поиск авторитетных источников;\n• исследования, где нужны свежие данные.\nДостаточно добавить schema в tools — Claude сам решит, когда поиск поможет.',
+              t: 'Web search tool',
+              d: 'Встроенный, реализация не нужна: {"type": "web_search_20250305", "name": "web_search", "max_uses": 5}. max_uses — предел поисков за ход. allowed_domains — только надёжные источники (например, ["nih.gov"]). В ответе — блоки с запросом, результатами и citations (домен, заголовок, URL, цитата).',
             },
           ],
           check: [
-            { q: 'How does the web search tool differ from custom tools and the text editor tool in terms of implementation?', a: 'You write no implementation: Anthropic runs the search; you only add a schema with type and name.' },
-            { q: 'What does max_uses control in the web search schema?', a: 'The maximum number of searches Claude can perform in a single turn, preventing excessive follow-up searches.' },
-            { q: 'You want medical answers only from evidence-based sources. Which schema field do you use?', a: 'allowed_domains, e.g. ["nih.gov"].' },
-            { q: 'Which response block shows the exact query Claude searched for, and which holds the results?', a: 'ServerToolUseBlock shows the query; WebSearchToolResultBlock holds the results (with WebSearchResultBlock items).' },
-            { q: 'How does the lesson suggest rendering citations?', a: 'Inline with the text, showing the source domain, page title, URL and quoted text.' },
+            { q: 'You want medical answers only from evidence-based sources. Which field?', a: 'allowed_domains, e.g. ["nih.gov"].' },
+            { q: 'What does max_uses control?', a: 'The maximum number of searches in one turn.' },
           ],
         },
         {
