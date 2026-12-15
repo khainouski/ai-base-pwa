@@ -10105,6 +10105,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Which option gives you new features first?', a: 'The terminal.' },
           ],
         },
+        {
+          lesson: 'Your first prompt',
+          points: [
+            {
+              t: 'Выбор режима — Shift + Tab',
+              d: 'С Claude Code говоришь как с любым ассистентом, но сначала выбираешь, сколько контроля оставить. Терминальные сессии стартуют в auto mode; Shift + Tab переключает режимы: Manual, Accept edits, Auto и Plan.\nПравильного выбора нет — какой тебе комфортнее.',
+            },
+            {
+              t: 'Plan Mode',
+              d: 'Claude читает файлы и запускает команды, чтобы изучить код и вариант реализации, но не правит исходники. По ходу задаёт уточняющие вопросы и возвращает подробный план, который потом может выполнить.\nПодходит для сложных многошаговых изменений и безопасного code review.',
+            },
+            {
+              t: 'Пример: dark mode toggle',
+              d: 'Корень проекта → claude → Shift + Tab до «plan mode on» → промпт: «нужен dark mode во всём приложении, переключатель в шапке, подбери контрастный цвет под мою светлую тему» → проверить план → принять → Claude работает (в зависимости от режима может спрашивать) → в конце видно, что и почему он сделал.',
+            },
+            {
+              t: 'Проверь план',
+              d: 'Перед тем как принять план, проверь: упоминает ли он те файлы, которые ты ожидал? Если нет — скажи Claude, что он упустил, и прочитай новый план.',
+            },
+            {
+              t: 'Как запомнить',
+              d: 'Shift + Tab → Plan → проверить файлы в плане → принять → проверить результат.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Чем подробнее промпт, тем лучше результат. Для сложного — сначала Plan Mode: пусть Claude разберётся в деталях до того, как писать код.',
+            },
+          ],
+          check: [
+            { q: 'Which key cycles between permission modes?', a: 'Shift + Tab.' },
+            { q: 'What does Plan Mode do?', a: 'Reads files and runs shell commands to analyze the codebase, asks clarifying questions, and returns a detailed plan — without editing your source files.' },
+            { q: 'What should you check before accepting a plan?', a: 'Whether it names the files you expected; if not, tell Claude what it missed and review the new plan.' },
+            { q: 'Which mode do terminal sessions start in by default?', a: 'Auto mode.' },
+          ],
+        },
       ],
         lessons: ['Installing Claude Code', 'Your first prompt'] },
       { title: 'Daily workflows', lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
