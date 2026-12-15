@@ -9653,6 +9653,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Name three benefits of the SDK approach.', a: 'No manual JSON schemas, automatic validation from type hints, automatic tool registration via decorators (also: clear parameter descriptions, natural Python exceptions).' },
           ],
         },
+        {
+          lesson: 'The server inspector',
+          points: [
+            {
+              t: 'MCP Inspector (инспектор)',
+              d: 'Встроенный в Python SDK инструмент в браузере: тестировать и отлаживать сервер в реальном времени, без подключения к полноценному приложению.',
+            },
+            {
+              t: 'Как запустить',
+              d: 'Активируй Python-окружение (см. README); нужен Node.js 22.19+.\n• mcp dev mcp_server.py — нужен uv.\n• Без uv: npx @modelcontextprotocol/inspector mcp run mcp_server.py\nОткроется локальный URL http://127.0.0.1:6274… — если не открылся сам, скопируй полный URL в браузер.',
+            },
+            {
+              t: 'Интерфейс (версия 2)',
+              d: 'В видео версия 1, она выглядит иначе.\n• Переключатель на карточке сервера — подключиться (Disconnected → Connected).\n• После подключения — вкладки Tools, Prompts, Resources.\n• Панель списка и тестирования tools.',
+            },
+            {
+              t: 'Тестирование tool',
+              d: 'Tools → выбрать read_doc_contents → ввести ID (например, "deposition.md") → Execute Tool → проверить статус и вернувшиеся данные.',
+            },
+            {
+              t: 'Цепочки вызовов',
+              d: 'Inspector сохраняет состояние сервера между вызовами: сделал edit_document → сразу read_doc_contents → видишь, применилась ли правка.',
+            },
+            {
+              t: 'Зачем в разработке',
+              d: '• Быстро дорабатывать tools.\n• Проверять граничные случаи и ошибки.\n• Проверять взаимодействие tools и состояние.\n• Отлаживать в реальном времени.\nВместо отдельных тестовых скриптов или полного приложения.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Проверить сервер без приложения? — mcp dev mcp_server.py.\n• Нет uv? — npx @modelcontextprotocol/inspector.\n• Не видно вкладок? — сначала включи переключатель (Connected).',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Inspector даёт мгновенную обратную связь: написал tool — сразу проверил в браузере.',
+            },
+          ],
+          check: [
+            { q: 'What is the easiest way to test MCP tools before connecting a full application?', a: 'Use the built-in MCP Inspector: mcp dev mcp_server.py.' },
+            { q: 'What do you run if you set up without uv?', a: 'npx @modelcontextprotocol/inspector mcp run mcp_server.py' },
+            { q: 'What must you do before the Tools, Prompts and Resources tabs appear?', a: 'Turn on the switch on the server card to connect (Disconnected → Connected).' },
+            { q: 'How do you test the read_doc_contents tool?', a: 'Open Tools, select it, enter a document ID, click Execute Tool and check the status and output.' },
+            { q: 'Does the inspector keep server state between tool calls?', a: 'Yes — edits persist, so you can edit and then read to verify the change.' },
+          ],
+        },
       ],
         lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
       { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
