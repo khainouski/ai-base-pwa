@@ -5960,6 +5960,50 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What are the four steps of a simple eval?', a: 'Gather examples, create test prompts, compare outputs, refine your approach.' },
           ],
         },
+        {
+          lesson: "How you'll work with Claude on your desktop",
+          points: [
+            {
+              t: 'Три формы работы (shapes of work)',
+              d: '• Turn by turn (пошагово) — вы с Claude обмениваетесь репликами: спросил, ответил, поправил. Мышление — в самом диалоге.\n• Handing work off (передать работу) — описываешь результат, Claude сам планирует, делает и возвращает готовое.\n• Building software (разработка) — Claude Code работает прямо в кодовой базе: читает, пишет, тестирует, запускает команды.\nГлавный навык урока — понять, какая форма у задачи, ещё до начала.',
+            },
+            {
+              t: 'Где это в приложении',
+              d: 'Если в поле сообщения есть «Chat» и «Cowork» — пошаговая работа в Chat, передача работы в Cowork. Если нет (new Claude experience на Pro, Max, Ultra) — обе формы в любом разговоре, работу передаёшь описанием задачи. В Team и Enterprise решает организация. Разработка — во вкладке Code.\nПередача работы требует платного плана; локальные папки, встроенный браузер и computer use — открытого desktop-приложения.',
+            },
+            {
+              t: 'Turn by turn → Chat',
+              d: 'Когда: каждый ответ меняет следующий вопрос; важно твоё суждение на каждом шаге; задача быстрая. Например, скриншот незнакомого дашборда и «что значат эти метрики?».\nВ desktop-приложении: Quick entry (двойное нажатие Option на Mac), скриншоты и общий доступ к окну, диктовка, desktop connectors.',
+            },
+            {
+              t: 'Handing work off → Cowork',
+              d: 'Когда: много шагов подряд; на выходе готовые файлы в нужной папке; работа охватывает разные инструменты; нужно по расписанию или пока ты занят другим. Например, найти в 50+ документах нужные и сделать сводную записку.\nКонтроль остаётся у тебя: Claude уточняет задачу, показывает план, можно следить и поправлять; важные действия (отправить письмо, поделиться файлом) — после твоего подтверждения.',
+            },
+            {
+              t: 'Что умеет Cowork',
+              d: '• Local folder access — читает папку и сохраняет готовое туда же (Chat отдаёт файлы только как загрузки).\n• Scheduled tasks — задачи по расписанию; выполняются удалённо, даже когда компьютер спит.\n• Subagents — большая задача делится между параллельными фоновыми исполнителями со своим контекстом.\n• Projects — рабочее пространство с файлами, инструкциями и памятью.\n• Browser use (Claude in Chrome) и Computer use — работа с сайтами и самим компьютером, с запросом разрешения.\n• Plugins — готовые наборы skills, connectors и агентов под роль (sales, finance, legal).',
+            },
+            {
+              t: 'Building software → Code tab',
+              d: 'Полноценная среда разработки: visual diffs, встроенный терминал, git для отката.\n• Где работать: Local (папка на компьютере, dev-сервер) или Cloud (GitHub-репозиторий; сессия продолжается, даже если закрыть приложение).\n• Сколько свободы: Manually approve (подтверждаешь каждое изменение), Accept edits (правки файлов применяются сами), Plan (сначала план).',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Спросить, обсудить, набросать — Chat.\n• Отдать многошаговую задачу с готовым результатом — Cowork.\n• Писать и запускать код — Code tab.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Сначала понимаешь, какая форма у работы, — вкладка следует из этого. Многошаговую задачу лучше отдать целиком, а не скармливать вопрос за вопросом.',
+            },
+          ],
+          check: [
+            { q: 'What are the three shapes of work with Claude on the desktop?', a: 'Working turn by turn, handing work off, and building software with Claude Code.' },
+            { q: 'When should you hand work off instead of working turn by turn?', a: 'When the task has several sequential steps, ends in finished files where you need them, spans your tools, or should run on a schedule or while you do something else.' },
+            { q: 'What is the concrete difference between Cowork and Chat regarding files?', a: 'Cowork reads a local folder and saves finished work back into it; Chat hands finished files back as downloads.' },
+            { q: 'Do scheduled tasks run when your computer is asleep?', a: 'Yes, they run remotely; but tasks that use local files need the desktop app open.' },
+            { q: 'What are the Local and Cloud options in Claude Code?', a: 'Local works with a folder on your computer; Cloud works on a connected GitHub repository in a cloud environment and continues even if you close the app.' },
+          ],
+        },
       ],
         lessons: ['What is Claude?', 'Your first conversation with Claude', 'Getting better results', "How you'll work with Claude on your desktop"] },
       { title: 'Organizing your work and knowledge', lessons: ['Introduction to projects', 'Creating with artifacts', 'Working with skills'] },
