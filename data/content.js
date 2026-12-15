@@ -5782,7 +5782,40 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['A closer look at Diligence'] },
-      { title: 'Conclusion & certificate', lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
+      { title: 'Conclusion & certificate', notes: [
+        {
+          lesson: 'Conclusion',
+          points: [
+            {
+              t: 'Итог: 4D',
+              d: '• Delegation — наша экспертиза и суждение остаются основой работы с AI.\n• Description — ясное общение, которое связывает наши намерения и возможности AI.\n• Discernment — вдумчивая критическая оценка результатов с учётом ограничений системы.\n• Diligence — подотчётность, прозрачность и ответственность в работе с AI.',
+            },
+            {
+              t: 'Как это работает',
+              d: '4D применяются во всех трёх способах работы с AI — Automation, Augmentation и Agency. Fluency развивается практикой, а не приходит за один день: каждое взаимодействие с AI — шанс улучшить навык.',
+            },
+            {
+              t: 'AI — не магия',
+              d: 'AI-системы мощные, но не волшебные: они настолько полезны и безопасны, насколько мы это обеспечиваем своим вдумчивым участием. Лучший результат — когда человек и AI усиливают сильные стороны друг друга.',
+            },
+            {
+              t: 'Personal AI Policy',
+              d: 'Упражнение урока — с помощью Claude составить личные правила работы с AI: когда и как использовать AI, границы для конфиденциальных данных, контроль качества, этические вопросы своей области, как раскрывать роль AI и шаблоны attribution statement.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Фреймворк 4D задуман так, чтобы оставаться актуальным, как бы ни развивался AI: относись к AI как к партнёру по мышлению, а не просто инструменту, и держись четырёх E — effectiveness, efficiency, ethics, safety.',
+            },
+          ],
+          check: [
+            { q: 'How does AI Fluency develop?', a: 'Through intentional practice of the four core competencies, not overnight mastery.' },
+            { q: 'According to the conclusion, what remains the foundation of effective AI collaboration?', a: 'Our own expertise and judgment (Delegation).' },
+            { q: 'Are AI systems magical solutions?', a: 'No — they are only as useful and safe as we enable them to be through thoughtful engagement.' },
+            { q: 'What does a Personal AI Policy cover?', a: 'When and how to work with AI, boundaries for sensitive information, quality control, relevant ethical issues, and how to disclose AI collaboration.' },
+          ],
+        },
+      ],
+        lessons: ['Conclusion', 'Certificate of completion', 'Additional activities'] },
     ],
   }),
   'cx-claude-101': stub('Claude 101', 'Конспект курса Partner Academy.', {
