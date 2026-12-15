@@ -6103,7 +6103,7 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-api': stub('Building with the Claude API', 'Конспект курса Partner Academy.', {
-    share: { value: '20–30%', note: 'закрывает 1.1, 1.6, 4.1–4.3; частично 2.1, 2.3, 3.5, 4.4, 4.6, 5.1, 5.6' },
+    share: { value: '30–40%', note: 'после чистки под экзамен: 1.1–1.6, 2.1–2.4, 4.1–4.5, 5.6; частично 3.5, 4.6, 5.1. Оценка предварительная' },
     curriculum: [
       { title: 'Accessing Claude with the API', share: '2–4%', notes: [
         {
@@ -6839,7 +6839,7 @@ def fetch_doc(doc_id: str) -> str:
         'BM25 lexical search',
         'A Multi-Index RAG pipeline',
       ] },
-      { title: 'Features of Claude', share: '≈1%', note: 'citations — к 5.6; prompt caching — только знать, что он есть; vision вне экзамена', notes: [
+      { title: 'Features of Claude', share: '2–3%', note: 'citations и источники — 5.6; Message Batches — 4.5; prompt caching — только знать, что он есть; vision вне экзамена', notes: [
         {
           lesson: 'Extended thinking',
           points: [
@@ -7201,7 +7201,7 @@ def fetch_doc(doc_id: str) -> str:
         'Claude Code in action',
         'Enhancements with MCP servers',
       ] },
-      { title: 'Agents and workflows', share: '5–8%', notes: [
+      { title: 'Agents and workflows', share: '10–15%', note: 'координатор, subagents, hooks, декомпозиция — 1.2–1.6', notes: [
         {
           lesson: 'Agents and workflows',
           points: [
