@@ -6198,6 +6198,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why might you not find Jira in the connector directory by name?', a: 'The directory lists connectors, not apps: the Atlassian connector covers both Jira and Confluence.' },
           ],
         },
+        {
+          lesson: 'Enterprise search',
+          points: [
+            {
+              t: 'Enterprise Search',
+              d: 'Отдельный пункт «Ask {Your Org Name}» в сайдбаре — для поиска и сведения знаний, разбросанных по инструментам компании. Как готовый project на всю организацию.\nВ отличие от обычного чата с connectors, заточен под сбор информации: custom instructions настроены командой Anthropic.\nТолько Team и Enterprise; перед использованием настраивает Owner.',
+            },
+            {
+              t: 'Что можно спросить',
+              d: '• Войти в курс дел: «что случилось вчера, пока меня не было?».\n• Политики и процессы: «как подать expense report?».\n• Исследование: «почему клиенты выбирают конкурентов?».\n• Онбординг: «как работает наша система аутентификации?», «какие инструменты для деплоя у инженеров?».\n• Проекты: «какие решения приняли на прошлой встрече руководства?».\nClaude ищет по всем подключённым инструментам (SharePoint, Slack, Gmail, Drive), сводит в один ответ и всегда указывает источники.',
+            },
+            {
+              t: 'Настройка — Owner',
+              d: '«Ask {Org Name}» → «Set up for your org» (или «Disable») → подключить обязательные connectors: Documents (Google Drive или SharePoint) и Chat (Slack или Microsoft Teams); Email — рекомендуется → «+ Add more» → имя (появится как «Ask [Name]») → описание → «Finish set up».',
+            },
+            {
+              t: 'Настройка — пользователь',
+              d: 'Открыть закреплённый проект → пройти onboarding → войти в каждый сервис своим аккаунтом → задавать вопросы. Чем больше connectors, тем полнее ответы; добавить можно позже через «Connect» в разделе Instructions.',
+            },
+            {
+              t: 'Безопасность',
+              d: 'Показывает только то, к чему у тебя уже есть доступ в исходном инструменте. Разговоры приватны, данные не индексируются и не хранятся отдельно.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Owner — подключает инструменты организации.\n• User — входит своими аккаунтами.\n• Claude — ищет везде и указывает источники.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Enterprise Search — это «спросить у всей компании сразу»: вопрос, который раньше задавал коллегам, теперь решается поиском по документам и переписке.',
+            },
+          ],
+          check: [
+            { q: 'What is Enterprise Search?', a: 'An "Ask {Your Org Name}" project for finding and synthesizing knowledge across your company\'s connected tools — like a pre-built project for the whole organization.' },
+            { q: 'Which plans include Enterprise Search, and who must set it up?', a: 'Team and Enterprise; an Owner must complete setup first.' },
+            { q: 'Which connector categories are required during Owner setup?', a: 'Documents (e.g. Google Drive or SharePoint) and Chat (e.g. Slack or Microsoft Teams); Email is recommended but optional.' },
+            { q: 'How does Enterprise Search differ from a regular chat with connectors?', a: 'It is designed specifically for information gathering, using custom instructions configured by Anthropic.' },
+            { q: 'Can Enterprise Search show data you cannot access in the original tool?', a: 'No — it only shows what you already have permission to access; data is not indexed or stored separately.' },
+          ],
+        },
       ],
         lessons: ['Connecting your tools', 'Enterprise search', 'Research for deep dives'] },
       { title: 'Putting it all together', lessons: ['Claude in action: use-cases by role', 'Other ways to work with Claude'] },
