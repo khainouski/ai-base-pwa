@@ -6302,249 +6302,107 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Prompt evaluation',
           points: [
             {
-              t: 'Prompt engineering против prompt evaluation',
-              d: 'Prompt engineering — набор приёмов, как писать промпт: multishot prompting, структура через XML-теги и другие best practices. Они помогают Claude понять, что именно ты просишь и в каком виде ответить.\nPrompt evaluation — про другое: не как писать, а как измерить, насколько промпт хорош, автоматическими тестами:\n• сверять с ожидаемыми ответами;\n• сравнивать версии одного промпта;\n• просматривать ответы на ошибки.',
+              t: 'Prompt engineering vs prompt evaluation',
+              d: '• Engineering — как писать промпт (техники).\n• Evaluation — как измерить, насколько он хорош, автоматическими тестами: сверять с ожидаемым, сравнивать версии.',
             },
             {
-              t: 'Три пути после того, как промпт написан',
-              d: '1. Проверить один раз и решить, что сойдёт → большой риск, что в проде он сломается на неожиданном вводе.\n2. Проверить пару раз и подправить под один-два граничных случая → лучше, но пользователи всё равно пришлют то, чего ты не предусмотрел.\n3. Прогнать через evaluation pipeline, получить оценку и править промпт по объективным метрикам → больше работы и затрат, но намного больше уверенности в надёжности.',
+              t: 'Три пути после написания промпта',
+              d: '1. Проверить раз — «сойдёт» → ломается в проде на неожиданном вводе.\n2. Проверить пару раз, поправить под 1–2 случая → пользователи пришлют то, чего не предусмотрел.\n3. Evaluation pipeline → объективная оценка на многих кейсах, правки по метрикам. Дороже, но надёжно.',
             },
             {
-              t: 'Почему все попадают в ловушки 1 и 2',
-              d: 'Естественно написать промпт для серьёзного приложения и не протестировать его как следует. Мы недооцениваем, сколько граничных случаев встретят реальные пользователи.\nВ проде с промптом обращаются так, как ты не ожидал, и то, что выглядело надёжным на ограниченных тестах, быстро ломается.',
-            },
-            {
-              t: 'Подход «сначала оценка»',
-              d: 'Evaluation pipeline даёт объективные метрики на широком наборе тест-кейсов. Это позволяет:\n• найти слабые места до того, как они станут проблемой в проде;\n• объективно сравнивать версии промпта;\n• уверенно итерировать по измеримым улучшениям;\n• строить более надёжные приложения.\nНужно вложиться во время и тестовую инфраструктуру, но это окупается: проблемы ловятся на разработке, а не пользователями.',
-            },
-            {
-              t: 'Для экзамена: сначала отладить промпт на выборке',
-              d: 'Не из урока, а из Exam Guide 4.5: перед пакетной обработкой большого объёма промпт дорабатывают на небольшой выборке документов — так больше запросов проходит с первого раза и меньше дорогих повторных отправок.',
-              ref: '4.5',
+              t: 'Перед пакетной обработкой (не из курса, Exam 4.5)',
+              d: 'Сначала доработать промпт на небольшой выборке — больше запросов пройдёт с первого раза и меньше дорогих повторов в batch.',
             },
           ],
           check: [
-            { q: 'What is the difference between prompt engineering and prompt evaluation?', a: 'Engineering is how to write prompts (techniques); evaluation measures how well a prompt works through automated testing.' },
-            { q: 'You tested a prompt once and shipped it. What is the main risk?', a: 'It breaks in production when users send unexpected inputs.' },
-            { q: 'What does running a prompt through an evaluation pipeline give you?', a: 'Objective metrics across many test cases, so you can find weaknesses early and compare prompt versions.' },
-            { q: 'What is the cost of the evaluation-first approach?', a: 'More upfront work, time and testing infrastructure — repaid by catching problems during development.' },
+            { q: 'What is the difference between prompt engineering and prompt evaluation?', a: 'Engineering is how to write prompts; evaluation measures how well a prompt works through automated tests.' },
+            { q: 'You tested a prompt once and shipped it. What is the main risk?', a: 'It breaks in production on unexpected inputs.' },
+            { q: 'Before sending 10,000 documents to a batch job, what should you do with the prompt?', a: 'Refine it on a small sample first so more requests succeed on the first pass.' },
           ],
         },
         {
           lesson: 'A typical eval workflow',
           points: [
             {
-              t: 'Пять шагов eval workflow',
-              d: 'Типичная оценка промпта — пять шагов, которые помогают улучшать промпт по объективным измерениям.\nСобрать такой workflow можно по-разному, есть open source и платные инструменты, но суть одна — начать с малого и наращивать по мере надобности.',
+              t: 'Пять шагов',
+              d: '1. Draft a prompt — baseline.\n2. Create an eval dataset — входы как в проде (вручную или сгенерировать Claude).\n3. Feed through Claude — подставить каждый вход, получить ответы.\n4. Feed through a grader — оценка, обычно 1–10; итог — среднее.\n5. Change prompt and repeat — сравнить с baseline.\nПример: 7.66 → после «Answer with ample detail» 8.7.',
             },
             {
-              t: 'Шаг 1. Draft a Prompt — написать промпт',
-              d: 'Начальный промпт, который будешь улучшать, — он же baseline:\nprompt = f"""\nPlease answer the user\'s question:\n\n{question}\n"""',
-            },
-            {
-              t: 'Шаг 2. Create an Eval Dataset — набор входов',
-              d: 'Примеры входов — таких, какие промпт получит в проде. Они подставляются в шаблон промпта.\nВ примере три вопроса: «What\'s 2+2?», «How do I make oatmeal?», «How far away is the Moon?».\nВ реальности записей десятки, сотни или тысячи. Собирают вручную или генерируют самим Claude.',
-            },
-            {
-              t: 'Шаг 3. Feed Through Claude — прогнать через Claude',
-              d: 'Каждый вопрос подставляется в шаблон, получается готовый промпт, он уходит в Claude:\nPlease answer the user\'s question:\nWhat\'s 2+2?\nClaude отвечает «2 + 2 = 4», даёт рецепт овсянки и расстояние до Луны.',
-            },
-            {
-              t: 'Шаг 4. Feed Through a Grader — оценить',
-              d: 'Grader смотрит на исходный вопрос и на ответ Claude и ставит объективную оценку — обычно от 1 до 10, где 10 — идеальный ответ.\nВ примере: математика 10, овсянка 4 (надо улучшать), Луна 9.\nСредняя: (10 + 4 + 9) ÷ 3 = 7.66.',
-            },
-            {
-              t: 'Шаг 5. Change Prompt and Repeat — изменить и повторить',
-              d: 'Есть baseline — меняешь промпт и прогоняешь весь процесс заново. Например, добавить в конец:\n«Answer the question with ample detail»\nС той же оценкой средняя выросла до 8.7 — значит, добавленная инструкция помогла.',
-            },
-            {
-              t: 'Prompt Scoring — зачем всё это',
-              d: 'Главное — объективное измерение качества промпта. Можно:\n• сравнивать версии промпта в цифрах;\n• брать версию с лучшей оценкой;\n• продолжать итерации в поисках лучшего.\nУгадывания больше нет: ты уверен, что правка действительно улучшение, а не просто другой вариант.',
+              t: 'Зачем',
+              d: 'Объективное число вместо угадывания: видно, что правка — улучшение, а не просто другой вариант.',
             },
           ],
           check: [
-            { q: 'Name the five steps of a typical eval workflow.', a: 'Draft a prompt, create an eval dataset, feed it through Claude, feed the outputs through a grader, change the prompt and repeat.' },
-            { q: 'What goes into an eval dataset, and how do you build one?', a: 'Sample inputs like real production requests; assemble them by hand or generate them with Claude.' },
-            { q: 'What does the grader look at, and what does it return?', a: 'The original question and Claude\'s answer; it returns an objective score, typically 1 to 10.' },
-            { q: 'Scores are 10, 4 and 9. What is the prompt\'s score?', a: 'The average: (10 + 4 + 9) ÷ 3 ≈ 7.66.' },
+            { q: 'Name the five steps of a typical eval workflow.', a: 'Draft a prompt, create an eval dataset, run it through Claude, grade the outputs, change the prompt and repeat.' },
+            { q: 'What does the grader look at, and what does it return?', a: 'The input and Claude\'s answer; an objective score, typically 1–10.' },
           ],
         },
         {
           lesson: 'Generating test datasets',
           points: [
             {
-              t: 'Setting Up the Goal — что оцениваем',
-              d: 'Свой eval workflow начинается с промпта и тестовых данных к нему.\nПример урока — промпт, который помогает писать код для AWS в трёх форматах: Python, JSON-конфиг, регулярное выражение.\nГлавное требование: чистый результат в одном из форматов, без объяснений, заголовков и «футеров».',
-            },
-            {
-              t: 'Стартовый промпт (version 1)',
-              d: 'Самый простой вариант, от него и будем мерить улучшения:\nprompt = f"""\nPlease provide a solution to the following task:\n{task}\n"""',
-            },
-            {
-              t: 'Creating an Evaluation Dataset — из чего состоит',
-              d: 'Dataset — это входы для промпта. Каждую пару «промпт + вход» прогоняем и анализируем результат.\nФормат: массив JSON-объектов, у каждого свойство "task" — что должен сделать Claude.\nСоздать можно вручную или сгенерировать самим Claude.',
-            },
-            {
-              t: 'Для генерации — быстрая модель',
-              d: 'Генерация тестовых данных — простая задача, поэтому урок советует взять быструю модель вроде Haiku, а не полноценную большую.',
-            },
-            {
-              t: 'Generating Test Data with Code — хелперы',
-              d: 'Те же функции, что в прошлых уроках:\n• add_user_message / add_assistant_message — добавляют сообщение в список messages;\n• chat(messages, system, temperature, stop_sequences) — собирает params, вызывает client.messages.create и возвращает response.content[0].text.',
-            },
-            {
-              t: 'Функция generate_dataset() — промпт',
-              d: 'Промпт просит Claude сгенерировать массив JSON-объектов с задачами на Python, JSON или Regex для AWS и показывает пример формата ([{"task": "..."}]).\nОграничения: задача решается одной функцией, одним JSON-объектом или одним regex, кода немного. «Please generate 3 objects».',
-            },
-            {
-              t: 'Prefilling + stop sequences — чтобы распарсить JSON',
-              d: 'add_assistant_message(messages, "```json") — prefill: ответ Claude начинается сразу внутри блока JSON.\nchat(messages, stop_sequences=["```"]) — генерация останавливается на закрывающих кавычках.\nВ итоге в text чистый JSON, и json.loads(text) его разбирает.',
-            },
-            {
-              t: 'Testing the Dataset Generation — проверка',
-              d: 'dataset = generate_dataset(); print(dataset)\nДолжны получиться три тест-кейса, покрывающие все три формата: Python-функция, JSON-конфиг, регулярное выражение для AWS.',
-            },
-            {
-              t: 'Saving the Dataset — сохранить в файл',
-              d: 'with open(\'dataset.json\', \'w\') as f:\n    json.dump(dataset, f, indent=2)\nФайл dataset.json ложится рядом с ноутбуком — его загрузят на шаге прогона eval.',
+              t: 'Тестовый dataset',
+              d: 'Массив JSON-объектов с входами для промпта (в курсе — {"task": ...} для AWS-кода на Python, JSON или Regex). Генерировать можно самим Claude — для этого хватит быстрой модели (Haiku). Чистый JSON — prefill "```json" + stop sequence "```". Сохранить в dataset.json.',
             },
           ],
           check: [
-            { q: 'What does each record in the lesson\'s eval dataset contain, and what format is the dataset?', a: 'A JSON array of objects, each with a "task" property describing what Claude should do.' },
-            { q: 'Which model does the lesson suggest for generating test data, and why?', a: 'A faster model like Haiku — generating test data is a simple task.' },
-            { q: 'How does generate_dataset() make sure it gets clean, parseable JSON back?', a: 'It prefills the assistant message with "```json" and sets stop_sequences=["```"], so the text is only the JSON array, then json.loads parses it.' },
-            { q: 'What is the key requirement for the AWS code-helper prompt\'s output?', a: 'Clean output in one format — Python, JSON or regex — with no explanations, headers or footers.' },
+            { q: 'Which model suits generating test data, and why?', a: 'A fast model like Haiku — it is a simple task.' },
           ],
         },
         {
           lesson: 'Running the eval',
           points: [
             {
-              t: 'Ядро eval pipeline — общая схема',
-              d: 'Dataset готов — строим сам конвейер оценки.\nКаждый test case объединяем с шаблоном промпта, отправляем в Claude, ответ передаём grader-у.\nКонвейер — это три функции, у каждой своя задача.',
-            },
-            {
-              t: 'run_prompt(test_case) — подставить и отправить',
-              d: 'Подставляет test_case["task"] в шаблон «Please solve the following task: …», кладёт как user message, вызывает chat(messages) и возвращает output.\nПромпт пока нарочно простой, без инструкций по формату — поэтому Claude ответит многословнее, чем нужно. Это исправим на следующих итерациях.',
-            },
-            {
-              t: 'run_test_case(test_case) — прогнать и оценить один кейс',
-              d: 'Вызывает run_prompt, потом оценивает результат и возвращает { "output", "test_case", "score" }.\nПока вместо grading стоит заглушка score = 10 — чтобы проверить весь конвейер. Настоящая оценка — тема следующих уроков.',
-            },
-            {
-              t: 'run_eval(dataset) — пройти весь dataset',
-              d: 'Цикл по всем test case: для каждого run_test_case, результат добавляется в список results.\nНа выходе — один список результатов по всему набору.',
-            },
-            {
-              t: 'Running the Evaluation — запуск',
-              d: 'with open("dataset.json", "r") as f:\n    dataset = json.load(f)\nresults = run_eval(dataset)\nПервый запуск небыстрый: даже на Haiku весь dataset идёт около 30 секунд. Оптимизацию разберут позже.',
-            },
-            {
-              t: 'Examining the Results — что внутри',
-              d: 'print(json.dumps(results, indent=2)) — JSON-массив, по объекту на test case:\n• output — полный ответ Claude;\n• test_case — исходный кейс;\n• score — оценка (пока захардкожена).\nВидно, что ответы многословные — промпт ещё не задаёт формат.',
-            },
-            {
-              t: 'What We\'ve Accomplished — итог',
-              d: 'Конвейер готов: dataset → Claude → структурированные результаты. Не хватает только grading — score = 10 надо заменить настоящей оценкой.\nЭто основа большинства eval-систем; сложность — в деталях: лучшие промпты, продуманный grading, оптимизация скорости. Дальше — graders.',
+              t: 'Eval pipeline — три функции',
+              d: '• run_prompt — подставить test case в промпт и вызвать Claude.\n• run_test_case — прогнать и оценить один кейс → {output, test_case, score}.\n• run_eval — пройти весь dataset и собрать результаты.\nОснова большинства eval-систем; сложность — в grading.',
             },
           ],
           check: [
-            { q: 'Name the three functions of the eval pipeline and what each one does.', a: 'run_prompt merges the test case into the prompt and calls Claude; run_test_case runs the prompt and grades the output; run_eval loops over the dataset and collects the results.' },
-            { q: 'What three fields does each result object contain?', a: 'output (Claude\'s full response), test_case (the original case) and score.' },
-            { q: 'Why are Claude\'s outputs verbose in this first run?', a: 'The prompt has no formatting instructions yet; that gets fixed by iterating on the prompt.' },
-            { q: 'What is still missing from the pipeline at the end of the lesson?', a: 'Real grading: the score is hardcoded to 10 and must be replaced by a grader.' },
+            { q: 'Name the three functions of the eval pipeline.', a: 'run_prompt (merge input, call Claude), run_test_case (run and grade one case), run_eval (loop over the dataset).' },
           ],
         },
         {
           lesson: 'Model based grading',
           points: [
             {
-              t: 'Что такое grader',
-              d: 'Grader берёт ответ модели и возвращает измеримую оценку качества — обычно число от 1 до 10 (10 — отлично, 1 — плохо).\nЭто объективный сигнал, по которому видно, стал промпт лучше или хуже.',
+              t: 'Три вида graders',
+              d: '• Code graders — программная проверка: длина, ключевые слова, синтаксис JSON/Python/regex.\n• Model graders — оценивает другая модель отдельным вызовом: качество, следование инструкциям, полнота, safety. Гибко.\n• Human graders — самые гибкие, но медленные.',
             },
             {
-              t: 'Types of Graders — три вида',
-              d: '• Code graders — проверка кодом по своей логике;\n• Model graders — ответ оценивает другая модель отдельным вызовом API;\n• Human graders — ответы вручную оценивают люди.',
+              t: 'Сначала критерии',
+              d: 'Для промпта, пишущего код: Format и Valid Syntax — code grader; Task Following — model grader (нужна гибкость).',
             },
             {
-              t: 'Code Graders — любая программная проверка',
-              d: 'Типичные проверки: длина ответа; есть или нет определённых слов; синтаксис JSON, Python или regex; readability score.\nТребование одно — код должен вернуть пригодный сигнал, обычно число от 1 до 10.',
+              t: 'Просить обоснование вместе с оценкой',
+              d: 'Model grader возвращает strengths, weaknesses, reasoning и score. Без разбора модель ставит средние оценки около 6; reasoning показывает, за что снижено.',
             },
             {
-              t: 'Model Graders — оценивает другая модель',
-              d: 'Ответ отправляется ещё одним вызовом API на оценку. Очень гибко — можно оценить:\nкачество ответа, следование инструкциям, полноту, полезность, безопасность (safety).',
-            },
-            {
-              t: 'Human Graders — люди',
-              d: 'Самые гибкие, но медленные и утомительные. Подходят для оценки общего качества, полноты (comprehensiveness), глубины, краткости и релевантности.',
-            },
-            {
-              t: 'Defining Evaluation Criteria — сначала критерии',
-              d: 'До любого grader-а нужны чёткие критерии. Для промпта, генерирующего код:\n• Format — только Python, JSON или Regex, без объяснений;\n• Valid Syntax — код синтаксически корректен;\n• Task Following — ответ прямо решает задачу пользователя точным кодом.\nFormat и Valid Syntax — для code grader, Task Following — для model grader (нужна гибкость).',
-            },
-            {
-              t: 'Implementing a Model Grader — grade_by_model()',
-              d: 'Промпт: «You are an expert code reviewer…», в него подставлены Task и Solution. Просит JSON с полями strengths (1–3), weaknesses (1–3), reasoning и score (1–10).\nОтвет разбирается тем же приёмом: prefill "```json" + stop_sequences=["```"], затем json.loads.',
-            },
-            {
-              t: 'Главная мысль — просить обоснование вместе с оценкой',
-              d: 'Strengths, weaknesses и reasoning запрашивают не для красоты: без них модель склонна ставить средние оценки — около 6.\nКогда модель сначала разбирает сильные и слабые стороны, оценка получается осмысленнее.',
-            },
-            {
-              t: 'Integrating Grading — встроить в run_test_case',
-              d: 'Вместо заглушки score = 10 вызывается grade_by_model(test_case, output); из результата берутся score и reasoning.\nВозвращается { output, test_case, score, reasoning } — reasoning помогает понять, за что снижена оценка.',
-            },
-            {
-              t: 'Средняя оценка в run_eval',
-              d: 'После цикла: average_score = mean([r["score"] for r in results]) (from statistics import mean) и печать «Average score».\nЭто объективная метрика для итераций над промптом. Model graders бывают капризными, но дают стабильную базу для сравнения улучшений.',
+              t: 'Как запомнить',
+              d: '• Проверяется кодом? — code grader.\n• Нужна гибкая оценка смысла? — model grader + reasoning.\n• Тонкое качество, мало кейсов? — human.',
             },
           ],
           check: [
-            { q: 'Name the three types of graders and one strength or weakness of each.', a: 'Code graders (any programmatic check you can imagine), model graders (another model call, very flexible), human graders (most flexible but slow and tedious).' },
-            { q: 'For a code-generation prompt, which criteria suit a code grader and which suit a model grader?', a: 'Format and valid syntax suit code graders; task following suits a model grader.' },
-            { q: 'Why does the model grader ask for strengths, weaknesses and reasoning, not just a score?', a: 'Without that context models tend to give middling scores around 6.' },
-            { q: 'How does grade_by_model get parseable JSON back?', a: 'It prefills the assistant turn with "```json" and stops on "```", then runs json.loads on the text.' },
-            { q: 'What single metric does run_eval report after grading?', a: 'The average score across all test cases.' },
+            { q: 'Name the three types of graders and one trait of each.', a: 'Code (any programmatic check), model (another model call, flexible), human (most flexible but slow).' },
+            { q: 'For a code-generation prompt, which criteria suit a code grader and which a model grader?', a: 'Format and syntax — code grader; task following — model grader.' },
+            { q: 'Why ask the model grader for strengths, weaknesses and reasoning?', a: 'Without them models give middling scores around 6.' },
           ],
         },
         {
           lesson: 'Code based grading',
           points: [
             {
-              t: 'Зачем code grading',
-              d: 'Для модели, которая пишет код, мало проверить, что ответ осмысленный. Нужно ещё убедиться, что у кода правильный синтаксис и формат.\nЭто и делает code-based grading.',
+              t: 'Code grading',
+              d: 'Валидаторы пытаются распарсить ответ: json.loads, ast.parse, re.compile → 10 или 0. Какой звать — по полю format в test case. Итог: (model_score + syntax_score) / 2. Важна не цифра baseline, а растёт ли она после правок.',
             },
             {
-              t: 'How Code Grading Works — кто что проверяет',
-              d: '• Format — только запрошенный тип кода (Python, JSON или Regex), без объяснений;\n• Valid Syntax — код действительно парсится как нужный язык;\n• Task Following — ответ прямо решает задачу и точен.\nFormat и Valid Syntax — code grader, Task Following — model grader. Вместе — полная оценка.',
-            },
-            {
-              t: 'Syntax Validation Functions — три валидатора',
-              d: 'Каждый пытается распарсить text.strip():\n• validate_json — json.loads, ловит json.JSONDecodeError;\n• validate_python — ast.parse, ловит SyntaxError;\n• validate_regex — re.compile, ловит re.error.\nРаспарсилось — 10, ошибка — 0.',
-            },
-            {
-              t: 'Dataset Format Requirements — поле format',
-              d: 'Чтобы grader знал, какой валидатор звать, в test case нужен ожидаемый формат:\n{ "task": "Create a Python function to validate an AWS IAM username", "format": "python" }\nПоле format добавляют в пример вывода в промпте генерации dataset — тогда Claude проставит его сам.',
-            },
-            {
-              t: 'Improving Prompt Clarity — уточнить промпт',
-              d: 'Чётче сказать про формат ответа:\n* Respond only with Python, JSON, or a plain Regex\n* Do not add any comments or commentary or explanation\nПлюс prefill: add_assistant_message(messages, "```code") и stop_sequences=["```"] — Claude сразу пишет голый код, не нужно заранее указывать, Python это, JSON или Regex.',
-            },
-            {
-              t: 'Combining Scores — grade_syntax и общая оценка',
-              d: 'grade_syntax(output, test_case) выбирает валидатор по test_case["format"]: json, python, иначе regex.\nВ run_test_case: score = (model_score + syntax_score) / 2 — равный вес качеству содержания и технической корректности. Веса можно менять под задачу.',
-            },
-            {
-              t: 'Testing Your Implementation — baseline',
-              d: 'Запусти eval и получи baseline. Сама цифра ни хорошая, ни плохая — важно, растёт ли она после правок промпта.\nТак прогресс prompt engineering измеряется числом, а не субъективным впечатлением.',
+              t: 'Validation-retry (не из курса, Exam 4.4)',
+              d: '• Ответ не прошёл валидацию → повторный запрос с конкретной ошибкой («поле date не в формате ISO», «сумма позиций ≠ total»), а не просто «попробуй ещё».\n• Повтор бесполезен, если данных нет в документе — тогда null / флаг на ревью.\n• Проверка суммы позиций против итога — пример семантической валидации: не совпало → флаг человеку.',
             },
           ],
           check: [
-            { q: 'Which evaluation criteria does the code grader handle, and which is left to the model grader?', a: 'Code grader: format and valid syntax. Model grader: task following.' },
-            { q: 'How does validate_python decide the score?', a: 'It runs ast.parse on the stripped text: success returns 10, SyntaxError returns 0.' },
-            { q: 'How does the grader know which validator to use for a test case?', a: 'Each test case has a "format" field (json, python or regex); grade_syntax picks the validator by it.' },
-            { q: 'Why prefill the assistant message with "```code" and stop on "```"?', a: 'Claude starts writing raw code immediately, without explanations, and without the prompt having to name the language in advance.' },
-            { q: 'How does the lesson combine the model score and the syntax score?', a: 'A simple average: (model_score + syntax_score) / 2; weights can be adjusted for the use case.' },
+            { q: 'How does the grader know which validator to use?', a: 'By the test case\'s "format" field (json, python, regex).' },
+            { q: 'An extracted invoice fails validation. How should you retry?', a: 'Send the specific validation error back with the request; if the data is not in the document, retrying will not help.' },
+            { q: 'Extracted line items do not sum to the extracted total. What is a sound approach?', a: 'Validate the sum against the total in code and flag mismatches for review (or retry with the specific error).' },
           ],
         },
         {
@@ -6573,209 +6431,84 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Prompt engineering',
           points: [
             {
-              t: 'Что такое prompt engineering',
-              d: 'Взять уже написанный промпт и улучшить его, чтобы ответы стали надёжнее и качественнее.\nЭто итеративный процесс: простой промпт → оценка → применение техник → снова оценка.',
+              t: 'Цикл улучшения',
+              d: 'Set a goal → initial prompt → evaluate → применить технику → re-evaluate. Последние два шага повторяются.\nГлавное правило — одна правка за раз и замер: так видно, какая техника реально помогла. Низкий старт (2.3/10) — норма.',
             },
             {
-              t: 'The Iterative Improvement Process — цикл улучшения',
-              d: '1. Set a goal — чего должен добиться промпт;\n2. Write an initial prompt — простая первая версия;\n3. Evaluate the prompt — проверить по критериям;\n4. Apply prompt engineering techniques — применить техники;\n5. Re-evaluate — убедиться, что стало лучше.\nШаги 4–5 повторяют, пока не устроит результат; каждая итерация должна давать измеримый рост оценки.',
-            },
-            {
-              t: 'Setting Up Your Evaluation Pipeline — пример и PromptEvaluator',
-              d: 'Пример курса: промпт составляет план питания атлета на один день с учётом роста, веса, цели и диетических ограничений.\nОценку ведёт класс PromptEvaluator (генерация dataset + model grading). evaluator = PromptEvaluator(max_concurrent_tasks=5).\nНачинай с малой параллельности (например, 3), чтобы не упереться в rate limit; при большой квоте — увеличивай.',
-            },
-            {
-              t: 'Generating Test Data — generate_dataset',
-              d: 'evaluator.generate_dataset(task_description="Write a compact, concise 1 day meal plan…", prompt_inputs_spec={height, weight, goal, restrictions с описаниями}, output_file="dataset.json", num_cases=3).\nprompt_inputs_spec — какие входы нужны промпту. Пока разрабатываешь, держи 2–3 кейса для быстрых итераций; для финальной проверки — больше.',
-            },
-            {
-              t: 'Writing Your Initial Prompt — нарочно наивный baseline',
-              d: 'run_prompt(prompt_inputs) подставляет входы в простой промпт:\n«What should this person eat? — Height / Weight / Goal / Dietary restrictions».\nРезультат, скорее всего, будет плохим — но это точка отсчёта для измерения улучшений.',
-            },
-            {
-              t: 'Adding Evaluation Criteria — extra_criteria',
-              d: 'evaluator.run_evaluation(run_prompt_function=run_prompt, dataset_file="dataset.json", extra_criteria=…)\nextra_criteria — дополнительные требования для модели-грейдера: дневная калорийность, разбивка по макронутриентам, приёмы пищи с точными продуктами, порциями и временем.\nТак промпт оценивается именно по тому, что важно в твоей задаче.',
-            },
-            {
-              t: 'Analyzing Results — оценка и HTML-отчёт',
-              d: 'На выходе — число и подробный HTML-отчёт: как прошёл каждый test case и reasoning модели к каждой оценке.\nНизкий старт — норма: 2.3 из 10 для первой попытки типично. Важен стабильный рост.\nОтчёт показывает, где именно промпт проваливается, — по нему и планируй следующую итерацию.',
-            },
-            {
-              t: 'Next Steps — по одной правке за раз',
-              d: 'Дальше на baseline применяют конкретные техники, и каждая должна давать измеримый рост оценки.\nГлавное правило: одно изменение за раз → оценить эффект → строить на том, что сработало. Так понятно, какая техника реально полезна для твоей задачи.',
+              t: 'Как оценивать',
+              d: 'В курсе — PromptEvaluator: генерирует dataset и оценивает model grader-ом; extra_criteria — требования именно твоей задачи (калории, макросы, порции). Пока разрабатываешь — 2–3 кейса для скорости; для финала — больше.',
             },
           ],
           check: [
-            { q: 'List the steps of the iterative prompt improvement process. Which steps repeat?', a: 'Set a goal, write an initial prompt, evaluate it, apply prompt engineering techniques, re-evaluate; the last two repeat until you are satisfied.' },
-            { q: 'Why start PromptEvaluator with a low max_concurrent_tasks value like 3?', a: 'To avoid rate limit errors; raise it if your API quota allows.' },
-            { q: 'How many test cases should you generate during development, and why?', a: '2–3, to keep the iteration cycle fast; increase for final validation.' },
-            { q: 'What is extra_criteria used for in run_evaluation?', a: 'To tell the grading model about extra requirements specific to your use case, e.g. calorie total, macros, exact meals.' },
-            { q: 'Your first prompt scores 2.3/10. What should you do?', a: 'Nothing unusual: it is a typical baseline. Use the report to find failures and apply one technique at a time, re-evaluating each change.' },
+            { q: 'What is the main rule when applying prompt techniques?', a: 'One change at a time, re-evaluating each, so you know which technique helped.' },
+            { q: 'What is extra_criteria for?', a: 'Telling the grader about requirements specific to your task.' },
           ],
         },
         {
           lesson: 'Being clear and direct',
           points: [
             {
-              t: 'Первая строка промпта — самая важная',
-              d: 'Первая строка задаёт рамку для всего, что идёт дальше. Если сделать её правильно, результат заметно улучшается.',
-            },
-            {
-              t: 'Being Clear and Direct — два принципа',
-              d: 'Для первой строки — ясность (clarity) и прямота (directness): простой язык, который не оставляет двусмысленности в том, что должен сделать Claude.',
-            },
-            {
-              t: 'Clear Communication — ясно',
-              d: '• простой язык, понятный любому;\n• говорить прямо, что нужно, без хождения вокруг да около;\n• начинать с прямой формулировки задачи Claude.\nВместо «I need to know about those things people put on their roofs that use sun…» — «Write three paragraphs about how solar panels work.»',
-            },
-            {
-              t: 'Direct Instructions — прямо',
-              d: '• инструкции, а не вопросы;\n• начинать с глагола действия: «Write», «Create», «Generate».\nВместо «…geothermal energy sounds neat. What countries use it?» — «Identify three countries that use geothermal energy. Include generation stats for each.»',
-            },
-            {
-              t: 'Putting It Into Practice — на примере meal plan',
-              d: 'Было: «What should this person eat?»\nСтало: «Generate a one-day meal plan for an athlete that meets their dietary restrictions.»\nТеперь сразу ясно: действие (generate), что создать (meal plan), ограничения (один день, для атлета, с учётом диетических ограничений).',
-            },
-            {
-              t: 'Results Matter — итог',
-              d: 'Только из-за переписанной первой строки оценка выросла с 2.32 до 3.92.\nГлавное: обращайся с Claude как со способным ассистентом, которому нужно чёткое указание, а не заставляй угадывать. Глагол действия + конкретная задача — и результат лучше сразу.',
+              t: 'Ясно и прямо — с первой строки',
+              d: 'Первая строка задаёт рамку. Инструкция, а не вопрос; начать с глагола действия (Write, Create, Generate).\nБыло: «What should this person eat?» → стало: «Generate a one-day meal plan for an athlete that meets their dietary restrictions.» Оценка 2.32 → 3.92.',
             },
           ],
           check: [
-            { q: 'Which part of a prompt does the lesson call the most important?', a: 'The first line — it sets the stage for everything that follows.' },
-            { q: 'What does being "direct" mean in a prompt?', a: 'Use instructions, not questions, and start with an action verb like Write, Create or Generate.' },
-            { q: 'Rewrite "What should this person eat?" in a clear and direct way.', a: 'Generate a one-day meal plan for an athlete that meets their dietary restrictions.' },
-            { q: 'What three things does the improved meal-plan first line tell Claude?', a: 'The action (generate), what to create (a meal plan) and key constraints (one day, for an athlete, meeting dietary restrictions).' },
+            { q: 'What does being "direct" mean in a prompt?', a: 'Instructions, not questions, starting with an action verb.' },
+            { q: 'Rewrite "What should this person eat?" clearly and directly.', a: 'Generate a one-day meal plan for an athlete that meets their dietary restrictions.' },
           ],
         },
         {
           lesson: 'Being specific',
           points: [
             {
-              t: 'Быть конкретным — зачем',
-              d: 'Не оставлять всё на интерпретацию модели, а дать чёткие указания или шаги.\nПример: «write a short story about a character who discovers a hidden talent» — Claude может пойти куда угодно: 200 или 2000 слов, один персонаж или пять, любой сценарий.\nУказания дают ясную цель и заметно повышают стабильность и качество ответа.',
+              t: 'Два вида указаний',
+              d: '• Output quality guidelines — длина, структура, формат, обязательные элементы, тон. Почти в каждый промпт.\n• Process steps — шаги рассуждения. Для сложного: troubleshooting, решения, несколько точек зрения (почему упали продажи — рынок, отрасль, люди, оргизменения, отзывы).\nMeal plan с guidelines: 3.92 → 7.86.',
             },
             {
-              t: 'Two Types of Guidelines — два вида указаний',
-              d: '1. Output Quality Guidelines — какими качествами должен обладать ответ;\n2. Process Steps — какие шаги Claude должен пройти.\nВ профессиональных промптах их часто используют вместе.',
-            },
-            {
-              t: 'Output Quality Guidelines — качества ответа',
-              d: 'Управляют длиной, структурой и форматом, обязательными элементами, тоном или стилем.\nПример для рассказа: до 1000 слов, есть явное действие, раскрывающее талант, минимум один второстепенный персонаж.',
-            },
-            {
-              t: 'Process Steps — шаги',
-              d: 'Конкретные шаги, когда нужно, чтобы Claude разобрал задачу системно или рассмотрел несколько точек зрения до финального ответа.\nДля рассказа вместо «сразу пиши»: придумай три таланта с драматическим напряжением → выбери самый интересный → набросай ключевую сцену раскрытия → придумай второстепенных персонажей, усиливающих эффект.',
-            },
-            {
-              t: 'Real-World Impact — 3.92 → 7.86',
-              d: 'В промпте meal plan добавили Guidelines — оценка выросла с 3.92 до 7.86, больше чем вдвое:\n1. точная дневная калорийность; 2. белки, жиры, углеводы; 3. когда есть каждый приём пищи; 4. только продукты, подходящие под ограничения; 5. все порции в граммах; 6. бюджетно, если это упомянуто.',
-            },
-            {
-              t: 'When to Use Each Approach — Output Guidelines всегда',
-              d: 'Указания о качестве ответа стоит включать почти в каждый промпт — это страховка, дающая стабильный и полезный результат.',
-            },
-            {
-              t: 'Process Steps — для сложных задач',
-              d: 'Добавлять шаги, когда: troubleshooting сложных проблем, принятие решений, задачи на критическое мышление, любая ситуация, где нужно рассмотреть несколько сторон.\nПример: почему упали продажи команды — провести Claude через рыночные метрики, изменения в отрасли, личные результаты, оргизменения и отзывы клиентов, а не дать зациклиться на одной причине.',
-            },
-            {
-              t: 'Combining Both Approaches — вместе',
-              d: 'Guidelines контролируют формат и содержание ответа, steps — что Claude продумал задачу до ответа.\nВместе дают и стабильность результата, и уверенность, что учтены все важные факторы.',
+              t: 'Явные критерии (не из курса, Exam 4.1)',
+              d: '• «Будь осторожнее», «отмечай только важное» не работают — нужен проверяемый критерий: «помечай комментарий, только если он противоречит коду».\n• Ложные срабатывания подрывают доверие ко всем находкам → лучше точность (precision), чем «ловить всё».\n• Категория даёт много ложных срабатываний → временно отключить её и доработать критерий.',
             },
           ],
           check: [
-            { q: 'Name the two types of guidelines for being specific.', a: 'Output quality guidelines (qualities the output should have) and process steps (steps Claude should follow).' },
-            { q: 'Which type of guideline should go into almost every prompt?', a: 'Output quality guidelines — length, structure, format, required elements, tone.' },
-            { q: 'When should you add process steps to a prompt?', a: 'For complex problems: troubleshooting, decision-making, critical thinking, or whenever Claude should consider multiple angles.' },
-            { q: 'You ask Claude why a sales team\'s performance dropped and it fixates on one cause. How do you fix the prompt?', a: 'Add process steps: examine market metrics, industry changes, individual performance, organizational changes and customer feedback.' },
-            { q: 'What happened to the meal-plan score after adding guidelines?', a: 'It rose from 3.92 to 7.86 — more than doubled.' },
+            { q: 'Name the two types of guidelines for being specific.', a: 'Output quality guidelines and process steps.' },
+            { q: 'Claude fixates on one cause when asked why sales dropped. Fix?', a: 'Add process steps covering market, industry, individual performance, org changes and customer feedback.' },
+            { q: 'A review prompt says "be conservative, only flag important issues" and still floods false positives. Better instruction?', a: 'Explicit, checkable criteria for what to flag (and what not to), favouring precision.' },
           ],
         },
         {
           lesson: 'Structure with XML tags',
           points: [
             {
-              t: 'Зачем XML-теги',
-              d: 'Когда в промпте много контента, Claude бывает трудно понять, какие куски текста связаны и что означает каждый раздел.\nXML-теги просто добавляют структуру и ясность — особенно когда в промпт подставляется много данных.',
-            },
-            {
-              t: 'Why Structure Matters — границы данных',
-              d: 'Пример: анализ 20 страниц продаж. Без чётких границ Claude может перепутать твои инструкции с данными для анализа.\nОбернуть записи в <sales_records> … </sales_records> — и появляются явные разделители, по которым видна структура промпта.',
-            },
-            {
-              t: 'Practical Example: Code and Documentation',
-              d: 'Просьба отладить код по документации: если всё смешано (вариант «Not Great»), почти невозможно понять, где код, а где документация.\nВариант «Better» — код в <my_code>, документация в <docs>: границы чёткие.',
-            },
-            {
-              t: 'Custom Tag Names — свои имена тегов',
-              d: 'Официальные теги не нужны — придумывай описательные имена:\n• <sales_records> лучше, чем <data>;\n• <athlete_information> ясно обозначает данные пользователя;\n• <my_code> и <docs> разделяют разные типы контента.\nЧем конкретнее имя, тем лучше Claude понимает назначение раздела.',
-            },
-            {
-              t: 'When to Use XML Tags — когда',
-              d: '• в промпте много контекста или данных;\n• смешаны разные типы контента (код, документация, данные);\n• нужно особенно чётко обозначить границы;\n• сложный промпт с несколькими подставляемыми переменными.\nДаже для короткого контента теги служат разделителями и делают структуру очевиднее.',
-            },
-            {
-              t: 'Real-World Application — пример с атлетом',
-              d: '<athlete_information> с ростом, весом, целью и ограничениями, затем «Generate a meal plan based on the athlete information above.»\nТак ясно, что эти данные связаны и учитываются вместе.\nНа простых промптах эффект может быть небольшим — ценность тегов растёт с объёмом и разнообразием контента.',
+              t: 'XML-теги',
+              d: 'Много контента — Claude путает инструкции с данными. Теги задают границы: <sales_records>, <my_code> и <docs>, <athlete_information>. Имена — описательные (<sales_records> лучше <data>). Ценность растёт с объёмом и разнообразием контента.',
             },
           ],
           check: [
-            { q: 'What problem do XML tags solve in prompts with lots of content?', a: 'Claude may confuse instructions with data or not see which text belongs together; tags give clear boundaries.' },
-            { q: 'Which tag name is better for sales data: <data> or <sales_records>? Why?', a: '<sales_records> — specific, descriptive names help Claude understand each section\'s purpose.' },
-            { q: 'You ask Claude to debug code using documentation pasted into the prompt. How should you structure it?', a: 'Wrap the code in <my_code> and the documentation in <docs>.' },
-            { q: 'When are XML tags most useful?', a: 'Large context or data, mixed content types, when boundaries must be extra clear, complex prompts with several interpolated variables.' },
+            { q: 'What problem do XML tags solve?', a: 'They separate instructions from data and show which text belongs together.' },
+            { q: 'Which tag name is better: <data> or <sales_records>?', a: '<sales_records> — descriptive names clarify each section\'s purpose.' },
           ],
         },
         {
           lesson: 'Providing examples',
           points: [
             {
-              t: 'One-shot / multi-shot prompting',
-              d: 'Одна из самых эффективных техник: дать Claude примеры пар «вход → выход», которые направляют его ответы.\nОдин пример — one-shot, несколько — multi-shot.',
-              ref: '4.2',
+              t: 'One-shot / multi-shot',
+              d: 'Пары «вход → идеальный выход» в <sample_input> / <ideal_output>. Пример: сарказм «Oh yeah, I really needed a flight delay! Excellent!» → Negative.\nКогда: corner cases, сложный формат вывода, стиль или тон, неоднозначные входы. Хорошие примеры — ответы с максимальной оценкой из eval; объясни, почему пример идеален.',
             },
             {
-              t: 'How Examples Work — проблема сарказма',
-              d: 'Задача: определить, позитивный твит или негативный.\nСложность — сарказм: «Yeah, sure, that was the best movie I\'ve seen since \'Plan 9 from Outer Space\'» звучит позитивно, но на деле негатив (Plan 9 — один из худших фильмов в истории).',
+              t: 'Few-shot на экзамене (не из курса, Exam 4.2)',
+              d: '• Неоднозначные случаи и формат → 2–4 примера с пояснением, почему выбран такой ответ.\n• Модель выбирает не тот tool, а описания менять нельзя → few-shot примеры правильного выбора (а не «подумай лучше» и не forced tool_choice).\n• Описания менять можно → сначала улучшить description: few-shot не заменяет плохое описание.\n• Few-shot не нужен для простой однозначной задачи.',
             },
             {
-              t: 'Adding Examples to Handle Corner Cases — примеры для сложных случаев',
-              d: 'Улучшенный промпт содержит:\n• явный позитив: «Great game tonight!» → «Positive»;\n• сарказм: «Oh yeah, I really needed a flight delay tonight! Excellent!» → «Negative»;\n• пояснение, почему к сарказму нужно относиться внимательно.\nПримеры обёрнуты в <sample_input> и <ideal_output> — ясно, что есть что.',
-              ref: '4.2',
-            },
-            {
-              t: 'When to Use Examples — когда',
-              d: '• поймать corner cases и пограничные сценарии;\n• задать сложный формат вывода (например, конкретную JSON-структуру);\n• показать нужный стиль или тон;\n• показать, как обращаться с неоднозначными входами.',
-              ref: '4.2',
-            },
-            {
-              t: 'One-Shot vs Multi-Shot',
-              d: 'One-shot — один пример задаёт шаблон.\nMulti-shot — несколько примеров под разные сценарии. Его берут, когда нужно покрыть разные edge cases или показать разные виды правильных ответов.',
-            },
-            {
-              t: 'Finding Good Examples from Evaluations — примеры из eval',
-              d: 'В результатах prompt evaluation найди ответы с оценкой 10 (или максимальной из имеющихся) и возьми эти пары «вход → выход» как примеры в промпт.\nТак Claude видит, как выглядит «идеальный» ответ именно для твоей задачи.',
-            },
-            {
-              t: 'Adding Context to Examples — объяснить, почему пример хорош',
-              d: 'Не только пара «вход → выход», но и пояснение после <ideal_output>: например, «This example is well-structured, provides detailed information on food choices and quantities, and aligns with the athlete\'s goals and restrictions.»\nТак Claude понимает логику хорошего ответа, а не только формат.',
-            },
-            {
-              t: 'Best Practices',
-              d: '• всегда оборачивать примеры в XML-теги;\n• прямо говорить, что это: «Here is an example input with an ideal response»;\n• давать примеры на самые частые провалы;\n• объяснять, почему ответ считается идеальным;\n• примеры — по твоей конкретной задаче.',
-            },
-            {
-              t: 'Show, don\'t tell — итог',
-              d: 'Примеры показывают, а не описывают: вместо попытки словами объяснить желаемое — прямая демонстрация.\nПромпт становится надёжнее, а Claude улавливает тонкие требования, которые трудно выразить одними инструкциями.',
+              t: 'Как запомнить',
+              d: '• Show, don\'t tell — пример лучше длинного описания.\n• Неоднозначно или сложный формат — примеры с объяснением.\n• Не тот tool, описание не трогать — few-shot.',
             },
           ],
           check: [
-            { q: 'What is the difference between one-shot and multi-shot prompting?', a: 'One-shot gives a single example to set the pattern; multi-shot gives several to cover different scenarios and edge cases.' },
-            { q: 'Your sentiment classifier labels sarcastic tweets as positive. What technique fixes this?', a: 'Add examples of sarcastic input with the correct "Negative" output (corner cases), plus context explaining why sarcasm needs care.' },
-            { q: 'Where can you find good examples for your prompt?', a: 'In your prompt evaluation results: take the highest-scoring (e.g. 10/10) input/output pairs.' },
-            { q: 'Besides the input/output pair, what should you add to an example?', a: 'An explanation of why the output is ideal, so Claude learns the reasoning, not just the format.' },
-            { q: 'How should examples be structured in the prompt?', a: 'Wrapped in XML tags such as <sample_input> and <ideal_output>, explicitly introduced as examples.' },
+            { q: 'Your sentiment classifier labels sarcastic tweets as positive. Fix?', a: 'Add examples of sarcastic input with the correct "Negative" output, plus why.' },
+            { q: 'Where can you find good examples for your prompt?', a: 'In eval results — the highest-scoring input/output pairs.' },
+            { q: 'The model keeps calling the wrong tool and you cannot change the tool descriptions. What helps most?', a: 'Few-shot examples demonstrating the correct tool choice with reasoning.' },
+            { q: 'When do few-shot examples add little value?', a: 'For simple, unambiguous tasks — and they do not replace a poor tool description you could fix.' },
           ],
         },
         {
