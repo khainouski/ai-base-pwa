@@ -10303,6 +10303,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Why start a project without a CLAUDE.md?', a: 'To see where you constantly have to correct the model, keeping the file compact; then run /init.' },
           ],
         },
+        {
+          lesson: 'Subagents',
+          points: [
+            {
+              t: 'Subagents (субагенты)',
+              d: 'Claude может делегировать задачи subagents, которые работают параллельно, каждый в своём изолированном context window.\nЗачем: исследование кода и web search съедают много контекста, а найденное по пути не всегда относится к основной задаче. Subagent делает всю работу у себя и возвращает только сводку — ответ есть, а «путь» не засоряет основной контекст.',
+            },
+            {
+              t: 'Как создать свой',
+              d: 'Subagent — Markdown-файл с YAML frontmatter. Проще всего попросить Claude: «Create a code-reviewer subagent in .claude/agents/ that reviews code for bugs and readability. Make it read-only».\nClaude сгенерирует name, description и prompt; description подсказывает Claude, когда вызывать subagent.\nЕсли папки не было при старте сессии — перезапусти Claude Code.',
+            },
+            {
+              t: 'Где хранить',
+              d: '• .claude/agents/ — только текущий проект.\n• ~/.claude/agents/ — все твои проекты.',
+            },
+            {
+              t: 'Доп. настройки',
+              d: '• Persistent memory — subagent помнит между разговорами; удобно, если используешь его постоянно на тех же проектах.\n• Skills — ключ skills со списком имён предзагружает skills. В отличие от основного разговора, skill грузится в контекст целиком.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Нужен только ответ, а не путь? — subagent.\n• Для одного проекта — .claude/agents/.\n• Для всех — ~/.claude/agents/.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Subagent берёт на себя тяжёлую работу в фоне и возвращает только результат — основной контекст остаётся чистым.',
+            },
+          ],
+          check: [
+            { q: 'How do subagents help with context management?', a: 'Each runs in its own isolated context window and returns only a summary to the main agent.' },
+            { q: 'What format are subagents defined in?', a: 'Markdown files with YAML frontmatter.' },
+            { q: 'What is the difference between .claude/agents/ and ~/.claude/agents/?', a: '.claude/agents/ works in the current project; ~/.claude/agents/ works in all your projects.' },
+            { q: 'How are skills loaded in a subagent compared to the main conversation?', a: 'Skills listed under the skills key are preloaded and loaded into context in full.' },
+            { q: 'What tells Claude when to call a subagent?', a: 'Its generated name, description, and prompt — mainly the description.' },
+          ],
+        },
       ],
         lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
