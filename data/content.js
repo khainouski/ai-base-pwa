@@ -10030,6 +10030,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Where is Claude Code available?', a: 'Terminal, VS Code, JetBrains IDEs, the Claude Desktop app, and the web.' },
           ],
         },
+        {
+          lesson: 'How Claude Code works',
+          points: [
+            {
+              t: 'Agentic loop (агентный цикл)',
+              d: '• Prompt — ты пишешь запрос.\n• Gather context — Claude собирает нужный контекст: модель возвращает текст или tool call.\n• Take action — действует: правит файл, запускает команду.\n• Verify results — проверяет, достигнута ли цель. Да — ждёт следующий промпт; нет — идёт по кругу снова.\nВ любой момент можно добавить контекст, прервать или направить.\nНапример: «почини падающий тест» → прочитал тест и код → поправил → запустил тесты → упал другой → снова.',
+            },
+            {
+              t: 'Context (контекст)',
+              d: 'Context window — сколько разговора, содержимого файлов и вывода команд Claude может держать. Когда лимит близко, Claude Code делает compact: сам решает, что убрать или сжать, чтобы освободить место.',
+            },
+            {
+              t: 'Tools (инструменты)',
+              d: 'Основа агентов. Обычный ассистент: текст на входе — текст на выходе. Tools позволяют Claude Code самому решать, когда выполнить действие: прочитать файл, поискать в вебе и т.д. Когда вызвать tool и как использовать результат, он решает по смыслу задачи.',
+            },
+            {
+              t: 'Permission modes (режимы прав)',
+              d: '• Manual — спрашивает перед каждой правкой и shell-командой, кроме встроенных read-only (ls, git status).\n• Accept edits — правки файлов и простые команды (mkdir, mv, rm) без вопросов; остальные команды локально — с вопросом.\n• Plan mode — читает и исследует, но не правит исходники; сначала составляет план.\n• Auto mode — без рутинных вопросов, а фоновый classifier блокирует необратимое, разрушительное и действия вне твоей среды; при блокировке ищет безопасный путь или спрашивает.\nВсё настраивается в settings file. Осторожно со снятием ограничений — ошибку будет труднее поймать заранее.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Manual — спрашивает всё.\n• Accept edits — правит сам, команды спрашивает.\n• Plan — только смотрит и планирует.\n• Auto — делает сам, classifier страхует.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Claude Code отличает от чата цикл «собрал контекст → сделал → проверил» плюс tools и настраиваемые права: он не просто отвечает, а доводит задачу до проверяемого результата.',
+            },
+          ],
+          check: [
+            { q: 'What are the steps of the agentic loop?', a: 'Prompt → gather context → take action → verify results; loop again if the goal is not achieved.' },
+            { q: 'What happens when the context window reaches its limit?', a: 'Claude Code compacts the conversation, removing or summarizing what it can to free up space.' },
+            { q: 'What is the difference between Accept edits and Plan mode?', a: 'Accept edits edits files without asking; Plan mode only reads and explores, without editing source files, and builds a plan first.' },
+            { q: 'What does the classifier in auto mode block?', a: 'Actions that are irreversible, destructive, or aimed outside your environment.' },
+            { q: 'Which commands run without asking in manual mode?', a: 'A built-in set of read-only commands like ls and git status.' },
+          ],
+        },
       ],
         lessons: ['What is Claude Code?', 'How Claude Code works'] },
       { title: 'Your first prompt', lessons: ['Installing Claude Code', 'Your first prompt'] },
