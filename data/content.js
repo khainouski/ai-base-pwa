@@ -10369,6 +10369,46 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'How do you stop Claude from running a skill on its own?', a: 'Add disable-model-invocation: true to its frontmatter.' },
           ],
         },
+        {
+          lesson: 'MCP',
+          points: [
+            {
+              t: 'MCP (Model Context Protocol)',
+              d: 'Открытый стандарт, который подключает Claude Code к внешним tools и источникам данных. Claude сам понимает, когда их использовать.\nЗачем: много контекста живёт вне кода — в базах данных, рабочих приложениях, публичных репозиториях. MCP закрывает этот разрыв.',
+            },
+            {
+              t: 'Tools (инструменты)',
+              d: 'Tools дают агенту возможность выполнять действия, а не только отвечать текстом.\nПримеры:\n• Linear MCP — подтянуть детали конкретной задачи.\n• Context7 — свежая документация зависимости (например, shadcn/ui).',
+            },
+            {
+              t: 'Как добавить',
+              d: 'Команда claude mcp add. Два типа серверов:\n• HTTP — удалённые сервисы, их хостит провайдер, связь по сети.\n• Stdio — локальные процессы на твоей машине (например, Python-скрипт).\n/mcp внутри сессии — что подключено, статус, отключить ненужное.',
+            },
+            {
+              t: 'Scopes (области)',
+              d: '• Local — только текущий проект, только для тебя.\n• User — все твои проекты.\n• Project — файл .mcp.json в git: вся команда автоматически получает те же серверы.',
+            },
+            {
+              t: 'Context costs (цена контекста)',
+              d: 'Каждый подключённый сервер добавляет в контекст имена и инструкции своих tools — даже когда не используется. Отключай лишнее через /mcp.\n• Есть CLI-аналог (gh, aws)? — CLI экономнее: не добавляет список tools.\n• MCP + Skill: skill учит Claude пользоваться tools сервера; в контексте только name и description, полный текст грузится по необходимости.\n• Tool search включён по умолчанию: полное описание каждого MCP tool не попадает в контекст, пока не понадобится.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• HTTP или Stdio? — где работает сервер: у провайдера или у меня.\n• Local / User / Project? — для кого: я в проекте / я везде / вся команда.\n• Контекст забит? — /mcp и отключить лишнее, или CLI вместо MCP.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'MCP подключает Claude Code к твоим внешним инструментам и данным. Добавляй через claude mcp add, делись с командой через .mcp.json и отключай то, чем не пользуешься.',
+            },
+          ],
+          check: [
+            { q: 'What is MCP?', a: 'An open standard that lets Claude Code connect to external tools and data sources.' },
+            { q: 'What is the difference between HTTP and stdio MCP servers?', a: 'HTTP servers are remote services hosted by the provider and connect over the network; stdio servers are local processes running on your machine.' },
+            { q: 'Which scope lets your whole team get the same MCP servers automatically?', a: 'Project scope — a .mcp.json file checked into version control.' },
+            { q: 'Why can MCP servers cost context even when unused?', a: 'They add their tool names and instructions to the context window; disable unused ones via /mcp.' },
+            { q: 'Why can a CLI (like gh or aws) be better than an MCP server?', a: 'It is more context-efficient because it does not add a listing for each tool.' },
+          ],
+        },
       ],
         lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
       { title: 'Quiz', lessons: ['Course quiz'] },
