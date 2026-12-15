@@ -1,7 +1,7 @@
 /**
  * Банк вопросов для режима «Мок-экзамен» (`#/exam`).
  *
- * Домены и веса сверены с официальным Exam Guide (июль 2026) и с таблицей
+ * Домены, веса и вопросы сверены с Exam Guide v1.2 (декабрь 2026) и с таблицей
  * воспоминаний коллег: 60 вопросов, 120 минут, проходной балл 720 из 1000
  * по шкале 100–1000. Вопросы сценарные: несколько вариантов рабочие, но
  * лучший один.
@@ -27,13 +27,13 @@ export const QUESTIONS = [
     id: 'D1-01', domain: 'D1', topic: 'Agent resilience & recovery',
     q: 'A multi-agent run crashes midway; every agent had completed part of its work. What lets the system resume with the least data loss?',
     options: [
-      'Agents persist progress to durable storage, and the coordinator restores state from it after the restart',
+      'Each agent exports its state to a known location, and on resume the coordinator loads a manifest and injects that state into the agent prompts',
       'Each agent remembers where it stopped and recovers on its own at the next launch',
       'The coordinator decides at runtime what has to be redone',
       'Each agent provisions its own database',
     ],
     answer: 0,
-    why: 'State has to outlive the process, and the coordinator is the only component that sees the whole picture, so it reassembles the run.',
+    why: 'Structured state exports plus a manifest the coordinator loads on resume: state outlives the process, and the coordinator — the only component that sees the whole run — reassembles it.',
   },
   {
     id: 'D1-02', domain: 'D1', topic: 'Coordinator-to-agent data passing',
@@ -61,27 +61,27 @@ export const QUESTIONS = [
   },
   {
     id: 'D1-04', domain: 'D1', topic: 'Parallel execution',
-    q: 'A coordinator invokes three independent sub-agents sequentially and the run takes too long. What should change?',
+    q: 'A coordinator invokes three independent sub-agents one per turn and the run takes too long. What should change?',
     options: [
-      'Invoke the independent sub-agents in parallel and combine their results',
+      'Emit all three Task tool calls in a single coordinator response',
       'Merge the three sub-agents into a single agent',
       'Raise max_tokens so each agent answers faster',
       'Switch to a cheaper model',
     ],
     answer: 0,
-    why: 'When the work is independent, sequencing is pure wasted latency.',
+    why: 'Parallel sub-agents are spawned by multiple Task calls in one response, not across separate turns; for independent work, sequencing is pure wasted latency.',
   },
   {
     id: 'D1-05', domain: 'D1', topic: 'Long sub-task parallelism',
     q: 'In a legal-analysis system the document agent needs over two minutes for a case with twelve precedents. How do you mitigate it?',
     options: [
+      'Have the coordinator partition the precedents and spawn several document agents in parallel, then combine the results',
       'Let the document agent spawn its own sub-agents, each handling a subset of precedents',
-      'Have the coordinator partition the precedents and spawn several document agents itself',
       'Create a hierarchy that recursively checks each precedent as needed',
       'Raise the step budget and wait',
     ],
     answer: 0,
-    why: 'Partitioning precedents is the document agent own responsibility; pushing it to the coordinator overloads the component that should stay thin.',
+    why: 'Exam Guide 1.2–1.3: the coordinator partitions scope across sub-agents, spawns them in parallel and aggregates results; all communication goes through it. Sub-agents do not spawn their own sub-agents. (In the colleagues\' recollection the respondent picked the nested option, but the guide supports this one.)',
   },
   {
     id: 'D1-06', domain: 'D1', topic: 'Citation preservation',
@@ -97,39 +97,39 @@ export const QUESTIONS = [
   },
   {
     id: 'D1-07', domain: 'D1', topic: 'Error-handling boundary',
-    q: 'A sub-agent receives a 429 from an external API. Where should it be handled?',
+    q: 'A search sub-agent hits a timeout from an external service. Where should it be handled?',
     options: [
-      'Retry inside the sub-agent and report upward only the result or a final failure with its reason',
+      'Retry locally inside the sub-agent; if it still fails, report to the coordinator the failure type, attempted query and partial results',
       'Fail immediately and surface the error to the user',
-      'Pass every error to the orchestrator without retrying',
-      'Ignore it and return an empty result',
+      'Pass every error to the coordinator without retrying',
+      'Ignore it and return an empty result marked as success',
     ],
     answer: 0,
-    why: 'Small retryable errors are absorbed where they happen; what reaches the orchestrator is what changes the plan.',
+    why: 'Transient failures are recovered locally; only what cannot be resolved goes up, with enough context for the coordinator to decide. Empty-as-success hides the failure.',
   },
   {
     id: 'D1-08', domain: 'D1', topic: 'Agent loop termination',
-    q: 'How does a well-built agent loop know it is finished?',
+    q: 'How should an agent loop decide whether to continue?',
     options: [
-      'The response comes back with stop_reason end_turn and no tool calls, or the step budget is exhausted',
-      'The model says the word done in its text',
-      'The loop runs a fixed number of iterations every time',
-      'The orchestrator polls the tools until they return empty results',
+      'Continue while stop_reason is "tool_use"; stop when it is "end_turn"',
+      'Stop when the model says the word done in its text',
+      'Run a fixed number of iterations and stop',
+      'Stop as soon as the response contains any assistant text',
     ],
     answer: 0,
-    why: 'Termination is read from stop_reason, with a step and token budget as the hard stop; parsing the text for a keyword is fragile.',
+    why: 'Exam Guide 1.1: control flow follows stop_reason. Parsing natural language, arbitrary iteration caps as the primary stop, and checking for assistant text are named anti-patterns (a cap is only a safety net).',
   },
   {
     id: 'D1-09', domain: 'D1', topic: 'Format normalization',
-    q: 'Three tools return order data in vendor-specific shapes and the synthesizer reasons poorly over them. Best approach?',
+    q: 'Three MCP tools return dates as Unix timestamps, ISO 8601 and custom strings, and the agent reasons poorly over them. Best approach?',
     options: [
-      'Normalize each tool result into one JSON schema right after the call returns',
-      'Add few-shot examples for parsing each shape to the system prompt',
-      'Introduce another agent that translates between formats',
-      'Describe the desired fields in the system prompt and ask the model to reformat',
+      'A PostToolUse hook that normalizes every result to one format before the model sees it',
+      'Few-shot examples for parsing each format in the system prompt',
+      'Another agent that translates between formats',
+      'An instruction asking the model to convert dates itself',
     ],
     answer: 0,
-    why: 'A deterministic transformation belongs in code; normalizing at the tool boundary beats any number of examples.',
+    why: 'A deterministic transformation belongs in code; PostToolUse hooks intercept tool results before the model processes them.',
   },
   {
     id: 'D1-10', domain: 'D1', topic: 'When not to use agents',
@@ -190,6 +190,19 @@ export const QUESTIONS = [
     ],
     answer: 0,
     why: 'Direct agent-to-agent traffic removes the single place where run state is visible and makes failures hard to diagnose.',
+  },
+
+  {
+    id: 'D1-15', domain: 'D1', topic: 'Programmatic prerequisites',
+    q: 'In 12% of cases the support agent skips get_customer and calls lookup_order with only the stated name, causing wrong refunds. Most effective fix?',
+    options: [
+      'Programmatically block lookup_order and process_refund until get_customer has returned a verified customer ID',
+      'State in the system prompt that verification is mandatory',
+      'Add few-shot examples that always call get_customer first',
+      'Add a routing classifier that enables only some tools per request',
+    ],
+    answer: 0,
+    why: 'When a sequence is required for critical business logic, programmatic enforcement is deterministic; prompts and examples are probabilistic, and routing addresses availability, not order.',
   },
 
   /* ── D2 · Tool Design & MCP Integration (18%) ──────────── */
@@ -302,18 +315,31 @@ export const QUESTIONS = [
     why: 'Tool definitions are part of the request, so unused servers quietly shrink the context available for real work.',
   },
 
+  {
+    id: 'D2-10', domain: 'D2', topic: 'Structured error metadata',
+    q: 'A refund tool rejects a request because it violates company policy. What should the tool return?',
+    options: [
+      'isError with a business error category, isRetryable: false and a customer-friendly explanation',
+      'A generic "Operation failed" message',
+      'An empty result so the agent moves on',
+      'isError with isRetryable: true so the agent tries again',
+    ],
+    answer: 0,
+    why: 'Structured metadata lets the agent choose: retry transient errors, fix validation errors, and explain business-rule violations instead of wasting retries.',
+  },
+
   /* ── D3 · Claude Code Configuration & Workflows (20%) ──── */
   {
     id: 'D3-01', domain: 'D3', topic: 'Local vs shared configuration',
-    q: 'Three developers say Claude Code works fine for them, but a new joiner reports it does not. Most likely cause?',
+    q: 'Three developers say Claude Code follows the team conventions, but a new joiner reports it does not. Most likely cause?',
     options: [
-      'The three shared user-level configuration with each other instead of committing project-level settings to the repository',
+      'The conventions live in the developers\' user-level ~/.claude/CLAUDE.md instead of the project CLAUDE.md in the repository',
       'The new joiner installed an older CLI version',
       'The repository is missing a .gitignore entry',
       'The new joiner has no API key',
     ],
     answer: 0,
-    why: 'Team behaviour has to live in project settings that travel with the repository; user-level setup only exists on the machines that have it.',
+    why: 'User-level instructions apply only to that user and are not shared via version control; team conventions belong in the project-level CLAUDE.md.',
   },
   {
     id: 'D3-02', domain: 'D3', topic: 'Bulk rename across a codebase',
@@ -340,16 +366,16 @@ export const QUESTIONS = [
     why: 'Findings written to a file survive compaction and context churn; everything held only in the conversation degrades as it grows.',
   },
   {
-    id: 'D3-04', domain: 'D3', topic: 'Resuming work days later',
-    q: 'You analyzed a module three days ago and now need to explore two options before deciding. How should you proceed?',
+    id: 'D3-04', domain: 'D3', topic: 'Resuming and forking',
+    q: 'You analyzed a module three days ago; a few files changed since. Now you want to compare two refactoring approaches from that analysis. How should you proceed?',
     options: [
-      'Resume that session and state what changed in the repository since then',
+      'Resume the named session, tell it which files changed, then fork into two branches — one per approach',
       'Start a fresh session and re-explain the whole module',
       'Resume and assume the agent knows about the commits since then',
-      'Start a fresh session for each option and never resume',
+      'Try both approaches one after another in the same resumed session',
     ],
     answer: 0,
-    why: 'Resuming keeps the expensive exploration, but the agent has no idea what happened in the repository after the session ended, so you say it.',
+    why: 'Resume keeps the analysis when it is mostly valid, the agent must be told about file changes, and fork_session creates independent branches from a shared baseline.',
   },
   {
     id: 'D3-05', domain: 'D3', topic: 'Coverage analysis on a legacy module',
@@ -424,6 +450,43 @@ export const QUESTIONS = [
     why: 'Unattended means nobody can answer a prompt: output must be machine-readable and both tools and budget bounded up front.',
   },
 
+  {
+    id: 'D3-11', domain: 'D3', topic: 'Path-specific rules',
+    q: 'Test files sit next to the code across the whole repo, and all of them must follow the same testing conventions. Most maintainable setup?',
+    options: [
+      'A .claude/rules/ file with paths: ["**/*.test.tsx"] in its YAML frontmatter',
+      'All conventions in the root CLAUDE.md under headers',
+      'A skill per code type with the conventions in SKILL.md',
+      'A CLAUDE.md in every subdirectory',
+    ],
+    answer: 0,
+    why: 'Glob-scoped rules load only for matching files regardless of directory; subdirectory CLAUDE.md files are directory-bound and skills load on demand.',
+  },
+  {
+    id: 'D3-12', domain: 'D3', topic: 'Team slash commands',
+    q: 'A /review command must be available to every developer who clones the repository. Where does it go?',
+    options: [
+      '.claude/commands/ in the repository',
+      '~/.claude/commands/ on each machine',
+      'The project CLAUDE.md',
+      'A commands array in .claude/config.json',
+    ],
+    answer: 0,
+    why: 'Project-scoped commands are version-controlled; ~/.claude/commands/ is personal, CLAUDE.md holds instructions, and config.json commands do not exist.',
+  },
+  {
+    id: 'D3-13', domain: 'D3', topic: 'Non-interactive CI',
+    q: 'A pipeline runs claude "Analyze this PR for security issues" and the job hangs waiting for input. Correct fix?',
+    options: [
+      'Add the -p flag',
+      'Set CLAUDE_HEADLESS=true',
+      'Redirect stdin from /dev/null',
+      'Add a --batch flag',
+    ],
+    answer: 0,
+    why: '-p (--print) runs non-interactively: process the prompt, print the result, exit. The other options do not exist or are workarounds.',
+  },
+
   /* ── D4 · Prompt Engineering & Structured Output (20%) ─── */
   {
     id: 'D4-01', domain: 'D4', topic: 'Schema design for uncertainty',
@@ -463,15 +526,15 @@ export const QUESTIONS = [
   },
   {
     id: 'D4-04', domain: 'D4', topic: 'Structured output vs parsing',
-    q: 'A downstream service parses the model answer with regular expressions and breaks whenever the wording changes. Correct fix?',
+    q: 'A downstream service parses the model answer with regular expressions and breaks whenever the wording changes. Most reliable fix?',
     options: [
-      'Request structured output against a schema and consume the fields',
+      'Define an extraction tool with a JSON schema, force it with tool_choice, and read the fields from the tool_use input',
       'Pin the model version so the wording stays stable',
       'Add an instruction to always answer in the same format',
       'Post-process the text with a second model call',
     ],
     answer: 0,
-    why: 'A schema makes the contract explicit and machine-checked; everything else leaves a text contract that drifts silently.',
+    why: 'Tool use with a JSON schema is the most reliable way to get schema-compliant output with no syntax errors; semantic validation is still needed.',
   },
   {
     id: 'D4-05', domain: 'D4', topic: 'System vs user content',
@@ -546,6 +609,43 @@ export const QUESTIONS = [
     why: 'Without stated criteria a judge regresses to the middle of the scale; asking for justification forces the score to mean something.',
   },
 
+  {
+    id: 'D4-11', domain: 'D4', topic: 'Explicit review criteria',
+    q: 'An automated reviewer floods PRs with false positives; the prompt says "only report high-confidence findings". What improves precision?',
+    options: [
+      'Specific criteria for what to report (bugs, security) and what to skip (minor style, local patterns), with severity examples',
+      'A stronger instruction to be conservative',
+      'Asking the model to rate its confidence and filter below 8',
+      'Running the review twice and keeping only repeated findings',
+    ],
+    answer: 0,
+    why: 'Vague confidence-based instructions do not improve precision; explicit categorical criteria do. High false-positive categories can be disabled temporarily while they are fixed.',
+  },
+  {
+    id: 'D4-12', domain: 'D4', topic: 'Multi-pass review',
+    q: 'A single-pass review of a 14-file PR is shallow on some files and contradicts itself. How should it be restructured?',
+    options: [
+      'Per-file passes for local issues plus a separate cross-file integration pass',
+      'Require PRs of at most 3–4 files',
+      'Use a model with a larger context window',
+      'Run three full passes and keep issues found at least twice',
+    ],
+    answer: 0,
+    why: 'The root cause is attention dilution; focused passes give consistent depth, and the integration pass catches cross-file issues. Consensus filtering suppresses real bugs.',
+  },
+  {
+    id: 'D4-13', domain: 'D4', topic: 'Independent review',
+    q: 'Claude generated a module in a session; you want the strongest review of it. What do you do?',
+    options: [
+      'Review it with a second, independent Claude instance without the generator\'s context',
+      'Ask the same session to critically review its own code',
+      'Enable extended thinking in the same session and ask for a review',
+      'Ask the same session to rate its confidence in each part',
+    ],
+    answer: 0,
+    why: 'A model keeps its reasoning context and rarely questions its own decisions; an independent instance catches more than self-review or extended thinking.',
+  },
+
   /* ── D5 · Context Management & Reliability (15%) ───────── */
   {
     id: 'D5-01', domain: 'D5', topic: 'Cost of long conversations',
@@ -560,16 +660,16 @@ export const QUESTIONS = [
     why: 'There is no server-side memory: context is resent in full on every request, so growth in history is growth in cost.',
   },
   {
-    id: 'D5-02', domain: 'D5', topic: 'Prompt caching invalidation',
-    q: 'A system prompt includes the current timestamp and cache hit rate is zero. Why?',
+    id: 'D5-02', domain: 'D5', topic: 'Case facts',
+    q: 'Deep into a support conversation, the summarized history has turned "$247.50 refund for order #8841, promised by Friday" into "customer wants a refund". What fixes it?',
     options: [
-      'The changing prefix invalidates everything after it on every request',
-      'Caching only applies to tool definitions',
-      'The prompt is below the minimum cacheable length',
-      'Caching must be enabled per model',
+      'Keep a persistent "case facts" block (amounts, dates, order numbers, promises) in every prompt, outside the summarized history',
+      'Summarize more often so the summary stays fresh',
+      'Lower the temperature',
+      'Switch to a model with a larger context window',
     ],
     answer: 0,
-    why: 'Caching matches a prefix byte for byte, so anything volatile placed early destroys reuse for everything that follows.',
+    why: 'Progressive summarization blurs numbers, dates and customer expectations; transactional facts must live outside the summary.',
   },
   {
     id: 'D5-03', domain: 'D5', topic: 'Compaction vs context editing',
@@ -584,16 +684,16 @@ export const QUESTIONS = [
     why: 'Reliability over long runs comes from pruning what no longer matters while preserving the conclusions it produced.',
   },
   {
-    id: 'D5-04', domain: 'D5', topic: 'Retrieval instead of stuffing',
-    q: 'A knowledge base grew past what fits in the prompt. What changes?',
+    id: 'D5-04', domain: 'D5', topic: 'Position effects',
+    q: 'A synthesis agent receives a long aggregated input and keeps missing findings from the middle sections. What helps?',
     options: [
-      'Chunk it and retrieve only the passages relevant to each question',
-      'Summarize the whole base once and send the summary every time',
-      'Send the base split across several parallel requests',
-      'Upgrade to the largest available context window and keep stuffing',
+      'Put a key-findings summary at the beginning and organize the details under explicit section headers',
+      'Repeat the whole input twice',
+      'Ask the model to read carefully',
+      'Raise max_tokens',
     ],
     answer: 0,
-    why: 'Retrieval is what scales past the window; a global summary loses detail and a bigger window only delays the same wall.',
+    why: 'Lost in the middle: models reliably use the beginning and end of long inputs; position-aware ordering and headers mitigate it.',
   },
   {
     id: 'D5-05', domain: 'D5', topic: 'Partial results',
@@ -631,6 +731,55 @@ export const QUESTIONS = [
     answer: 0,
     why: 'Agents fail along a trajectory; without the step-by-step record you cannot see where it turned the wrong way.',
   },
+  {
+    id: 'D5-08', domain: 'D5', topic: 'Escalation calibration',
+    q: 'First-contact resolution is 55%: the agent escalates simple cases and handles policy exceptions itself. Best first fix?',
+    options: [
+      'Explicit escalation criteria with few-shot examples of escalate vs resolve in the system prompt',
+      'Escalate when the model\'s self-reported confidence is below a threshold',
+      'Train a separate classifier on historical tickets',
+      'Escalate when sentiment analysis detects frustration',
+    ],
+    answer: 0,
+    why: 'The root cause is unclear decision boundaries. Self-reported confidence is poorly calibrated, sentiment does not track complexity, and a classifier is premature.',
+  },
+  {
+    id: 'D5-09', domain: 'D5', topic: 'Explicit human request',
+    q: 'A customer writes: "I want to talk to a person." The issue looks simple. What should the agent do?',
+    options: [
+      'Hand off to a human immediately, with a structured summary',
+      'Investigate first, then offer a human if it cannot solve it',
+      'Explain that it can probably solve it and continue',
+      'Ask why they prefer a human',
+    ],
+    answer: 0,
+    why: 'Explicit requests for a human are honored immediately. Offering to resolve fits frustration without an explicit request.',
+  },
+  {
+    id: 'D5-10', domain: 'D5', topic: 'Multiple matches',
+    q: 'get_customer returns three accounts named "Anna Lee". What should the agent do?',
+    options: [
+      'Ask the customer for an additional identifier',
+      'Pick the most recently active account',
+      'Pick the account whose city matches the phone area code',
+      'Escalate to a human immediately',
+    ],
+    answer: 0,
+    why: 'Multiple matches require clarification, not heuristic selection.',
+  },
+  {
+    id: 'D5-11', domain: 'D5', topic: 'Human review sampling',
+    q: 'Extraction accuracy is 97% overall and the team wants to stop reviewing high-confidence results. What first?',
+    options: [
+      'Check accuracy by document type and field, and keep stratified random sampling of high-confidence extractions',
+      'Stop reviewing everything above 0.9 confidence',
+      'Raise the threshold to 0.99 and stop reviewing',
+      'Review a random 1% of all documents only',
+    ],
+    answer: 0,
+    why: 'An aggregate can hide failures on specific types or fields; segment-level validation and ongoing stratified sampling come before reducing review.',
+  },
+
 ];
 
 export const questionsFor = (domainId) =>
