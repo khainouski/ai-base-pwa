@@ -10795,7 +10795,69 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['A CLAUDE.md That Follows', 'Verification Skills', 'Permission Modes', 'Hooks'] },
-      { title: 'Automate Repeat Work', lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
+      { title: 'Automate Repeat Work', notes: [
+        {
+          lesson: 'Scheduled tasks and headless',
+          points: [
+            {
+              t: 'Спектр автоматизации',
+              d: 'Один и тот же промпт по повторяющемуся триггеру не нужно запускать руками.\nCloud scheduled tasks (раньше routines) — ничего не строишь, инфраструктура Anthropic → headless (-p) → --bare → Agent SDK — Claude Code из твоего кода.',
+            },
+            {
+              t: 'Cloud scheduled tasks',
+              d: 'Prompt + репозиторий + connectors + trigger, запуск в облаке. Твой компьютер не нужен, workflow-файлов нет.\nТриггеры: cron (каждое утро в 9), HTTP POST в API endpoint, GitHub event (новый PR).\nСоздать: claude.ai/code/routines или /schedule daily dependency audit at 9am.\nПримеры: утренний аудит зависимостей, триаж новых PR, разбор Sentry-тикетов.',
+            },
+            {
+              t: 'Ограничения scheduled tasks',
+              d: '• Research preview — поведение и лимиты меняются.\n• Повтор — не чаще раза в час.\n• Старт с чистого клона default-ветки, push в ветку claude/… (если промпт не назвал другую). При триггере от PR — с head commit этого PR.\n• Куда можно пушить — branch protection / rulesets на GitHub; правило, которое твой доступ может обойти, push не остановит.',
+            },
+            {
+              t: 'Headless: -p',
+              d: 'Нужна своя среда или логика вокруг запуска → -p (--print), «non-interactive mode»: один запуск без UI, читает stdin, пишет stdout:\ngit diff | claude -p "summarize the changes in this diff"\nСам по себе -p грузит то же, что интерактивная сессия: hooks, skills, plugins, MCP, CLAUDE.md.',
+            },
+            {
+              t: 'Structured output',
+              d: '--output-format json + --json-schema \'{...}\' → объект по схеме в поле structured_output:\nclaude -p "Extract the exported function names..." --output-format json --json-schema \'...\' | jq \'.structured_output.functions\'\nДальше — в базу или следующий скрипт.',
+            },
+            {
+              t: 'Многошаговые сценарии',
+              d: 'Сохранить JSON → продолжить по session_id:\nclaude -p "Plan..." --output-format json > /tmp/plan.json\nclaude -p "Carry out the plan" --resume "$(jq -r .session_id /tmp/plan.json)" --permission-mode acceptEdits\nПервый проход — план, второй — выполнение с полным контекстом.',
+            },
+            {
+              t: '--bare для CI',
+              d: 'Пропускает auto-discovery hooks, skills, plugins, MCP и CLAUDE.md. Остаются Bash, чтение и правка файлов + то, что передал флагами (--settings, --mcp-config); hooks из --settings всё равно не запускаются. Быстрее и меньше зависит от машины, но settings (~/.claude/settings.json, permission rules) читаются. Нужен ANTHROPIC_API_KEY — подписка не используется.',
+            },
+            {
+              t: 'Agent SDK',
+              d: 'Библиотека (TypeScript, Python): Claude Code внутри твоего приложения. Функция query + опции: allowedTools (без вопроса), system prompt, permission mode. Перебираешь сообщения, которые Claude стримит, и обрабатываешь как нужно.',
+            },
+            {
+              t: 'Не путать с Batch API (не из курса, Exam 4.5)',
+              d: 'Message Batches API — другой инструмент: −50% цены, результат до 24 часов, без SLA. Подходит для неблокирующей работы (ночной разбор документов), не для проверки, которая блокирует merge. custom_id — чтобы сопоставить ответы с запросами.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Ничего не хостить — cloud scheduled task.\n• Своя среда, pipe через скрипт — -p.\n• CI не должен зависеть от машины — --bare.\n• Внутри своего продукта — Agent SDK.\n• Нужен JSON по схеме — --output-format json + --json-schema.\nНачинай слева, спускайся только когда нужно больше контроля.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Повторяющийся промпт — автоматизировать: по умолчанию cloud scheduled task; -p, --bare и Agent SDK — когда нужна своя среда, независимость от машины или встраивание в продукт.',
+            },
+          ],
+          check: [
+            { q: 'What does a cloud scheduled task bundle together?', a: 'A prompt, a repository, connectors and a trigger, run on Anthropic\'s infrastructure.' },
+            { q: 'Name the three trigger types for a scheduled task.', a: 'A cron schedule, an HTTP POST to its API endpoint, a GitHub event.' },
+            { q: 'Where does a scheduled task run start and push?', a: 'From a fresh clone of the default branch (or the PR head on a PR trigger), pushing to a claude/ branch unless the prompt names another.' },
+            { q: 'How often can a recurring scheduled task run at most?', a: 'Hourly.' },
+            { q: 'What does -p do, and what does it load by default?', a: 'Runs Claude Code one-shot without the UI (stdin → stdout); it loads hooks, skills, plugins, MCP servers and CLAUDE.md like an interactive session.' },
+            { q: 'How do you get output that matches a JSON schema, and where is it?', a: '--output-format json with --json-schema; the object is in the structured_output field.' },
+            { q: 'How do you continue a headless session in a second script?', a: '--resume with the session_id from the first run\'s JSON output.' },
+            { q: 'What does --bare skip, and what does it require?', a: 'Auto-discovery of hooks, skills, plugins, MCP servers and CLAUDE.md; it needs ANTHROPIC_API_KEY.' },
+            { q: 'When do you use the Agent SDK?', a: 'When the work belongs inside your own TypeScript or Python product.' },
+          ],
+        },
+      ],
+        lessons: ['Scheduled tasks and headless', 'GitHub Actions and Code Review'] },
       { title: 'Verify and Share', lessons: ['Trust It: Verifying Unsupervised Runs', 'Plugins'] },
       { title: 'Quiz', lessons: ['Course Quiz'] },
     ],
