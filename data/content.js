@@ -6844,359 +6844,109 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Extended thinking',
           points: [
             {
-              t: 'Важное примечание — модели и ограничения',
-              d: 'Урок на Claude Haiku 4.5. Claude 4.7 и новее возвращают ошибку на budget_tokens — там используется adaptive thinking.\nExtended thinking несовместим с некоторыми функциями, прежде всего с prefilling сообщений, и ограничивает использование temperature.',
-            },
-            {
-              t: 'Что такое extended thinking',
-              d: 'Продвинутое рассуждение: модель получает время продумать сложную задачу до финального ответа. Это «черновик» Claude — виден ход мысли, который ведёт к ответу.\nДаёт прозрачность и часто — более качественные ответы.',
-            },
-            {
-              t: 'How Extended Thinking Works — структура ответа',
-              d: 'С включённым thinking вместо одного text-блока приходит ответ из двух частей: блок рассуждения (thinking) и финальный ответ (text).',
-            },
-            {
-              t: 'Плюсы и компромиссы',
-              d: 'Плюсы: лучше рассуждает на сложных задачах, точнее на трудных проблемах, прозрачность хода мысли.\nМинусы: дороже (thinking tokens оплачиваются), выше задержка, сложнее обработка ответа в коде.',
-            },
-            {
-              t: 'When to Use Extended Thinking — по eval',
-              d: 'Решают prompt evaluations: сначала прогони промпты без thinking. Если после оптимизации промпта точность всё ещё не дотягивает — тогда включай extended thinking.\nЭто инструмент на случай, когда обычного prompting не хватает.',
-            },
-            {
-              t: 'Response Structure and Security — signature',
-              d: 'В ответе с thinking есть signature — криптографический токен, подтверждающий, что текст рассуждения не изменён.\nТак разработчик не может подправить рассуждение Claude и увести модель в небезопасную сторону.',
-            },
-            {
-              t: 'Redacted Thinking — скрытое рассуждение',
-              d: 'Иногда вместо читаемого текста приходит блок redacted thinking — когда рассуждение помечено внутренними системами безопасности.\nВнутри — настоящее рассуждение в зашифрованном виде: сообщение можно целиком вернуть Claude в следующих запросах без потери контекста.',
-            },
-            {
-              t: 'Implementation — параметры thinking',
-              d: 'В chat добавляются thinking=False и thinking_budget=1024.\nbudget_tokens — максимум токенов на рассуждение; минимум 1024, и max_tokens должен быть больше budget_tokens.\nif thinking: params["max_tokens"] = thinking_budget + 1000; params["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}\nВызов: chat(messages, thinking=True).',
-            },
-            {
-              t: 'Testing Redacted Responses — проверка',
-              d: 'Для тестов можно специальной строкой-триггером заставить Claude вернуть redacted thinking — чтобы убедиться, что приложение обрабатывает такие ответы и не падает.\nИтог: начинай с обычного prompting, оптимизируй, а thinking добавляй, когда нужна дополнительная сила рассуждения, — помня о цене и задержке.',
+              t: 'Extended thinking',
+              d: 'Модель рассуждает до ответа: в ответе блок thinking + text. Лучше на сложных задачах, но дороже (thinking tokens оплачиваются) и медленнее. Несовместим с prefill, ограничивает temperature.\nКогда: сначала eval без thinking и доработка промпта; не хватило точности — включить.\nbudget_tokens ≥ 1024 и < max_tokens (новые модели — adaptive thinking). Signature защищает рассуждение от подмены; redacted thinking возвращать без изменений.',
             },
           ],
           check: [
-            { q: 'When should you enable extended thinking?', a: 'After running prompt evals without it and optimizing the prompt, if accuracy still isn\'t good enough.' },
-            { q: 'What are the trade-offs of extended thinking?', a: 'Higher cost (thinking tokens are billed), higher latency, more complex response handling.' },
-            { q: 'What is the signature on a thinking block for?', a: 'It\'s a cryptographic token proving the thinking text wasn\'t modified, preventing tampering with Claude\'s reasoning.' },
-            { q: 'What is a redacted thinking block, and what should you do with it?', a: 'Thinking flagged by safety systems, returned encrypted; pass it back unchanged in later requests to keep context, and make sure your app handles it.' },
-            { q: 'What are the rules for budget_tokens and max_tokens?', a: 'budget_tokens is at least 1024, and max_tokens must be greater than budget_tokens.' },
+            { q: 'When should you enable extended thinking?', a: 'After evals and prompt optimization without it, if accuracy is still not enough.' },
+            { q: 'What are the trade-offs of extended thinking?', a: 'Higher cost and latency, more complex response handling.' },
           ],
         },
         {
           lesson: 'Image support',
           points: [
             {
-              t: 'Vision — что умеет',
-              d: 'В сообщения можно включать изображения и просить Claude их анализировать: описать содержимое, сравнить несколько картинок, посчитать объекты, сделать сложный визуальный анализ.',
-              off: true,
-            },
-            {
-              t: 'Image Handling Basics — ограничения',
-              d: '• до 600 изображений на запрос по всем сообщениям (100 для моделей с контекстом 200k);\n• до 10MB на изображение — после base64;\n• одно изображение — до 8000px по стороне; несколько — до 2000px;\n• передаётся как base64 или URL;\n• токены по размеру: ⌈width / 28⌉ × ⌈height / 28⌉.',
-              off: true,
-            },
-            {
-              t: 'Image block — как отправить',
-              d: 'В user message рядом с text-блоком кладётся image-блок:\n{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": image_bytes}} + {"type": "text", "text": "What do you see in this image?"}\nimage_bytes = base64.standard_b64encode(f.read()).decode("utf-8").',
-              off: true,
-            },
-            {
-              t: 'Message Flow — как в обычном диалоге',
-              d: 'Сервер отправляет user message с image и text блоками, Claude отвечает text-блоком с анализом — всё как в текстовом диалоге.',
-              off: true,
-            },
-            {
-              t: 'Prompting Techniques — те же техники',
-              d: 'Для картинок работают те же приёмы prompt engineering. Простые промпты дают плохой результат: «How many marbles are in this image?» может вернуть неверное число.\nТочность резко растёт, если: дать подробные указания и шаги анализа; добавить one-shot/multi-shot примеры; разбить сложную задачу на шаги.',
-              off: true,
-            },
-            {
-              t: 'Step-by-Step Analysis — методика',
-              d: 'Вместо простого вопроса — методика: 1) находить каждый шарик по одному и нумеровать; 2) проверить другим способом — с нижнего левого угла, ряд за рядом слева направо. «What is the exact, verified number of marbles in this image?»',
-              off: true,
-            },
-            {
-              t: 'One-Shot Examples — пример с ответом',
-              d: 'В сообщение кладут картинку с известным числом и правильный ответ, затем спрашивают про целевую картинку. У Claude появляется точка отсчёта для нужного анализа.',
-              off: true,
-            },
-            {
-              t: 'Real-World Example: Fire Risk Assessment',
-              d: 'Страховщик оценивает пожарный риск дома по спутниковому снимку вместо выезда инспектора: густые деревья рядом с домом, трудный подъезд для спасателей, ветки над крышей.\nВместо «provide a fire risk score» — промпт из шагов: 1) найти основной дом; 2) нависающие деревья и % крыши под ними; 3) оценка пожарной уязвимости; 4) defensible space и fuel ladders; 5) рейтинг 1–4 с критериями. По предложению на каждый пункт, в конце — число.',
-              off: true,
-            },
-            {
-              t: 'Итог',
-              d: 'Те же техники, что для текста, работают и для изображений. Для надёжного результата вкладывайся в подробный структурированный промпт, а не в простой вопрос.',
-              off: true,
+              t: 'Изображения (vision — Out-of-Scope экзамена)',
+              d: 'Image-блок (base64 или URL) рядом с text в user message. Работают те же техники промптинга: шаги анализа, проверка другим способом, one-shot пример — точнее, чем простой вопрос.',
             },
           ],
-          check: [
-            { q: 'How do you send an image to Claude in a message?', a: 'Add an image block (source type base64 with media_type and data, or a URL) to the user message alongside a text block.' },
-            { q: 'How many tokens does an image cost?', a: '⌈width / 28⌉ × ⌈height / 28⌉ — based on its dimensions.' },
-            { q: 'Claude miscounts marbles in an image. How do you improve accuracy?', a: 'Apply prompt engineering: give a step-by-step methodology with a verification pass, add one-shot examples with known counts, break the task down.' },
-            { q: 'What are the size limits for images?', a: 'Up to 10MB each after base64; max 8000px per side for one image, 2000px when sending multiple; up to 600 images per request (100 for 200k-context models).' },
-          ],
+          check: [],
         },
         {
           lesson: 'PDF support',
           points: [
             {
-              t: 'Claude читает PDF напрямую',
-              d: 'Claude может читать и анализировать PDF-файлы — мощный инструмент для обработки документов. Работает почти как с изображениями, но с несколькими отличиями в коде.',
-            },
-            {
-              t: 'Setting Up PDF Processing — document block',
-              d: 'file_bytes = base64.standard_b64encode(f.read()).decode("utf-8")  # earth.pdf\nВ user message: {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": file_bytes}} + {"type": "text", "text": "Summarize the document in one sentence"}, затем chat(messages).',
-            },
-            {
-              t: 'Key Changes from Image Processing — что поменять',
-              d: '• расширение .png → .pdf;\n• переменная image_bytes → file_bytes (для ясности);\n• type "image" → "document";\n• media_type "image/png" → "application/pdf".',
-            },
-            {
-              t: 'What Claude Can Extract from PDFs — что извлекает',
-              d: 'Не только текст:\n• текст по всему документу;\n• изображения и графики внутри PDF;\n• таблицы и связи данных в них;\n• структуру и форматирование документа.\nПо сути — универсальный способ достать из PDF любую информацию: summary, анализ данных, извлечение конкретного содержимого.\nВ примере — статья Wikipedia про Землю в PDF, Claude сводит её в одно предложение.',
+              t: 'PDF',
+              d: 'Блок type "document", media_type "application/pdf". Claude видит текст, таблицы, графики и структуру.',
             },
           ],
           check: [
-            { q: 'Which block type and media_type do you use to send a PDF?', a: 'A "document" block with source type base64 and media_type "application/pdf".' },
-            { q: 'What changes when you adapt image-sending code for PDFs?', a: 'File extension .pdf, variable file_bytes, type "document" instead of "image", media_type "application/pdf".' },
-            { q: 'Besides plain text, what can Claude understand in a PDF?', a: 'Embedded images and charts, tables and their data relationships, document structure and formatting.' },
+            { q: 'Which block type and media_type send a PDF?', a: '"document" with "application/pdf".' },
           ],
         },
         {
           lesson: 'Citations',
           points: [
             {
-              t: 'Что такое citations',
-              d: 'Когда Claude отвечает по твоим документам, пользователь может подумать, что ответ из обучающих данных.\nCitations дают Claude ссылаться на конкретные места исходных документов и показывать, откуда взят каждый кусок информации.',
-              ref: '5.6',
+              t: 'Citations',
+              d: 'В document-блок: "title" и "citations": {"enabled": true}. Утверждения ответа получают ссылки: cited_text, документ, страницы (для plain text — позиции символов). Пользователь может проверить источник.',
             },
             {
-              t: 'Why Citations Matter — прозрачность',
-              d: 'Пример: подробный ответ о том, как сформировалась атмосфера Земли. Без citations пользователь не может проверить информацию и не видит, что Claude опирается на твой документ.\nCitations создают чёткий след от ответа к исходному материалу.',
-              ref: '5.6',
-            },
-            {
-              t: 'Enabling Citations — два поля',
-              d: 'В document-блок добавить:\n"title": "earth.pdf" — читаемое имя документа;\n"citations": {"enabled": True} — Claude отслеживает, где нашёл информацию.',
-            },
-            {
-              t: 'Understanding Citation Structure — что в цитате',
-              d: 'Ответ становится структурированным: у утверждений есть citation-данные:\n• cited_text — точный текст документа, подтверждающий утверждение;\n• document_index — какой документ (если их несколько);\n• document_title — заданный тобой title;\n• start_page_number / end_page_number — где начинается и заканчивается цитата.',
-              ref: '5.6',
-            },
-            {
-              t: 'Building User Interfaces with Citations — UI',
-              d: 'Главная сила — в интерфейсе: маркеры цитат, при наведении видно, откуда информация.\nПользователь видит, что ответ опирается на реальный источник, может проверить по оригиналу и понять контекст каждой цитаты.',
-            },
-            {
-              t: 'Citations with Plain Text — для текста',
-              d: 'Работает не только с PDF: source {"type": "text", "media_type": "text/plain", "data": article_text}, "title": "earth_article", "citations": {"enabled": True}.\nДля plain text вместо номеров страниц — позиции символов, точно указывающие место в тексте.',
-            },
-            {
-              t: 'When to Use Citations — когда',
-              d: '• пользователю нужно проверить точность;\n• авторитетные документы, на которые пользователь должен ссылаться;\n• прозрачность источников критична;\n• пользователь захочет изучить контекст вокруг фактов.\nCitations превращают Claude из «чёрного ящика» в прозрачного research-ассистента, который показывает ход работы, — это доверие.',
-              ref: '5.6',
+              t: 'Источники в multi-agent (не из курса, Exam 5.6)',
+              d: '• Summarizer или synthesizer «съедает» ссылки → subagents возвращают структуру «утверждение → источник (URL/документ, цитата, дата)», и синтез обязан её сохранять.\n• Два надёжных источника дают разные цифры → не выбирать одну молча: показать обе с источниками и датами.\n• В отчёте разделять подтверждённое и спорное.',
             },
           ],
           check: [
-            { q: 'How do you enable citations on a document block?', a: 'Add "citations": {"enabled": true} (and a "title" for a readable name).' },
-            { q: 'What fields does a citation for a PDF contain?', a: 'cited_text, document_index, document_title, start_page_number, end_page_number.' },
-            { q: 'With a plain-text source, what replaces page numbers in citations?', a: 'Character positions in the text.' },
-            { q: 'Users must be able to verify which part of an authoritative document each claim comes from. What feature fits?', a: 'Citations — they link each statement to the exact cited text in the source.' },
+            { q: 'How do you enable citations on a document block?', a: '"citations": {"enabled": true} plus a "title".' },
+            { q: 'The final report from a research pipeline has lost its source attributions after summarization. Fix?', a: 'Have subagents output structured claim–source mappings and require the synthesis step to preserve them.' },
+            { q: 'Two credible sources report different figures for the same statistic. What should the synthesis do?', a: 'Keep both, annotated with their sources (and dates), rather than silently picking one.' },
           ],
         },
         {
           lesson: 'Prompt caching',
           points: [
             {
-              t: 'Что такое prompt caching',
-              d: 'Функция, которая ускоряет ответы и снижает стоимость, переиспользуя вычисления прошлых запросов. Вместо того чтобы выбрасывать проделанную работу, Claude сохраняет её и использует снова, когда ты присылаешь тот же контент.\n(Exam Guide: про prompt caching достаточно знать, что он есть; детали — вне экзамена.)',
+              t: 'Prompt caching (детали — Out-of-Scope экзамена)',
+              d: 'Повторный одинаковый префикс промпта берётся из кэша → быстрее и дешевле. Кэш живёт 5 минут (продлевается при использовании), можно 1 час. Полезно для большого документа с многими вопросами, стабильных system prompt и tools.',
             },
             {
-              t: 'How Claude Normally Processes Requests — без кэша',
-              d: 'Перед генерацией Claude делает большую предобработку входа:\n• разбивает промпт на токены;\n• создаёт embeddings для каждого токена;\n• добавляет контекст по окружающему тексту;\n• и только потом генерирует ответ.\nПосле ответа вся эта работа выбрасывается.',
-              off: true,
+              t: 'Message Batches API (не из курса, Exam 4.5)',
+              d: '• Асинхронная пакетная обработка: ~50% дешевле, результат в течение до 24 часов, без гарантии задержки.\n• Подходит: ночные отчёты, разметка архива, еженедельный аудит — то, что может ждать.\n• Не подходит: блокирующие проверки (pre-merge check, ответ пользователю ждут сейчас) → обычный синхронный API.\n• custom_id связывает запрос с результатом; упавшие — переотправить по custom_id, а не весь batch.\n• Внутри одного batch-запроса нет многошагового tool calling.',
             },
             {
-              t: 'The Problem with Discarding Work — проблема',
-              d: 'Неэффективно, когда следующие запросы содержат тот же контент: например, просишь доработать summary того же длинного текста.\nClaude повторяет всю ту же предобработку контента, который только что разобрал: «я только что это обработал и всё выбросил — мог бы переиспользовать!»',
-              off: true,
-            },
-            {
-              t: 'How Prompt Caching Solves This — решение',
-              d: 'Первый запрос: обычная предобработка, но результат сохраняется в cache, а не выбрасывается.\nCache — как таблица поиска: «если снова увижу это сообщение, переиспользую уже сделанную работу».',
-              off: true,
-            },
-            {
-              t: 'Key Benefits — плюсы',
-              d: '• Faster responses — запросы с кэшированным контентом выполняются быстрее;\n• Lower costs — за кэшированную часть платишь меньше;\n• Automatic optimization — первый запрос пишет в кэш, следующие читают из него.',
-              off: true,
-            },
-            {
-              t: 'Limitations — ограничения',
-              d: '• Cache duration: по умолчанию кэш живёт 5 минут, каждое использование бесплатно обновляет таймер; можно продлить до 1 часа — запись в кэш тогда дороже;\n• полезен только при повторной отправке того же контента;\n• эффективнее всего, когда один и тот же контент встречается очень часто.',
-              off: true,
-            },
-            {
-              t: 'Где лучше всего работает',
-              d: '• анализ документов — много вопросов к одному большому документу;\n• итеративное редактирование — базовый контент не меняется, правишь отдельные аспекты.',
-              off: true,
+              t: 'Как запомнить',
+              d: '• Может ждать до утра — batch, дешевле вдвое.\n• Кто-то ждёт результат — синхронно.\n• Повторяется одинаковое начало промпта — caching.',
             },
           ],
           check: [
-            { q: 'What does prompt caching reuse, and what are its two main benefits?', a: 'The preprocessing work on repeated prompt content; faster responses and lower cost for cached portions.' },
-            { q: 'How long does cached content live by default, and can it be extended?', a: '5 minutes, refreshed on each reuse at no extra cost; optionally 1 hour, with a higher cache-write price.' },
-            { q: 'When is prompt caching NOT useful?', a: 'When the same content isn\'t sent repeatedly — it pays off only with frequent reuse of identical content.' },
-            { q: 'Give two good use cases for prompt caching.', a: 'Many questions about the same large document; iterative editing where the base content stays the same.' },
+            { q: 'What does prompt caching reuse, and what are its benefits?', a: 'Processing of an identical prompt prefix; faster and cheaper requests.' },
+            { q: 'A team wants to move both its blocking pre-merge checks and its overnight tech-debt report to the Message Batches API. Advice?', a: 'Only the overnight report — batches can take up to 24 hours; blocking checks stay on the synchronous API.' },
+            { q: 'How do you match batch results to requests and handle failures?', a: 'By custom_id; resubmit only the failed requests.' },
           ],
         },
         {
           lesson: 'Rules of prompt caching',
           points: [
             {
-              t: 'Суть и время жизни кэша',
-              d: 'Кэш хранит вычисления над сообщениями для повторных запросов — быстрее и дешевле, но только при отправке идентичного контента.\nПервый запрос пишет в кэш, следующие читают. По умолчанию кэш живёт 5 минут — полезно, если тот же контент шлётся в этот промежуток (во многих приложениях так и есть). Есть и 1 час — запись в кэш дороже.',
-              off: true,
-            },
-            {
-              t: 'Cache Breakpoints — вручную',
-              d: '• автоматически ничего не кэшируется;\n• нужно вручную поставить cache breakpoint на блок;\n• кэшируется всё до breakpoint;\n• кэш используется, только если контент до breakpoint включительно идентичен.\nНужна полная (longhand) форма text-блока — в короткой нет места для поля: {"type": "text", "text": "…", "cache_control": {"type": "ephemeral"}}.',
-              off: true,
-            },
-            {
-              t: 'How Cache Breakpoints Work — до точки',
-              d: 'Кэшируется вся работа до breakpoint включительно; всё после — обрабатывается обычно.\nДля попадания в кэш контент до breakpoint должен совпадать полностью: даже добавленное слово «please» инвалидирует кэш, и всё обрабатывается заново.',
-              off: true,
-            },
-            {
-              t: 'Cross-Message Caching — через сообщения',
-              d: 'Breakpoint может охватывать несколько сообщений разных типов: если поставить его в позднем сообщении, все предыдущие (user, assistant и т.д.) войдут в кэш.\nУдобно, чтобы закэшировать весь контекст диалога до определённой точки.',
-              off: true,
-            },
-            {
-              t: 'System Prompts and Tools — что ещё можно кэшировать',
-              d: 'Breakpoint ставится не только на text-блоки, но и на: system prompt, определения tools, image-блоки, tool use и tool result блоки.\nSystem prompt и tools меняются редко — отличные кандидаты, обычно здесь наибольшая выгода.',
-              off: true,
-            },
-            {
-              t: 'Cache Ordering — порядок',
-              d: 'Claude обрабатывает части запроса в порядке: tools → system prompt → messages. Это важно для расстановки breakpoints.\nВсего до четырёх breakpoints: например, один после tools, другой где-то в истории диалога — гибкость, когда меняются разные части запроса.',
-              off: true,
-            },
-            {
-              t: 'Minimum Content Length — минимум',
-              d: 'Минимальная длина зависит от модели: для Claude Haiku 4.5 — от 4096 токенов. Считается сумма всех кэшируемых сообщений и блоков, а не отдельный блок.\n«Hi there!» — слишком коротко. Меньше минимума — просто обрабатывается без кэша, без ошибки. Проверить: в usage ответа cache_creation_input_tokens и cache_read_input_tokens оба 0.',
-              off: true,
-            },
-            {
-              t: 'Итог',
-              d: 'Найти части запроса, которые не меняются между вызовами, и расставить breakpoints так, чтобы максимум переиспользовать и минимум инвалидировать.',
-              off: true,
+              t: 'Правила кэша',
+              d: 'Breakpoint ставится вручную: cache_control на блок; кэшируется всё до него. Контент до breakpoint должен совпадать полностью — одно слово инвалидирует. Порядок: tools → system → messages; до 4 breakpoints. Меньше минимальной длины — без кэша и без ошибки.',
             },
           ],
           check: [
-            { q: 'How do you mark content for caching, and what gets cached?', a: 'Add "cache_control": {"type": "ephemeral"} to a block (longhand form); everything up to and including that block is cached.' },
-            { q: 'You add "please" to a message before the breakpoint. What happens to the cache?', a: 'It\'s invalidated — content up to the breakpoint must be identical, so everything is reprocessed.' },
-            { q: 'In what order does Claude process request parts for caching, and how many breakpoints can you use?', a: 'Tools → system prompt → messages; up to four breakpoints.' },
-            { q: 'Your content is below the model\'s minimum cacheable length. What happens, and how can you tell?', a: 'It\'s processed without caching and no error is returned; usage shows cache_creation_input_tokens and cache_read_input_tokens both 0.' },
-            { q: 'Which parts of a request are usually the best caching candidates?', a: 'System prompts and tool definitions — they rarely change between requests.' },
+            { q: 'You add "please" before the cache breakpoint. What happens?', a: 'The cache is invalidated — the prefix must be identical.' },
           ],
         },
         {
           lesson: 'Prompt caching in action',
           points: [
             {
-              t: 'Prompt caching — практическая реализация',
-              d: 'Кэш делает запросы быстрее и дешевле при повторной отправке одного и того же контента. Урок — как встроить его в приложение.',
-              off: true,
-            },
-            {
-              t: 'How Prompt Caching Works — что кэшировать',
-              d: 'Первый запрос пишет в кэш (по умолчанию 5 минут, каждое использование бесплатно продлевает; 1 час — за доплату), следующие читают из него.\nОсобенно выгодно для: больших system prompts (например, 6K токенов для coding-ассистента), сложных tool schemas, повторяющегося контента сообщений.\nПомогает только при идентичном контенте — но во многих приложениях это происходит очень часто.',
-              off: true,
-            },
-            {
-              t: 'Setting Up Tool Schema Caching — кэш tools',
-              d: 'cache_control ставится на последний tool в списке — через копии, не меняя исходные определения:\ntools_clone = tools.copy(); last_tool = tools_clone[-1].copy(); last_tool["cache_control"] = {"type": "ephemeral"}; tools_clone[-1] = last_tool; params["tools"] = tools_clone\nМожно и напрямую tools[-1]["cache_control"], но копии спасают, если позже поменяешь порядок tools.',
-              off: true,
-            },
-            {
-              t: 'System Prompt Caching — кэш system',
-              d: 'System prompt превращается из строки в список с text-блоком:\nparams["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]',
-              off: true,
-            },
-            {
-              t: 'Understanding Cache Behavior — как видно в usage',
-              d: '• первый запрос: cache_creation_input_tokens — сколько токенов записано;\n• следующие: cache_read_input_tokens — столько же прочитано из кэша;\n• изменённый контент — снова появляются cache creation tokens.\nКэш очень чувствителен: один изменённый символ в tools или system prompt инвалидирует кэш этого компонента целиком.',
-              off: true,
-            },
-            {
-              t: 'Cache Ordering and Breakpoints — частичное попадание',
-              d: 'Можно несколько breakpoints; порядок: tools → system prompt → messages.\nПоменял system prompt, tools те же → частичное чтение (tools) + запись (новый system). Частичное чтение будет, только если tools сами по себе дотягивают до минимальной длины: breakpoint с контентом меньше минимума ничего не пишет.\nПлатишь за обработку только изменившихся частей.',
-              off: true,
-            },
-            {
-              t: 'Practical Considerations — когда эффективен',
-              d: '• стабильные tool schemas между запросами;\n• стабильные system prompts;\n• много запросов с похожим контекстом.\nКэш живёт 5 минут (обновляется при использовании), 1 час — за доплату: он для приложений с частыми вызовами API, а не для долгого хранения.',
-              off: true,
+              t: 'На практике',
+              d: 'cache_control — на последний tool и на system prompt (как список text-блоков). В usage: cache_creation_input_tokens — запись, cache_read_input_tokens — чтение.',
             },
           ],
-          check: [
-            { q: 'Where do you put cache_control to cache all tool schemas?', a: 'On the last tool in the tools list (cache covers everything up to it).' },
-            { q: 'How must the system prompt be passed to enable caching on it?', a: 'As a list with a text block: [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}].' },
-            { q: 'Which usage fields show cache writes and cache reads?', a: 'cache_creation_input_tokens (written) and cache_read_input_tokens (read).' },
-            { q: 'You change the system prompt but keep tools the same. What happens with caching?', a: 'A cache read for the tools (if they alone meet the minimum length) and a cache write for the new system prompt.' },
-          ],
+          check: [],
         },
         {
           lesson: 'Code execution and the Files API',
           points: [
             {
-              t: 'Две функции, которые работают вместе',
-              d: 'Files API и Code Execution кажутся отдельными, но вместе позволяют поручать Claude сложные задачи.',
-            },
-            {
-              t: 'Files API — загрузить заранее',
-              d: 'Альтернативный способ работы с файлами: вместо base64 в каждом сообщении файл загружается заранее и на него ссылаются.\n1. Загрузить файл (image, PDF, text и т.д.) отдельным вызовом API;\n2. Получить объект метаданных с уникальным file ID;\n3. В следующих сообщениях ссылаться на file ID вместо сырых данных.\nУдобно, когда один файл нужен много раз или файл большой.',
-            },
-            {
-              t: 'Code Execution Tool — серверный tool',
-              d: 'Реализация не нужна: в запрос кладётся готовая schema, и Claude при необходимости выполняет Python-код в изолированном Docker-контейнере.\n• изолированный контейнер;\n• нет доступа к сети (внешние API не вызвать);\n• за один диалог код можно запускать много раз;\n• результаты Claude читает и использует в финальном ответе.',
-            },
-            {
-              t: 'Combining Files API and Code Execution — вместе',
-              d: 'Сети в контейнере нет — значит, Files API главный способ передать данные внутрь и забрать результат.\n1. Загрузить файл данных (например, CSV) через Files API;\n2. В сообщение добавить блок container_upload с file ID;\n3. Попросить Claude проанализировать данные;\n4. Claude пишет и выполняет код;\n5. Claude создаёт результаты (например, графики), которые можно скачать.',
-            },
-            {
-              t: 'Practical Example — анализ оттока',
-              d: 'CSV стримингового сервиса: тарифы, привычки просмотра, ушёл ли пользователь (churn).\nfile_metadata = upload(\'streaming.csv\')\nВ user message: text «Run a detailed analysis to determine major drivers of churn… at least one detailed plot…» + {"type": "container_upload", "file_id": file_metadata.id}\nchat(messages, tools=[{"type": "code_execution_20250825", "name": "code_execution"}])',
-            },
-            {
-              t: 'Understanding the Response — блоки ответа',
-              d: '• Text blocks — анализ и пояснения Claude;\n• Server tool use blocks — код, который Claude решил выполнить;\n• Code execution tool result blocks — вывод выполнения.\nЗа один ответ Claude может запускать код несколько раз, итеративно наращивая анализ: каждый цикл — код + результат.',
-            },
-            {
-              t: 'Downloading Generated Files — скачать результат',
-              d: 'Созданные Claude файлы (графики, отчёты) хранятся в контейнере и скачиваются через Files API.\nИщи в ответе блоки type: "bash_code_execution_output" — в них file ID созданного: download_file("file_id_from_response").\nИтог — полноценный анализ с профессиональными графиками без ручного кода.',
-            },
-            {
-              t: 'Beyond Data Analysis — что ещё',
-              d: '• обработка изображений;\n• разбор и преобразование документов;\n• математические вычисления и моделирование;\n• генерация отчётов со своим форматированием.\nМожно поручать Claude сложные вычисления, контролируя вход и выход через Files API: Claude — ассистент, который реально выполняет код и итерирует решения.',
+              t: 'Code execution + Files API',
+              d: '• Files API — загрузить файл один раз, дальше ссылаться по file ID.\n• Code execution — серверный tool: Python в изолированном контейнере без сети.\nВместе: CSV через Files API → container_upload → Claude анализирует кодом → созданные графики скачиваются по file ID.',
             },
           ],
           check: [
-            { q: 'What does the Files API let you do instead of base64-encoding files in every message?', a: 'Upload a file once, get a file ID, and reference that ID in later messages.' },
-            { q: 'What are the key properties of the code execution environment?', a: 'Isolated Docker container, no network access, code can run multiple times per conversation, results are interpreted by Claude.' },
-            { q: 'Why is the Files API the main way to get data in and out of code execution?', a: 'The container has no network access; files go in via a container_upload block and generated files come out via file IDs you download.' },
-            { q: 'How do you find and download a plot Claude generated with code execution?', a: 'Look for bash_code_execution_output blocks with file IDs, then download via the Files API (download_file).' },
+            { q: 'Why is the Files API the main way to get data in and out of code execution?', a: 'The container has no network access.' },
           ],
         },
         {
