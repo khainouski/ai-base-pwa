@@ -10364,23 +10364,15 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Claude Code',
-              d: 'Agentic coding tool: понимает кодовую базу, правит файлы, запускает команды и работает с твоими инструментами разработки. Доступен в терминале, VS Code, JetBrains, Claude Desktop и в вебе.',
-            },
-            {
-              t: 'Чем отличается от Claude.ai',
-              d: 'У Claude Code прямой доступ к файлам, терминалу и всей кодовой базе. Не нужно копировать код туда-обратно — он сам заходит и делает работу.\nГлавное отличие — Claude Code работает как AI Agent.',
+              d: 'Agentic coding tool: понимает кодовую базу, правит файлы, запускает команды и работает с твоими инструментами разработки.\nГлавное отличие от Claude.ai — прямой доступ к файлам, терминалу и всей кодовой базе: не нужно копировать код туда-обратно. Claude Code работает как AI Agent.',
             },
             {
               t: 'AI Agent (агент)',
               d: 'Программа, которая взаимодействует со средой и выполняет действия ради цели. В основе — LLM, работающая в цикле в реальном времени. У агента могут быть tools, внешние сервисы и даже другие агенты.',
             },
             {
-              t: 'Что умеет Claude Code',
-              d: '• Читать и понимать код — объяснить фичу, проследить баг.\n• Править файлы по всему проекту — переименовать функцию и обновить все её вызовы.\n• Запускать команды — build, тесты, установка пакетов; по выводу решает, что делать дальше.\n• Искать в вебе — документацию и свежие API.',
-            },
-            {
               t: 'Три вещи для эффективной работы',
-              d: '• Context window (окно контекста) — рабочая память: вмещает много, но не всё. Поэтому Claude не грузит весь репозиторий, а прицельно ищет нужное.\n• Permissions (права) — ты выбираешь режим: спрашивать перед командами и правками или auto mode, где большинство действий проверяет фоновая safety check. Терминал и VS Code стартуют в auto mode; облачные сессии не умеют спрашивать перед каждой правкой.\n• Он может ошибаться — неправильно понять, внести баг, переусложнить. Оставайся в цикле, чтобы поймать это рано.',
+              d: '• Context window (окно контекста) — рабочая память: вмещает много, но не всё. Поэтому Claude не грузит весь репозиторий, а прицельно ищет нужное.\n• Permissions (права) — спрашивать перед командами и правками или auto mode, где большинство действий проверяет фоновая safety check.\n• Он может ошибаться — неправильно понять, внести баг, переусложнить. Оставайся в цикле, чтобы поймать это рано.',
             },
             {
               t: 'Как запомнить',
@@ -10392,11 +10384,10 @@ def fetch_doc(doc_id: str) -> str:
             },
           ],
           check: [
-            { q: 'What separates Claude Code from Claude.ai?', a: 'Direct access to your files, terminal, and entire codebase — it works as an AI agent and does the work itself.' },
-            { q: 'What is an AI agent?', a: 'Software that interacts with its environment and performs actions to reach a goal — an LLM operating in a loop, often with tools.' },
-            { q: 'Why doesn\'t Claude Code load the whole codebase into context?', a: 'The context window cannot hold everything, so Claude strategically searches for what it needs.' },
-            { q: 'What is auto mode?', a: 'A permission mode where a background safety check screens most actions instead of asking you before each one; terminal and VS Code sessions start in it by default.' },
-            { q: 'Where is Claude Code available?', a: 'Terminal, VS Code, JetBrains IDEs, the Claude Desktop app, and the web.' },
+            { q: 'What separates Claude Code from Claude.ai?', a: 'Direct access to your files, terminal and whole codebase — it works as an agent instead of you copying code back and forth.' },
+            { q: 'What is an AI agent?', a: 'A program that interacts with its environment and takes actions toward a goal — an LLM running in a loop, possibly with tools, services and other agents.' },
+            { q: 'Why doesn\'t Claude Code load the whole codebase into context?', a: 'The context window is limited, so it searches for what is relevant instead.' },
+            { q: 'What is auto mode?', a: 'Claude acts without routine permission prompts while a background safety check reviews most actions.' },
           ],
         },
         {
@@ -10415,12 +10406,16 @@ def fetch_doc(doc_id: str) -> str:
               d: 'Основа агентов. Обычный ассистент: текст на входе — текст на выходе. Tools позволяют Claude Code самому решать, когда выполнить действие: прочитать файл, поискать в вебе и т.д. Когда вызвать tool и как использовать результат, он решает по смыслу задачи.',
             },
             {
+              t: 'Встроенные tools (не из курса, Exam 2.5)',
+              d: '• Read / Write / Edit — прочитать, создать, точечно изменить файл.\n• Bash — shell-команды (тесты, build, git).\n• Glob — поиск файлов по пути/имени («**/*.test.tsx»).\n• Grep — поиск по содержимому файлов.\nНайти все вызовы функции в 200 файлах — Grep, а не чтение файлов по одному.',
+            },
+            {
               t: 'Permission modes (режимы прав)',
-              d: '• Manual — спрашивает перед каждой правкой и shell-командой, кроме встроенных read-only (ls, git status).\n• Accept edits — правки файлов и простые команды (mkdir, mv, rm) без вопросов; остальные команды локально — с вопросом.\n• Plan mode — читает и исследует, но не правит исходники; сначала составляет план.\n• Auto mode — без рутинных вопросов, а фоновый classifier блокирует необратимое, разрушительное и действия вне твоей среды; при блокировке ищет безопасный путь или спрашивает.\nВсё настраивается в settings file. Осторожно со снятием ограничений — ошибку будет труднее поймать заранее.',
+              d: '• Manual — спрашивает перед каждой правкой и shell-командой, кроме встроенных read-only (ls, git status).\n• Accept edits — правки файлов и простые команды (mkdir, mv, rm) без вопросов; остальные команды локально — с вопросом.\n• Plan mode — читает и исследует, но не правит исходники; сначала составляет план.\n• Auto mode — без рутинных вопросов, а фоновый classifier блокирует необратимое, разрушительное и действия вне твоей среды; при блокировке ищет безопасный путь или спрашивает.\nВсё настраивается в settings file.',
             },
             {
               t: 'Как запомнить',
-              d: '• Manual — спрашивает всё.\n• Accept edits — правит сам, команды спрашивает.\n• Plan — только смотрит и планирует.\n• Auto — делает сам, classifier страхует.',
+              d: '• Manual — спрашивает всё.\n• Accept edits — правит сам, команды спрашивает.\n• Plan — только смотрит и планирует.\n• Auto — делает сам, classifier страхует.\n• Ищу по имени файла — Glob; по тексту внутри — Grep.',
             },
             {
               t: 'Основная идея',
@@ -10428,11 +10423,11 @@ def fetch_doc(doc_id: str) -> str:
             },
           ],
           check: [
-            { q: 'What are the steps of the agentic loop?', a: 'Prompt → gather context → take action → verify results; loop again if the goal is not achieved.' },
-            { q: 'What happens when the context window reaches its limit?', a: 'Claude Code compacts the conversation, removing or summarizing what it can to free up space.' },
-            { q: 'What is the difference between Accept edits and Plan mode?', a: 'Accept edits edits files without asking; Plan mode only reads and explores, without editing source files, and builds a plan first.' },
-            { q: 'What does the classifier in auto mode block?', a: 'Actions that are irreversible, destructive, or aimed outside your environment.' },
-            { q: 'Which commands run without asking in manual mode?', a: 'A built-in set of read-only commands like ls and git status.' },
+            { q: 'What are the steps of the agentic loop?', a: 'Prompt → gather context → take action → verify results, repeating until the goal is met.' },
+            { q: 'What happens when the context window reaches its limit?', a: 'Claude Code compacts: it decides what to drop or summarize to free space.' },
+            { q: 'What is the difference between Accept edits and Plan mode?', a: 'Accept edits applies file edits without asking; Plan mode only reads and explores and does not edit source files.' },
+            { q: 'What does the classifier in auto mode block?', a: 'Irreversible, destructive actions and actions outside your environment.' },
+            { q: 'You need every usage of load_document across 200+ files. Which built-in tool first?', a: 'Grep — it searches file contents; Glob only matches paths.' },
           ],
         },
       ],
@@ -10442,36 +10437,12 @@ def fetch_doc(doc_id: str) -> str:
           lesson: 'Installing Claude Code',
           points: [
             {
-              t: 'Что нужно',
-              d: 'План Pro, Max, Ultra, Team или Enterprise, аккаунт Claude Console или доступ через облачного провайдера (например, Amazon Bedrock). На Free Claude Code нет.',
-            },
-            {
-              t: 'Terminal',
-              d: '• macOS, Linux, WSL: curl -fsSL https://claude.ai/install.sh | bash\n• Windows PowerShell: irm https://claude.ai/install.ps1 | iex\n• Homebrew (brew install --cask claude-code) и winget (winget install Anthropic.ClaudeCode) по умолчанию не обновляются сами.\nПотом в папке проекта: claude → тема, вход (подписка, API key или Enterprise). Claude получает доступ к этой папке и всем подпапкам.',
-            },
-            {
-              t: 'IDE',
-              d: '• VS Code — расширение «Claude Code» от Anthropic (синяя галочка); открыть через Cmd/Ctrl + Shift + P → «Claude Code Open in New Tab» или логотип в сайдбаре. Почти как терминал; можно переключиться на терминальный режим.\n• JetBrains — плагин запускает команду claude, поэтому сначала установить Claude Code в терминал, потом плагин из Marketplace.',
-            },
-            {
-              t: 'Desktop и Web',
-              d: '• Desktop — вкладка «Code» в Claude Desktop (терминальная установка не нужна, нужен платный план): работа в папке, права, облачная среда.\n• Web — claude.ai/code или «Code» в сайдбаре чата; только GitHub-репозитории.',
-            },
-            {
-              t: 'Как запомнить',
-              d: '• Terminal — новые фичи первыми.\n• IDE — то же, но рядом с редактором.\n• Desktop — пусть работает в фоне.\n• Web — удалённо через GitHub.',
-            },
-            {
-              t: 'Основная идея',
-              d: 'Claude Code один, а входов много: выбирай по тому, где удобнее работать. Папка, в которой запустил claude, — граница его доступа.',
+              t: 'Где работает',
+              d: 'Терминал, IDE (VS Code, JetBrains), Claude Desktop и веб (claude.ai/code, только GitHub-репозитории). Нужен платный план или доступ через Console/облачного провайдера; на Free нет.\nПапка, в которой запустил claude, — граница доступа: Claude видит её и все подпапки.',
             },
           ],
           check: [
-            { q: 'Which plans include Claude Code?', a: 'Pro, Max, Ultra, Team, Enterprise (or a Claude Console account / supported cloud provider); not Free.' },
-            { q: 'Which install methods do not auto-update by default?', a: 'Homebrew and winget.' },
-            { q: 'Which files can Claude Code access after you run claude?', a: 'The directory you ran it in and all of its subfolders.' },
-            { q: 'What must you install before the JetBrains plugin?', a: 'Claude Code in the terminal — the plugin runs the claude command.' },
-            { q: 'Which option gives you new features first?', a: 'The terminal.' },
+            { q: 'Which files can Claude Code access after you run claude?', a: 'The folder you launched it in and all its subfolders.' },
           ],
         },
         {
@@ -10479,23 +10450,19 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Выбор режима — Shift + Tab',
-              d: 'С Claude Code говоришь как с любым ассистентом, но сначала выбираешь, сколько контроля оставить. Терминальные сессии стартуют в auto mode; Shift + Tab переключает режимы: Manual, Accept edits, Auto и Plan.\nПравильного выбора нет — какой тебе комфортнее.',
+              d: 'Сначала выбираешь, сколько контроля оставить. Shift + Tab переключает режимы: Manual, Accept edits, Auto и Plan. Правильного выбора нет — какой тебе комфортнее.',
             },
             {
               t: 'Plan Mode',
-              d: 'Claude читает файлы и запускает команды, чтобы изучить код и вариант реализации, но не правит исходники. По ходу задаёт уточняющие вопросы и возвращает подробный план, который потом может выполнить.\nПодходит для сложных многошаговых изменений и безопасного code review.',
+              d: 'Claude читает файлы и запускает команды, чтобы изучить код и вариант реализации, но не правит исходники. Задаёт уточняющие вопросы и возвращает подробный план, который потом может выполнить.\nПеред тем как принять: упоминает ли план те файлы, которые ты ожидал? Если нет — скажи, что он упустил, и прочитай новый план.',
             },
             {
-              t: 'Пример: dark mode toggle',
-              d: 'Корень проекта → claude → Shift + Tab до «plan mode on» → промпт: «нужен dark mode во всём приложении, переключатель в шапке, подбери контрастный цвет под мою светлую тему» → проверить план → принять → Claude работает (в зависимости от режима может спрашивать) → в конце видно, что и почему он сделал.',
-            },
-            {
-              t: 'Проверь план',
-              d: 'Перед тем как принять план, проверь: упоминает ли он те файлы, которые ты ожидал? Если нет — скажи Claude, что он упустил, и прочитай новый план.',
+              t: 'Plan mode или сразу код (не из курса, Exam 3.4)',
+              d: '• Plan mode — несколько верных подходов, изменения во многих файлах, архитектурное решение, незнакомый код. Решение принимается до правок, а не после.\n• Direct execution — маленький понятный фикс с очевидным решением (опечатка, одна функция).',
             },
             {
               t: 'Как запомнить',
-              d: 'Shift + Tab → Plan → проверить файлы в плане → принять → проверить результат.',
+              d: '• Есть выбор подхода? — Plan mode.\n• Решение очевидно? — сразу код.\n• Shift + Tab → Plan → проверить файлы в плане → принять.',
             },
             {
               t: 'Основная идея',
@@ -10504,9 +10471,9 @@ def fetch_doc(doc_id: str) -> str:
           ],
           check: [
             { q: 'Which key cycles between permission modes?', a: 'Shift + Tab.' },
-            { q: 'What does Plan Mode do?', a: 'Reads files and runs shell commands to analyze the codebase, asks clarifying questions, and returns a detailed plan — without editing your source files.' },
-            { q: 'What should you check before accepting a plan?', a: 'Whether it names the files you expected; if not, tell Claude what it missed and review the new plan.' },
-            { q: 'Which mode do terminal sessions start in by default?', a: 'Auto mode.' },
+            { q: 'What does Plan Mode do?', a: 'Reads and explores the code without editing source files, asks clarifying questions and returns a detailed plan.' },
+            { q: 'What should you check before accepting a plan?', a: 'That it mentions the files you expected; if not, tell Claude what it missed.' },
+            { q: 'A change has several valid approaches and touches many files. Plan mode or direct execution?', a: 'Plan mode — the decision point comes before the edits.' },
           ],
         },
       ],
@@ -10521,15 +10488,15 @@ def fetch_doc(doc_id: str) -> str:
             },
             {
               t: 'Explore и Plan',
-              d: 'Быстрее всего — Plan Mode (Shift + Tab до «plan mode on»): Claude не может править файлы, только читает, запускает команды и ищет в вебе. Например: «добавь конвертацию в WebP в загрузку картинок — где в пайплайне, нужны ли зависимости, как подойти».\nПроверь план и попроси переделать нужные части — это лучшее место для правок, кода ещё нет.\nДля общей сводки по коду без изменений можно запустить explore subagent и без plan mode.',
+              d: 'Быстрее всего — Plan Mode: Claude не может править файлы, только читает, запускает команды и ищет в вебе.\nПроверь план и попроси переделать нужные части — это лучшее место для правок, кода ещё нет.\nДля общей сводки по коду без изменений можно запустить Explore subagent — он изучит код в своём контексте и вернёт сводку.',
             },
             {
               t: 'Code',
-              d: 'Принять план одним из вариантов «Yes» — он же задаёт режим: спрашивать перед каждой правкой или auto mode (если auto недоступен — auto-accept правок). Claude сам пытается чинить проблемы, но иногда нужно вмешаться; контекст плана помогает направлять его.\n• Define success criteria — явно опиши, что значит «правильно».\n• Add tools — например, Claude in Chrome, чтобы Claude Code сам тестировал UI в браузере.\n• Include a test suite — тесты, по которым Claude проверяет себя (может и написать их); убедись, что тесты надёжны, иначе будут ложные «всё ок».\nЕсли Claude постоянно наступает на одно и то же — попроси сохранить решение в CLAUDE.md.',
+              d: '• Define success criteria — явно опиши, что значит «правильно».\n• Add tools — например, Claude in Chrome, чтобы тестировать UI.\n• Include a test suite — тесты, по которым Claude проверяет себя; тесты должны быть надёжны, иначе будут ложные «всё ок».\nClaude постоянно наступает на одно и то же — попроси сохранить решение в CLAUDE.md.',
             },
             {
               t: 'Commit',
-              d: 'Сам проверил изменения → запусти subagent code reviewer: у него свежий взгляд без предвзятости основной сессии → попроси Claude написать commit message в твоём стиле → и так по кругу.',
+              d: 'Сам проверил изменения → subagent code reviewer: свежий взгляд без предвзятости основной сессии → commit message в твоём стиле.',
             },
             {
               t: 'Как запомнить',
@@ -10542,10 +10509,10 @@ def fetch_doc(doc_id: str) -> str:
           ],
           check: [
             { q: 'What are the four steps of the core Claude Code workflow?', a: 'Explore, Plan, Code, Commit.' },
-            { q: 'Why is the planning step the best place to course-correct?', a: 'Because no code has been written yet.' },
+            { q: 'Why is the planning step the best place to course-correct?', a: 'No code has been written yet, so changes are cheapest there.' },
             { q: 'Name three tips for a smoother coding phase.', a: 'Define success criteria, add tools (e.g. Claude in Chrome), include a reliable test suite.' },
-            { q: 'Why run a subagent code reviewer before committing?', a: 'It gets a fresh pair of eyes without the bias the main agent may have from the session.' },
-            { q: 'What should you do if Claude keeps running into the same issue?', a: 'Ask it to save the solution to its CLAUDE.md file.' },
+            { q: 'Why run a subagent code reviewer before committing?', a: 'It has a fresh context without the main session\'s bias.' },
+            { q: 'What should you do if Claude keeps running into the same issue?', a: 'Ask it to save the fix as a rule in CLAUDE.md.' },
           ],
         },
         {
@@ -10553,39 +10520,36 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Context window (окно контекста)',
-              d: 'Рабочая память Claude. Каждый промпт, прочитанный файл, вызов tool и его результат занимают место. Место конечно — поэтому его надо расходовать с умом.',
-            },
-            {
-              t: 'Compaction (сжатие)',
-              d: 'Когда лимит близко, контекст сжимается автоматически: важное суммируется, ненужные результаты tool calls удаляются. При этом детали могут потеряться.',
+              d: 'Рабочая память Claude. Каждый промпт, прочитанный файл, вызов tool и его результат занимают место. Место конечно — поэтому его надо расходовать с умом.\nКогда лимит близко — compaction: важное суммируется, ненужные результаты tool calls удаляются. Детали могут потеряться.',
             },
             {
               t: 'Команды',
-              d: '• /compact — сжать всё до этого момента, сохранив память о сделанном.\n• /clear — начать с нуля, без памяти о прошлой сессии.\n• /context — обзор: размер контекста, что занимает больше всего места, наглядная разбивка.',
-            },
-            {
-              t: 'Когда что',
-              d: '• /compact — работаешь над той же фичей, упёрся в лимит, но надо продолжать.\n• /clear — начинаешь новую фичу: старый разговор не должен вносить bias.\nТо, что нужно помнить между сессиями, — в CLAUDE.md, чтобы Claude не открывал это заново.',
+              d: '• /compact — сжать всё до этого момента, сохранив память о сделанном. Та же фича, упёрся в лимит.\n• /clear — начать с нуля. Новая фича: старый разговор не должен вносить bias.\n• /context — что занимает больше всего места.\nТо, что нужно помнить между сессиями, — в CLAUDE.md.',
             },
             {
               t: 'Как экономить контекст',
-              d: '• Be specific — расплывчатый промпт короче, но дороже: Claude приходится больше исследовать и рассуждать.\n• Manage MCP servers — сервер грузит в контекст имена tools и инструкции (полные детали — по необходимости), но всё равно занимает место; лишние для проекта — выключи.\n• Use subagents — у subagent свой отдельный контекст; на вопрос вроде «где auth endpoints?» он вернёт только сводку, основной контекст останется чистым.',
+              d: '• Be specific — расплывчатый промпт короче, но дороже: Claude приходится больше исследовать.\n• Manage MCP servers — каждый сервер занимает место именами tools и инструкциями; лишние — выключи.\n• Use subagents — у subagent свой контекст; на «где auth endpoints?» он вернёт только сводку.',
+            },
+            {
+              t: 'Большая разведка кода (не из курса, Exam 5.4)',
+              d: '• Длинная сессия — записывай находки в файл (scratchpad): файл переживает compaction, а разговор со временем «расплывается».\n• Задача не влезает в контекст (например, анализ большого legacy-модуля) — раздели чтение между subagents, каждый вернёт сводку.',
             },
             {
               t: 'Как запомнить',
-              d: '• Та же задача, мало места — /compact.\n• Новая задача — /clear.\n• Не понимаешь, куда ушло место — /context.\n• Нужен только ответ — subagent.',
+              d: '• Та же задача, мало места — /compact.\n• Новая задача — /clear.\n• Не понимаешь, куда ушло место — /context.\n• Нужен только ответ — subagent.\n• Находки должны пережить compaction — файл.',
             },
             {
               t: 'Основная идея',
-              d: 'Контекст — ресурс: держи в нём только то, что относится к текущей задаче, а долгую память выноси в CLAUDE.md.',
+              d: 'Контекст — ресурс: держи в нём только то, что относится к текущей задаче, а долгую память выноси в файлы и CLAUDE.md.',
             },
           ],
           check: [
-            { q: 'What happens when the context window fills up?', a: 'It is automatically compacted: important details are summarized and unnecessary tool results removed — some details may be lost.' },
-            { q: 'What is the difference between /compact and /clear?', a: '/compact summarizes the session while keeping memory of the work; /clear removes everything and starts fresh.' },
+            { q: 'What happens when the context window fills up?', a: 'It is compacted automatically: important parts are summarized, unneeded tool results are dropped; details may be lost.' },
+            { q: 'What is the difference between /compact and /clear?', a: '/compact summarizes and keeps memory of the work; /clear starts fresh with no memory.' },
             { q: 'Which command shows what is taking up context space?', a: '/context.' },
-            { q: 'Why can a vague prompt cost more context than a detailed one?', a: 'Claude has to explore the codebase and reason more on its own, which consumes more context.' },
-            { q: 'How do subagents help save context?', a: 'They have a separate context window and return only a summary to the main agent.' },
+            { q: 'Why can a vague prompt cost more context than a detailed one?', a: 'Claude has to explore and reason more to figure out what you want.' },
+            { q: 'In a long exploration session, how do you keep findings consistent?', a: 'Write them to a file (scratchpad) — it survives compaction.' },
+            { q: 'Analysis of a large module keeps running out of context. Best fix?', a: 'Split the reading across subagents with isolated contexts that return summaries.' },
           ],
         },
         {
@@ -10593,31 +10557,23 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Проверяй дважды',
-              d: 'Summary Claude может быть правдой и всё равно умолчать о важных изменениях. А сессия, которая писала код, — не лучший его судья. Поэтому: сначала сам читаешь diff, потом Claude делает review из чистого контекста.',
+              d: 'Summary Claude может быть правдой и всё равно умолчать о важных изменениях. А сессия, которая писала код, — не лучший его судья. Поэтому: сначала сам читаешь diff (/diff), потом review из чистого контекста.',
             },
             {
-              t: 'Read the diff — /diff',
-              d: 'Показывает незакоммиченные изменения по файлам (и что изменил каждый ход Claude). Новые неотслеживаемые файлы видны без строк — открой в редакторе. /diff и /code-review работают через git; нет git — попроси Claude создать репозиторий и сделать первый коммит.\nКаждый раз ищи три вещи:\n• изменения, которых не просил (config, переписанный helper);\n• ослабленные тесты (skip, удалены, ослаблены до прохождения);\n• новые пакеты и захардкоженные значения (зависимость ради одной функции, ключ в коде).\nПример урока: в задаче про валидацию формы 3 из 8 файлов требовали внимания — ослабленный тест, новый пакет и захардкоженный API_URL.',
-            },
-            {
-              t: 'Откат — /rewind',
-              d: '/rewind или Esc дважды на пустом промпте → выбрать промпт → «Restore code and conversation». Откатывает файлы, которые Claude правил своими инструментами (и последующие изменения в них от shell-команд), но не то, что сделали только shell-команды, например установку пакета.',
+              t: 'Что искать в diff',
+              d: '• Изменения, которых не просил (config, переписанный helper).\n• Ослабленные тесты (skip, удалены, ослаблены до прохождения).\n• Новые пакеты и захардкоженные значения (зависимость ради одной функции, ключ в коде).',
             },
             {
               t: 'Second opinion — /code-review',
-              d: 'Запускает review из чистого контекста, без истории сессии. Только сообщает, ничего не правит без просьбы. Идёт в фоне от секунд до минут и расходует лимит — используй для изменений, которые этого стоят.\n/code-review low — только самые уверенные находки, меньше ложных тревог; /code-review high — шире сеть, но больше сомнительного. Уровень запоминается.\nМожно и словами: «Review the changes you just made. Report problems; don\'t fix anything yet.»',
+              d: 'Review из чистого контекста, без истории сессии: независимый reviewer находит то, что автор пропустил. Только сообщает, ничего не правит без просьбы.\nОткат — /rewind (или Esc дважды): возвращает файлы, которые Claude правил своими tools, но не то, что сделали shell-команды.',
             },
             {
               t: 'Три кучки для находок',
-              d: '• Fix now — проблема реальная и важная (ослабленный тест, захардкоженный localhost).\n• Ask why — не можешь подтвердить или выглядит странно: процитируй находку и попроси перепроверить (reviewer утверждал, что trim() нет, а он есть).\n• Leave it — реальная, но мелкая: собрать с другими на потом (hex-цвет вместо CSS-переменной).\nПрося фикс, проси доказательство: «исправь и покажи вывод тестов». Если фикс разросся — review ещё раз.',
-            },
-            {
-              t: 'Когда делать обе проверки',
-              d: 'Однострочное изменение — хватит взгляда на diff. Обе проверки — когда изменение слишком большое, чтобы держать в голове; трогает чувствительное или разрушительное; передаётся коллеге.\nClaude Code Review — отдельный продукт для команд (findings в pull requests на GitHub), к уроку не относится.',
+              d: '• Fix now — реальная и важная (ослабленный тест, захардкоженный localhost).\n• Ask why — не можешь подтвердить: процитируй и попроси перепроверить.\n• Leave it — реальная, но мелкая: собрать на потом.\nПрося фикс, проси доказательство: «исправь и покажи вывод тестов».',
             },
             {
               t: 'Как запомнить',
-              d: '• /diff — что реально изменилось?\n• /code-review — что видит свежий взгляд?\n• Fix / Ask why / Leave — что делать с находкой?\n• /rewind — как откатить?',
+              d: '• /diff — что реально изменилось?\n• /code-review — что видит свежий взгляд?\n• Fix / Ask why / Leave — что делать с находкой?',
             },
             {
               t: 'Основная идея',
@@ -10625,12 +10581,11 @@ def fetch_doc(doc_id: str) -> str:
             },
           ],
           check: [
-            { q: 'Why should you read the diff even if Claude\'s summary is true?', a: 'A true summary can still omit changes worth scrutinizing, and the session that wrote the code is not the best judge of it.' },
-            { q: 'What three things should you look for in every diff?', a: 'Changes you didn\'t ask for, weakened tests, and new packages or hard-coded values.' },
-            { q: 'What does /rewind not roll back?', a: 'Files changed only by shell commands, such as a package install.' },
-            { q: 'Why does /code-review give a better second opinion than the current session?', a: 'It starts from a clean context without the session\'s history and decisions.' },
+            { q: 'Why should you read the diff even if Claude\'s summary is true?', a: 'The summary can omit important changes.' },
+            { q: 'What three things should you look for in every diff?', a: 'Changes you didn\'t ask for, weakened tests, new packages and hardcoded values.' },
+            { q: 'Why does /code-review give a better second opinion than the current session?', a: 'It reviews from a clean context, without the bias of the session that wrote the code.' },
             { q: 'What are the three piles for review findings?', a: 'Fix now, ask why, leave it.' },
-            { q: 'What is the difference between /code-review low and high?', a: 'Low reports only the most certain findings (fewer false alarms); high casts a wider net and may include less certain ones.' },
+            { q: 'What does /rewind not roll back?', a: 'Changes made only by shell commands (e.g. installing a package).' },
           ],
         },
       ],
@@ -10641,35 +10596,40 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'CLAUDE.md',
-              d: 'Markdown-файл в корне проекта — постоянная память Claude Code о проекте. Читается автоматически в начале каждой сессии и добавляется к промпту. Как onboarding-скрипт для кодовой базы.\nБез него Claude каждый раз заново исследует код, зависимости и фичи и делает допущения.\nЕсли нет CLAUDE.md (и CLAUDE.local.md), но есть AGENTS.md — Claude Code по умолчанию читает его.',
+              d: 'Markdown-файл — постоянная память Claude Code о проекте. Читается автоматически в начале каждой сессии и добавляется к промпту. Как onboarding для кодовой базы.\nБез него Claude каждый раз заново исследует код и делает допущения.',
             },
             {
               t: 'Что в нём писать',
-              d: 'Стек, команды и стиль кода. Например: «Next.js 15, App Router, Tailwind, Drizzle»; «pnpm dev / pnpm test / pnpm lint»; «2 пробела, named exports, server actions вместо API routes».\nТогда на «создай React-компонент» Claude сразу возьмёт Tailwind и твои соглашения. Пример ближе к дому — CLAUDE.md этого приложения: «после добавления файла подними VERSION в sw.js».',
+              d: 'Стек, команды и стиль кода: «Next.js 15, App Router, Tailwind»; «pnpm dev / pnpm test / pnpm lint»; «2 пробела, named exports». Тогда на «создай React-компонент» Claude сразу возьмёт Tailwind и твои соглашения.',
             },
             {
-              t: 'Уровни',
-              d: '• Project-level — в корне проекта, коммитится в git и общий для команды.\n• User-level — в твоей папке конфигурации, только для тебя и для всех проектов: личные предпочтения.',
+              t: 'Иерархия (курс + Exam 3.1)',
+              d: '• User — ~/.claude/CLAUDE.md: только ты, все проекты.\n• Project — ./CLAUDE.md или ./.claude/CLAUDE.md: в git, общий для команды.\n• Local — CLAUDE.local.md: личное для проекта, в .gitignore.\n• Подпапка — свой CLAUDE.md грузится, когда Claude работает с файлами этой папки.\nФайлы складываются, а не заменяют друг друга. Правило «у меня работает, у новичка нет» → настройка лежит в user-level, а не в project.',
             },
             {
-              t: 'Tips',
-              d: '• Сохраняй поправки: часто поправляешь Claude — попроси добавить правило в CLAUDE.md.\n• Ссылайся на документы через @: «See @README.md for the project overview». Импортированный файл грузится каждую сессию — импортируй только то, что нужно всегда.\n• Начни без CLAUDE.md: так видно, где реально приходится поправлять модель, и файл остаётся компактным. Готов — /init сгенерирует его.',
+              t: '@import и /memory',
+              d: '• @README.md — импорт файла; грузится каждую сессию, поэтому импортируй только то, что нужно всегда. Импорты вложенные, до 4 уровней.\n• /memory — список файлов памяти, открыть и править.\n• /init — сгенерировать CLAUDE.md. Совет курса: начни без него — увидишь, где реально приходится поправлять.',
+            },
+            {
+              t: 'Rules и Skill vs CLAUDE.md (не из курса, Exam 3.3)',
+              d: '• .claude/rules/*.md с полем paths: ["**/*.test.tsx"] — правило грузится, только когда Claude читает или правит подходящий файл. Удобно, когда файлы разбросаны по проекту.\n• CLAUDE.md грузится в каждый запрос. Процедура, нужная изредка (например, как делать релиз), — в skill: он грузится по требованию.',
             },
             {
               t: 'Как запомнить',
-              d: '• Stack — На чём проект?\n• Commands — Как запустить, тестировать, линтить?\n• Style — Как здесь принято писать?\n• Corrections — Что я повторяю Claude снова и снова?',
+              d: '• Для команды — project (git). Только для меня — user или local.\n• Правило только для части файлов — .claude/rules с paths.\n• Нужно всегда — CLAUDE.md; изредка — skill.',
             },
             {
               t: 'Основная идея',
-              d: 'Хорошая сессия от плохой часто отличается контекстом. CLAUDE.md — короткая памятка для «нового коллеги»: только то, что ему действительно надо знать, и растёт по мере поправок.',
+              d: 'CLAUDE.md — короткая памятка для «нового коллеги»: только то, что ему действительно надо знать всегда; командное — в project-level, редкое — в skills.',
             },
           ],
           check: [
-            { q: 'What does CLAUDE.md do?', a: 'It gives Claude Code persistent project memory: it is read automatically at the start of every session and appended to the prompt.' },
-            { q: 'What is the difference between project-level and user-level CLAUDE.md?', a: 'Project-level lives in the project root and is shared with the team; user-level lives in your config folder and applies to all your projects, just for you.' },
-            { q: 'When does Claude Code read AGENTS.md?', a: 'When there is no CLAUDE.md or CLAUDE.local.md in the working directory or above it.' },
-            { q: 'How do you reference another doc from CLAUDE.md, and what is the cost?', a: 'With @path (e.g. @README.md); the imported file is loaded every session, so import only what is always needed.' },
-            { q: 'Why start a project without a CLAUDE.md?', a: 'To see where you constantly have to correct the model, keeping the file compact; then run /init.' },
+            { q: 'What does CLAUDE.md do?', a: 'Gives Claude Code persistent memory about the project; it is loaded at the start of every session.' },
+            { q: 'What is the difference between project-level and user-level CLAUDE.md?', a: 'Project-level is in the repo and shared with the team; user-level (~/.claude/CLAUDE.md) applies only to you, across all projects.' },
+            { q: 'Claude Code follows the team conventions for three developers but not for a new joiner. Most likely cause?', a: 'The conventions live in user-level config on their machines instead of project-level CLAUDE.md in the repo.' },
+            { q: 'How do you reference another doc from CLAUDE.md, and what is the cost?', a: '@path import; the file is loaded every session.' },
+            { q: 'How do you apply a rule only to test files spread across the project?', a: '.claude/rules/*.md with a paths glob such as "**/*.test.tsx".' },
+            { q: 'A procedure is needed only occasionally. CLAUDE.md or skill?', a: 'Skill — CLAUDE.md is loaded into every request, a skill loads on demand.' },
           ],
         },
         {
@@ -10677,35 +10637,31 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Subagents (субагенты)',
-              d: 'Claude может делегировать задачи subagents, которые работают параллельно, каждый в своём изолированном context window.\nЗачем: исследование кода и web search съедают много контекста, а найденное по пути не всегда относится к основной задаче. Subagent делает всю работу у себя и возвращает только сводку — ответ есть, а «путь» не засоряет основной контекст.',
+              d: 'Claude может делегировать задачи subagents, каждый работает в своём изолированном context window (можно параллельно).\nЗачем: исследование кода и web search съедают много контекста. Subagent делает всю работу у себя и возвращает только сводку — «путь» не засоряет основной контекст.',
             },
             {
-              t: 'Как создать свой',
-              d: 'Subagent — Markdown-файл с YAML frontmatter. Проще всего попросить Claude: «Create a code-reviewer subagent in .claude/agents/ that reviews code for bugs and readability. Make it read-only».\nClaude сгенерирует name, description и prompt; description подсказывает Claude, когда вызывать subagent.\nЕсли папки не было при старте сессии — перезапусти Claude Code.',
+              t: 'Как создать и где хранить',
+              d: 'Markdown-файл с YAML frontmatter: name, description, prompt. Description подсказывает Claude, когда вызывать subagent.\n• .claude/agents/ — только текущий проект.\n• ~/.claude/agents/ — все твои проекты.',
             },
             {
-              t: 'Где хранить',
-              d: '• .claude/agents/ — только текущий проект.\n• ~/.claude/agents/ — все твои проекты.',
-            },
-            {
-              t: 'Доп. настройки',
-              d: '• Persistent memory — subagent помнит между разговорами; удобно, если используешь его постоянно на тех же проектах.\n• Skills — ключ skills со списком имён предзагружает skills. В отличие от основного разговора, skill грузится в контекст целиком.',
+              t: 'Контекст и skills (курс + Exam 1.3)',
+              d: '• Subagent стартует с чистого контекста: не видит истории разговора и прочитанных файлов. Всё нужное — передать в его промпте.\n• Ключ skills — предзагрузить skills: в subagent skill грузится целиком (в основном разговоре — только name и description).\n• Встроенные subagents (Explore, Plan) skills не предзагружают; Explore — только чтение, без Edit и Write.',
             },
             {
               t: 'Как запомнить',
-              d: '• Нужен только ответ, а не путь? — subagent.\n• Для одного проекта — .claude/agents/.\n• Для всех — ~/.claude/agents/.',
+              d: '• Нужен только ответ, а не путь? — subagent.\n• Subagent что-то «не знает»? — передай это в промпте, сам он историю не видит.\n• Для одного проекта — .claude/agents/; для всех — ~/.claude/agents/.',
             },
             {
               t: 'Основная идея',
-              d: 'Subagent берёт на себя тяжёлую работу в фоне и возвращает только результат — основной контекст остаётся чистым.',
+              d: 'Subagent берёт на себя тяжёлую работу в своём чистом контексте и возвращает только результат — основной контекст остаётся чистым.',
             },
           ],
           check: [
             { q: 'How do subagents help with context management?', a: 'Each runs in its own isolated context window and returns only a summary to the main agent.' },
-            { q: 'What format are subagents defined in?', a: 'Markdown files with YAML frontmatter.' },
+            { q: 'What tells Claude when to call a subagent?', a: 'Its description.' },
             { q: 'What is the difference between .claude/agents/ and ~/.claude/agents/?', a: '.claude/agents/ works in the current project; ~/.claude/agents/ works in all your projects.' },
-            { q: 'How are skills loaded in a subagent compared to the main conversation?', a: 'Skills listed under the skills key are preloaded and loaded into context in full.' },
-            { q: 'What tells Claude when to call a subagent?', a: 'Its generated name, description, and prompt — mainly the description.' },
+            { q: 'Does a subagent see the parent conversation?', a: 'No — it starts with a fresh context; everything it needs must be passed in its prompt.' },
+            { q: 'How are skills loaded in a subagent compared to the main conversation?', a: 'Skills listed under the skills key are preloaded in full; in the main conversation only name and description are loaded until needed.' },
           ],
         },
         {
@@ -10713,29 +10669,26 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Slash commands → Skills',
-              d: 'В видео сказано, что slash commands запускаются только когда ты их вводишь. Сейчас это не так: custom commands объединены со skills.',
+              d: 'Custom commands объединены со skills.\n• Сам — набери /name.\n• Claude — запустит сам, когда узнает подходящую ситуацию.\nЗапретить автозапуск: disable-model-invocation: true во frontmatter — тогда только по /name (например, deploy).',
             },
             {
-              t: 'Как запускаются',
-              d: '• Сам — набери /name, и skill или custom command запустится.\n• Claude — запустит любой из них сам, когда узнает подходящую ситуацию.\nПример: skill /commit-message — ты зовёшь его руками, а Claude может вызвать сам, увидев, что ты собираешься коммитить.',
-            },
-            {
-              t: 'Запретить автозапуск',
-              d: 'Добавь в frontmatter: disable-model-invocation: true — тогда skill запускается только по /name.\nПолезно для того, что нельзя делать без спроса (например, deploy).',
+              t: 'Frontmatter (не из курса, Exam 3.2)',
+              d: '• context: fork — skill запускается в отдельном subagent (тип — в поле agent), без истории разговора; основной контекст не засоряется.\n• argument-hint — подсказка при автодополнении, какие аргументы ждёт skill (например, [issue-number]).\n• allowed-tools — в Exam Guide: ограничить tools, пока работает skill. В документации Claude Code: перечисленные tools работают без запроса разрешения; убрать tools — disallowed-tools.',
             },
             {
               t: 'Как запомнить',
-              d: '• Хочу запустить сам? — /name.\n• Хочу, чтобы Claude не запускал сам? — disable-model-invocation: true.',
+              d: '• Хочу запустить сам? — /name.\n• Claude не должен запускать сам? — disable-model-invocation: true.\n• Тяжёлый skill не должен засорять контекст? — context: fork.',
             },
             {
               t: 'Основная идея',
-              d: 'Skill и custom command — теперь одно и то же: их можно вызвать самому через /name, а Claude может вызвать сам, если не запрещено.',
+              d: 'Skill и custom command — одно и то же: вызываешь сам через /name или Claude по ситуации; поведение настраивается во frontmatter.',
             },
           ],
           check: [
             { q: 'What happened to custom slash commands?', a: 'They have been merged into skills.' },
-            { q: 'What are the two ways a skill or custom command can run?', a: 'You type /name, or Claude runs it on its own when it recognizes the situation.' },
             { q: 'How do you stop Claude from running a skill on its own?', a: 'Add disable-model-invocation: true to its frontmatter.' },
+            { q: 'What does context: fork do in a skill?', a: 'Runs the skill in a separate subagent without the conversation history, keeping the main context clean.' },
+            { q: 'What is argument-hint for?', a: 'A hint shown during autocomplete about the expected arguments.' },
           ],
         },
         {
@@ -10743,37 +10696,30 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'MCP (Model Context Protocol)',
-              d: 'Открытый стандарт, который подключает Claude Code к внешним tools и источникам данных. Claude сам понимает, когда их использовать.\nЗачем: много контекста живёт вне кода — в базах данных, рабочих приложениях, публичных репозиториях. MCP закрывает этот разрыв.',
+              d: 'Открытый стандарт, который подключает Claude Code к внешним tools и источникам данных (базы, рабочие приложения, репозитории). Claude сам понимает, когда их использовать.\nДобавить: claude mcp add (HTTP — удалённый сервер провайдера; stdio — локальный процесс). /mcp — что подключено, статус, отключить.',
             },
             {
-              t: 'Tools (инструменты)',
-              d: 'Tools дают агенту возможность выполнять действия, а не только отвечать текстом.\nПримеры:\n• Linear MCP — подтянуть детали конкретной задачи.\n• Context7 — свежая документация зависимости (например, shadcn/ui).',
-            },
-            {
-              t: 'Как добавить',
-              d: 'Команда claude mcp add. Два типа серверов:\n• HTTP — удалённые сервисы, их хостит провайдер, связь по сети.\n• Stdio — локальные процессы на твоей машине (например, Python-скрипт).\n/mcp внутри сессии — что подключено, статус, отключить ненужное.',
-            },
-            {
-              t: 'Scopes (области)',
-              d: '• Local — только текущий проект, только для тебя.\n• User — все твои проекты.\n• Project — файл .mcp.json в git: вся команда автоматически получает те же серверы.',
+              t: 'Scopes и где хранятся (курс + Exam 2.4)',
+              d: '• Local — только текущий проект, только ты (~/.claude.json).\n• User — все твои проекты (~/.claude.json).\n• Project — .mcp.json в корне, в git: вся команда получает те же серверы.\nСекреты в .mcp.json — через ${ENV_VAR} или ${VAR:-default}, а не текстом в файле.',
             },
             {
               t: 'Context costs (цена контекста)',
-              d: 'Каждый подключённый сервер добавляет в контекст имена и инструкции своих tools — даже когда не используется. Отключай лишнее через /mcp.\n• Есть CLI-аналог (gh, aws)? — CLI экономнее: не добавляет список tools.\n• MCP + Skill: skill учит Claude пользоваться tools сервера; в контексте только name и description, полный текст грузится по необходимости.\n• Tool search включён по умолчанию: полное описание каждого MCP tool не попадает в контекст, пока не понадобится.',
+              d: 'Каждый подключённый сервер добавляет в контекст имена и инструкции tools — даже когда не используется. Отключай лишнее через /mcp.\n• Есть CLI-аналог (gh, aws)? — CLI экономнее.\n• MCP + Skill: skill учит пользоваться tools сервера и грузится по необходимости.\n• Tool search включён по умолчанию: полное описание MCP tool не попадает в контекст, пока не понадобится.',
             },
             {
               t: 'Как запомнить',
-              d: '• HTTP или Stdio? — где работает сервер: у провайдера или у меня.\n• Local / User / Project? — для кого: я в проекте / я везде / вся команда.\n• Контекст забит? — /mcp и отключить лишнее, или CLI вместо MCP.',
+              d: '• Для команды — .mcp.json; для себя — ~/.claude.json.\n• Ключ API — ${ENV_VAR}.\n• Контекст забит? — /mcp и отключить лишнее, или CLI вместо MCP.',
             },
             {
               t: 'Основная идея',
-              d: 'MCP подключает Claude Code к твоим внешним инструментам и данным. Добавляй через claude mcp add, делись с командой через .mcp.json и отключай то, чем не пользуешься.',
+              d: 'MCP подключает Claude Code к внешним инструментам и данным. Делись с командой через .mcp.json (секреты — через переменные окружения) и отключай то, чем не пользуешься.',
             },
           ],
           check: [
             { q: 'What is MCP?', a: 'An open standard that lets Claude Code connect to external tools and data sources.' },
-            { q: 'What is the difference between HTTP and stdio MCP servers?', a: 'HTTP servers are remote services hosted by the provider and connect over the network; stdio servers are local processes running on your machine.' },
             { q: 'Which scope lets your whole team get the same MCP servers automatically?', a: 'Project scope — a .mcp.json file checked into version control.' },
+            { q: 'Where are local- and user-scoped MCP servers stored?', a: 'In ~/.claude.json.' },
+            { q: 'How do you keep an API key out of a committed .mcp.json?', a: 'Reference it as an environment variable: ${API_KEY} (optionally ${VAR:-default}).' },
             { q: 'Why can MCP servers cost context even when unused?', a: 'They add their tool names and instructions to the context window; disable unused ones via /mcp.' },
             { q: 'Why can a CLI (like gh or aws) be better than an MCP server?', a: 'It is more context-efficient because it does not add a listing for each tool.' },
           ],
@@ -10783,31 +10729,27 @@ def fetch_doc(doc_id: str) -> str:
           points: [
             {
               t: 'Hooks (хуки)',
-              d: 'Команды, которые запускаются в определённые моменты жизненного цикла Claude Code.\nГлавное отличие от всего остального в курсе: hooks детерминированы — они срабатывают всегда.\nПример: в CLAUDE.md написано «запускай Prettier после правки» — Claude обычно делает, но не всегда. Hook не зависит от памяти Claude.',
-            },
-            {
-              t: 'Зачем',
-              d: '• Автоформатирование после правки файлов.\n• Логирование всех команд (compliance).\n• Блокировка опасного — например, правки production-файлов.\n• Уведомление, когда Claude закончил задачу.',
+              d: 'Команды, которые запускаются в определённые моменты жизненного цикла Claude Code.\nГлавное отличие: hooks детерминированы — они срабатывают всегда.\nПример: в CLAUDE.md написано «запускай Prettier после правки» — Claude обычно делает, но не всегда. Hook не зависит от памяти Claude.',
             },
             {
               t: 'Как устроены',
-              d: 'Настраиваются в settings.json: event (событие) + необязательный matcher (к каким tools) + command.\nЧастые события:\n• PreToolUse — до вызова tool.\n• PostToolUse — после вызова tool.\n• UserPromptSubmit — после отправки промпта, до обработки.\n• Stop — когда Claude закончил отвечать.\n• Notification — когда Claude шлёт уведомление.\n/hooks — список настроенных hooks только для чтения (проверить, что новый появился).',
-            },
-            {
-              t: 'Пример: автоформат',
-              d: 'PostToolUse с matcher "Edit|Write" → после Edit или Write запускается форматтер. Для Prettier в .claude/settings.json (нужен jq):\n"command": "file=$(jq -r \'.tool_input.file_path\') && npx prettier --write --ignore-unknown -- \\"$file\\""\nВажно: правки через shell (например, sed) этот hook не запускают.',
+              d: 'В settings.json: event + необязательный matcher (к каким tools) + command.\n• PreToolUse — до вызова tool (может заблокировать).\n• PostToolUse — после вызова tool (формат, лог).\n• UserPromptSubmit — после отправки промпта, до обработки.\n• Stop — когда Claude закончил отвечать.\n• Notification — когда Claude шлёт уведомление.\n/hooks — список настроенных hooks (только чтение).\nПример: PostToolUse + matcher "Edit|Write" → форматтер после каждой правки. Правки через shell (sed) его не запускают.',
             },
             {
               t: 'Блокировка через PreToolUse',
-              d: 'Hook получает имя tool и input как JSON в stdin. Решает exit code:\n• 0 — продолжить.\n• 2 — заблокировать; stderr уходит Claude как объяснение, и он подстраивается.\n• Любой другой — ошибка, показывается тебе, но ничего не останавливает.\nПримеры: запрет записи в production config, bash с rm -rf, коммитов в main.',
+              d: 'Hook получает имя tool и input как JSON в stdin. Решает exit code:\n• 0 — продолжить.\n• 2 — заблокировать; stderr уходит Claude как объяснение.\n• Любой другой — ошибка, показывается тебе, но ничего не останавливает.\nПримеры: запрет записи в production config, bash с rm -rf, коммитов в main.',
             },
             {
               t: 'Делиться с командой',
-              d: '.claude/settings.json — уровень проекта, кладётся в git: вся команда получает те же hooks.\nВ командах используй CLAUDE_PROJECT_DIR, чтобы скрипты из проекта находились независимо от текущей папки Claude.',
+              d: '.claude/settings.json — уровень проекта, в git: вся команда получает те же hooks. Скрипты проекта — через CLAUDE_PROJECT_DIR.',
+            },
+            {
+              t: 'Hooks в Agent SDK (не из курса, Exam 1.4–1.5)',
+              d: 'Те же события есть в Agent SDK:\n• PostToolUse — нормализовать данные из tool (например, привести даты к одному формату) до того, как их увидит модель.\n• PreToolUse — перехватить вызов, нарушающий правило (refund > $500 → заблокировать и передать человеку).\nБизнес-правило, которое нельзя нарушить, — hook (гарантия), а не инструкция в промпте (вероятность).',
             },
             {
               t: 'Как запомнить',
-              d: '• Нужно до действия / заблокировать? — PreToolUse.\n• После действия (формат, лог)? — PostToolUse.\n• Exit 2 — стоп, exit 0 — дальше.\n• Должно случаться всегда? — hook, а не промпт.',
+              d: '• До действия / заблокировать? — PreToolUse.\n• После действия (формат, лог, нормализация)? — PostToolUse.\n• Exit 2 — стоп, exit 0 — дальше.\n• Должно случаться всегда? — hook, а не промпт.',
             },
             {
               t: 'Основная идея',
@@ -10816,11 +10758,10 @@ def fetch_doc(doc_id: str) -> str:
           ],
           check: [
             { q: 'What is the key difference between hooks and CLAUDE.md instructions?', a: 'Hooks are deterministic — Claude Code always runs them when the event happens, instead of relying on Claude remembering.' },
-            { q: 'Where are hooks configured and how do you view them?', a: 'In settings.json; /hooks shows a read-only list of configured hooks.' },
             { q: 'Which event and matcher would you use to auto-format after edits?', a: 'PostToolUse with matcher "Edit|Write".' },
             { q: 'What do exit codes 0 and 2 mean in a PreToolUse hook?', a: '0 — proceed normally; 2 — block the action, and stderr is fed back to Claude. Any other code is a non-blocking error shown to you.' },
             { q: 'How do you share hooks with your team?', a: 'Put them in .claude/settings.json and check it into the repo; use CLAUDE_PROJECT_DIR to reference project scripts.' },
-            { q: 'Will an edit made with sed trigger an Edit|Write PostToolUse hook?', a: 'No — shell-command edits do not trigger it.' },
+            { q: 'Refunds over $500 must never be issued automatically. Prompt instruction or hook?', a: 'A PreToolUse hook that blocks the call — it is a guarantee; a prompt is only a probability.' },
           ],
         },
       ],
