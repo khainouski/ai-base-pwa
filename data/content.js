@@ -9989,7 +9989,49 @@ def fetch_doc(doc_id: str) -> str:
   }),
   'cx-cc-101': stub('Claude Code 101', 'Конспект курса Partner Academy.', {
     curriculum: [
-      { title: 'What is Claude Code?', lessons: ['What is Claude Code?', 'How Claude Code works'] },
+      { title: 'What is Claude Code?', notes: [
+        {
+          lesson: 'What is Claude Code?',
+          points: [
+            {
+              t: 'Claude Code',
+              d: 'Agentic coding tool: понимает кодовую базу, правит файлы, запускает команды и работает с твоими инструментами разработки. Доступен в терминале, VS Code, JetBrains, Claude Desktop и в вебе.',
+            },
+            {
+              t: 'Чем отличается от Claude.ai',
+              d: 'У Claude Code прямой доступ к файлам, терминалу и всей кодовой базе. Не нужно копировать код туда-обратно — он сам заходит и делает работу.\nГлавное отличие — Claude Code работает как AI Agent.',
+            },
+            {
+              t: 'AI Agent (агент)',
+              d: 'Программа, которая взаимодействует со средой и выполняет действия ради цели. В основе — LLM, работающая в цикле в реальном времени. У агента могут быть tools, внешние сервисы и даже другие агенты.',
+            },
+            {
+              t: 'Что умеет Claude Code',
+              d: '• Читать и понимать код — объяснить фичу, проследить баг.\n• Править файлы по всему проекту — переименовать функцию и обновить все её вызовы.\n• Запускать команды — build, тесты, установка пакетов; по выводу решает, что делать дальше.\n• Искать в вебе — документацию и свежие API.',
+            },
+            {
+              t: 'Три вещи для эффективной работы',
+              d: '• Context window (окно контекста) — рабочая память: вмещает много, но не всё. Поэтому Claude не грузит весь репозиторий, а прицельно ищет нужное.\n• Permissions (права) — ты выбираешь режим: спрашивать перед командами и правками или auto mode, где большинство действий проверяет фоновая safety check. Терминал и VS Code стартуют в auto mode; облачные сессии не умеют спрашивать перед каждой правкой.\n• Он может ошибаться — неправильно понять, внести баг, переусложнить. Оставайся в цикле, чтобы поймать это рано.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Context — Что Claude сейчас видит?\n• Permissions — Что ему разрешено делать без меня?\n• Mistakes — Проверил ли я, что он сделал?',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Claude Code — не чат про код, а агент, который сам читает, правит и запускает. Твоя роль — задать цель, выбрать права и проверить результат.',
+            },
+          ],
+          check: [
+            { q: 'What separates Claude Code from Claude.ai?', a: 'Direct access to your files, terminal, and entire codebase — it works as an AI agent and does the work itself.' },
+            { q: 'What is an AI agent?', a: 'Software that interacts with its environment and performs actions to reach a goal — an LLM operating in a loop, often with tools.' },
+            { q: 'Why doesn\'t Claude Code load the whole codebase into context?', a: 'The context window cannot hold everything, so Claude strategically searches for what it needs.' },
+            { q: 'What is auto mode?', a: 'A permission mode where a background safety check screens most actions instead of asking you before each one; terminal and VS Code sessions start in it by default.' },
+            { q: 'Where is Claude Code available?', a: 'Terminal, VS Code, JetBrains IDEs, the Claude Desktop app, and the web.' },
+          ],
+        },
+      ],
+        lessons: ['What is Claude Code?', 'How Claude Code works'] },
       { title: 'Your first prompt', lessons: ['Installing Claude Code', 'Your first prompt'] },
       { title: 'Daily workflows', lessons: ['The explore → plan → code → commit workflow', 'Context management', 'Code review'] },
       { title: 'Customizing Claude Code', lessons: ['The CLAUDE.md file', 'Subagents', 'Skills', 'MCP', 'Hooks'] },
