@@ -9570,6 +9570,42 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Is MCP the same as tool use?', a: 'No — they are complementary. MCP provides ready-made tools; tool use is how Claude actually calls them.' },
           ],
         },
+        {
+          lesson: 'MCP clients',
+          points: [
+            {
+              t: 'MCP Client (клиент)',
+              d: 'Мост между твоим сервером и MCP servers. Через него ты получаешь доступ ко всем tools сервера; обмен сообщениями и детали протокола он берёт на себя.',
+            },
+            {
+              t: 'Transport agnostic (не зависит от транспорта)',
+              d: 'Клиент и сервер могут общаться по разным протоколам.\n• Чаще всего — оба на одной машине, через stdin/stdout (standard input/output).\n• Также: HTTP, WebSockets и другие сетевые протоколы.',
+            },
+            {
+              t: 'Типы сообщений',
+              d: '• ListToolsRequest / ListToolsResult — «какие у тебя есть tools?» → список tools.\n• CallToolRequest / CallToolResult — «запусти этот tool с такими аргументами» → результат.',
+            },
+            {
+              t: 'Полный путь запроса',
+              d: '«What repositories do I have?»\n1. Пользователь → твой сервер.\n2. Сервер → MCP client: какие tools есть? (ListToolsRequest → ListToolsResult)\n3. Сервер → Claude: вопрос + список tools.\n4. Claude решает вызвать tool.\n5. Сервер → MCP client: запусти tool (CallToolRequest → MCP server → GitHub API).\n6. Данные GitHub → CallToolResult → сервер → Claude.\n7. Claude формулирует ответ → сервер → пользователь.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Узнать, что умеет сервер? — ListTools.\n• Выполнить действие? — CallTool.\n• Кто говорит с Claude? — твой сервер, а не MCP client.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Шагов много, но у каждого своя роль: MCP client прячет сложность общения с сервером, а ты занимаешься логикой приложения.',
+            },
+          ],
+          check: [
+            { q: 'What is the role of the MCP client?', a: 'A communication bridge between your server and MCP servers that handles message exchange and protocol details.' },
+            { q: 'What does "transport agnostic" mean?', a: 'Client and server can communicate over different protocols — stdio on the same machine (most common), HTTP, WebSockets and others.' },
+            { q: 'Which message does the client send to learn what tools a server offers?', a: 'ListToolsRequest (gets back a ListToolsResult).' },
+            { q: 'Which message asks the server to run a tool?', a: 'CallToolRequest (gets back a CallToolResult).' },
+            { q: 'Who sends the user query and the list of tools to Claude?', a: 'Your server — after getting the tool list from the MCP client.' },
+          ],
+        },
       ],
         lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
       { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
