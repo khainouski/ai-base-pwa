@@ -9699,7 +9699,53 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
-      { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
+      { title: 'Connecting with MCP clients', notes: [
+        {
+          lesson: 'Implementing a client',
+          points: [
+            {
+              t: 'Client или server',
+              d: 'В реальных проектах обычно делают что-то одно: либо MCP client, либо MCP server. В курсе делают оба, чтобы увидеть, как они работают вместе.',
+            },
+            {
+              t: 'Два компонента клиента',
+              d: '• MCP Client — свой класс, чтобы сессией было удобно пользоваться.\n• Client Session — само соединение с сервером (часть MCP Python SDK).\nСессии нужна аккуратная очистка ресурсов — поэтому её оборачивают в свой класс, который закрывает соединение автоматически.',
+            },
+            {
+              t: 'Где клиент в приложении',
+              d: 'CLI-код использует клиент в двух местах:\n• получить список tools, чтобы отправить Claude;\n• выполнить tool, когда Claude попросит.',
+            },
+            {
+              t: 'list_tools() и call_tool()',
+              d: 'async def list_tools(self) -> list[types.Tool]:\n    result = await self.session().list_tools()\n    return result.tools\n\nasync def call_tool(self, tool_name: str, tool_input: dict) -> types.CallToolResult | None:\n    return await self.session().call_tool(tool_name, tool_input)\ntool_name и tool_input приходят от Claude.',
+            },
+            {
+              t: 'Проверка',
+              d: 'Тест внизу mcp_client.py:\nasync with MCPClient(command="uv", args=["run", "mcp_server.py"]) as client:\n    print(await client.list_tools())\nЗапуск: uv run mcp_client.py — увидишь tools с описаниями и input schemas.\nВесь поток: uv run main.py → «What is the contents of the report.pdf document?»',
+            },
+            {
+              t: 'Что происходит за кадром',
+              d: '1. Приложение через клиент получает tools.\n2. Tools + вопрос → Claude.\n3. Claude выбирает read_doc_contents.\n4. Приложение через клиент выполняет tool.\n5. Результат → Claude → ответ тебе.',
+            },
+            {
+              t: 'Как запомнить',
+              d: '• Удобная обёртка + очистка? — MCP Client (свой класс).\n• Само соединение? — Client Session (SDK).\n• Что умеет сервер? — list_tools(). Запустить? — call_tool().',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Клиент — мост между логикой приложения и tools MCP server: всего две функции, list_tools и call_tool.',
+            },
+          ],
+          check: [
+            { q: 'What are the two main components of an MCP client?', a: 'An MCP Client class (custom wrapper) and a Client Session (the actual connection, from the SDK).' },
+            { q: 'Why wrap the Client Session in your own class?', a: 'The session needs careful resource management; the wrapper cleans up connections automatically.' },
+            { q: 'At which two points does the application use the client?', a: 'To get the list of tools to send to Claude, and to execute a tool when Claude requests it.' },
+            { q: 'What does call_tool() pass to the server?', a: 'The tool name and tool input provided by Claude.' },
+            { q: 'Do real projects usually implement both a client and a server?', a: 'No — usually one or the other; the course builds both to show how they work together.' },
+          ],
+        },
+      ],
+        lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
     ],
   }),
