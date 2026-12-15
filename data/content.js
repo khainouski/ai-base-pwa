@@ -5490,6 +5490,37 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'What are emergent capabilities?', a: 'Abilities that were not explicitly trained but appear as models get larger.' },
           ],
         },
+        {
+          lesson: 'Capabilities & limitations',
+          points: [
+            {
+              t: 'Что AI умеет (Capabilities)',
+              d: '• Versatility (универсальность) — справляется с самыми разными языковыми задачами и переключается между ними без дополнительного обучения. Например, только что писал SQL, а теперь переводит документацию.\n• Conversational awareness (контекст разговора) — помнит ход беседы и учитывает сказанное раньше.\n• Подключение внешних инструментов — поиск, код, сторонние сервисы.',
+            },
+            {
+              t: 'Чего AI не умеет (Limitations)',
+              d: '• Knowledge cutoff (дата среза знаний) — не знает того, что случилось после обучения. Например, новую версию библиотеки.\n• Hallucinations (галлюцинации) — уверенно выдаёт неверные факты. Например, придумывает несуществующий метод API.\n• Context window constraints (лимит контекста) — видит ограниченный объём текста, весь большой репозиторий может не влезть.\n• Reasoning challenges (сложные рассуждения) — может ошибаться в сложной многошаговой логике.',
+            },
+            {
+              t: 'Как запомнить ограничения',
+              d: '• Knowledge cutoff — Знает ли AI свежие данные?\n• Hallucinations — Не выдумал ли он это?\n• Context window — Всё ли нужное он видит?\n• Reasoning — Не слишком ли сложная логика?',
+            },
+            {
+              t: 'Человек + AI',
+              d: 'Лучший результат дают человек и AI вместе. Человек отвечает за critical thinking (критическое мышление), judgment (суждение), creativity (креативность) и ethical oversight (этический контроль).\nОбласть быстро меняется: то, что AI не умеет сегодня, может появиться завтра.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Знать сильные и слабые стороны AI нужно, чтобы правильно делить работу: AI — скорость и универсальность, человек — проверка, суждение и ответственность. Это основа для Delegation.',
+            },
+          ],
+          check: [
+            { q: 'What are the current capabilities of generative AI named in the course?', a: 'Versatility across tasks, conversational awareness, and the ability to connect with external tools.' },
+            { q: 'What are the four current limitations of generative AI?', a: 'Knowledge cutoff dates, hallucinations, context window constraints, and challenges with complex reasoning.' },
+            { q: 'What is a hallucination?', a: 'A factually incorrect output that the AI presents as true.' },
+            { q: 'What do humans bring to the most effective human-AI applications?', a: 'Critical thinking, judgment, creativity, and ethical oversight.' },
+          ],
+        },
       ],
         lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
       { title: 'Delegation', lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
