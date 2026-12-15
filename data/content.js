@@ -5556,6 +5556,41 @@ def fetch_doc(doc_id: str) -> str:
             { q: 'Is the goal of Delegation to automate everything?', a: 'No — the goal is the most effective human-AI partnership for the task.' },
           ],
         },
+        {
+          lesson: 'Project planning and Delegation',
+          points: [
+            {
+              t: 'О чём урок',
+              d: 'Практика на 20 минут: выбрать проект на весь остаток курса и вместе с Claude составить для него delegation plan (план делегирования). К этому проекту курс вернётся при Description, Discernment и Diligence.',
+            },
+            {
+              t: 'Step 1: Выбор проекта',
+              d: 'Проект должен быть многошаговым (разные типы задач), укладываться примерно в 1 час и быть по-настоящему интересным.\nТипы: Communication (презентация, пост), Research (обзор технологии, анализ данных), Creative (сюжет, структура сайта), Learning (план обучения, гайд). Например, гайд по процессу, который хорошо знаешь.',
+            },
+            {
+              t: 'Step 2: Видение и цели',
+              d: 'Рассказать Claude идею и попросить его задавать вопросы, пока не станет ясно, как выглядит успех и чем проект ценен лично для тебя.',
+            },
+            {
+              t: 'Step 3: Задачи и делегирование',
+              d: 'Вместе с Claude выделить основные задачи и по каждой разобрать, кто что делает. Это должен быть настоящий разговор: спорить, уточнять, замечать неожиданное.\nИтог — план проекта с задачами и решениями по делегированию. Его надо сохранить.',
+            },
+            {
+              t: 'Как запомнить: 4 вопроса к каждой задаче',
+              d: '• Что нужно? — навыки, знания, возможности AI.\n• Где нужен человек? — уникально человеческие сильные стороны.\n• Где справится AI? — что хорошо ложится на его возможности.\n• Где вместе? — где сотрудничество даст больше всего.',
+            },
+            {
+              t: 'Основная идея',
+              d: 'Delegation начинается до первого промпта: сначала видение и разбивка на задачи, потом решение, что отдать AI.',
+            },
+          ],
+          check: [
+            { q: 'What makes a good project for this course exercise?', a: 'Multi-step with several types of tasks, manageable in about 1 hour, and genuinely interesting to you.' },
+            { q: 'What should be clear after the project vision step?', a: 'What success looks like and what would make the project valuable or meaningful to you.' },
+            { q: 'What four questions do you discuss for each task in the delegation analysis?', a: 'What skills, knowledge, or AI capabilities are needed; which parts benefit from human strengths; which parts could leverage AI well; where collaboration has the most impact.' },
+            { q: 'Why save the project plan?', a: 'You return to it later in the course to practice Description, Discernment, and Diligence.' },
+          ],
+        },
       ],
         lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
       { title: 'Description', lessons: ['A closer look at Description'] },
