@@ -5457,7 +5457,45 @@ def fetch_doc(doc_id: str) -> str:
         },
       ],
         lessons: ['Why do we need AI Fluency?', 'The 4D Framework'] },
-      { title: 'Deep Dive 1: What is Generative AI?', lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
+      { title: 'Deep Dive 1: What is Generative AI?', notes: [
+        {
+          lesson: 'Generative AI fundamentals',
+          points: [
+            {
+              t: 'Generative AI',
+              d: 'Генеративный AI создаёт новый контент, а не только анализирует существующий. Например, пишет код по описанию, а не только находит в нём баги.',
+            },
+            {
+              t: 'LLM',
+              d: 'Large language models (большие языковые модели), например Claude. Их сделали возможными три вещи:\n• transformer architecture — алгоритмический прорыв;\n• огромные обучающие датасеты;\n• мощные вычисления.',
+            },
+            {
+              t: 'Как LLM учится',
+              d: '• Pre-training (предобучение) — модель учится на огромном объёме текста и получает общие знания о языке и мире.\n• Fine-tuning (дообучение) — модель доучивают быть полезным ассистентом: следовать инструкциям и отвечать по делу.',
+            },
+            {
+              t: 'Context window',
+              d: 'Окно контекста — сколько текста модель видит за один раз: твой запрос, переписку и приложенные файлы. Всё, что не влезло, модель не учитывает.',
+            },
+            {
+              t: 'Emergent capabilities',
+              d: 'Эмерджентные способности — умения, которым модель специально не учили, но они появились, когда модель стала больше. Например, перевод или пошаговое решение задач.',
+            },
+            {
+              t: 'Главное отличие',
+              d: '• Pre-training — модель узнаёт мир.\n• Fine-tuning — модель учится быть ассистентом.\n• Context window — что модель видит прямо сейчас.',
+            },
+          ],
+          check: [
+            { q: 'What makes generative AI different from earlier AI?', a: 'It creates new content rather than just analyzing what already exists.' },
+            { q: 'What three developments made LLMs possible?', a: 'Algorithmic breakthroughs like the transformer architecture, vast training datasets, and powerful computing.' },
+            { q: 'What is the difference between pre-training and fine-tuning?', a: 'Pre-training learns general knowledge from huge amounts of text; fine-tuning shapes the model into a helpful assistant.' },
+            { q: 'What is a context window?', a: 'The amount of text the model can see and use at once.' },
+            { q: 'What are emergent capabilities?', a: 'Abilities that were not explicitly trained but appear as models get larger.' },
+          ],
+        },
+      ],
+        lessons: ['Generative AI fundamentals', 'Capabilities & limitations'] },
       { title: 'Delegation', lessons: ['A closer look at Delegation', 'Project planning and Delegation'] },
       { title: 'Description', lessons: ['A closer look at Description'] },
       { title: 'Deep Dive 2: Effective prompting techniques', lessons: ['Effective prompting techniques'] },
