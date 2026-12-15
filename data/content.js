@@ -9528,7 +9528,7 @@ def fetch_doc(doc_id: str) -> str:
     share: { value: '5–10%', note: 'частично 2.1 и 2.4 (resources); isError и области .mcp.json в курсе не подтверждены' },
     curriculum: [
       { title: 'Introduction', lessons: ['Welcome to the course', 'Introducing MCP', 'MCP clients'] },
-      { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector', 'Course satisfaction survey'] },
+      { title: 'Hands-on with MCP servers', lessons: ['Project setup', 'Defining tools with MCP', 'The server inspector'] },
       { title: 'Connecting with MCP clients', lessons: ['Implementing a client', 'Defining resources', 'Accessing resources', 'Defining prompts', 'Prompts in the client'] },
       { title: 'Assessment and wrap Up', lessons: ['Final assessment on MCP', 'MCP review'] },
     ],
