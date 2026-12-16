@@ -8980,7 +8980,38 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-q-d2': stub('Tool Design & MCP', 'Domain 2 · Tool Design & MCP Integration (18%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
-    domain: 'D2', pointsTitle: 'Общие правила', check: [],
+    domain: 'D2',
+    pointsTitle: 'Общие правила',
+    points: [
+      { t: 'Подтверждение опасного действия — токен, привязанный к preview', d: 'Если действие необратимо (удаление, перевод денег) и пользователь должен сначала увидеть последствия, делят на два tools: preview возвращает детали и одноразовый токен, execute без этого токена не работает. Так нельзя пропустить preview, а исполняется ровно то, что показали. Флаг dry_run в одном tool модель может просто поставить в false. Это частный случай правила «жёсткое правило — кодом, а не промптом» из Agentic Architecture.' },
+      { t: 'Модель выбирает tool по описанию — его и проверяют первым', d: 'Если агент путает похожие tools (get_customer и lookup_order), первая причина — размытые описания: из них не ясно, для чего каждый tool, что он принимает и когда его брать. Описание — главный сигнал выбора. Классификатор перед агентом, урезание набора tools, few-shot в системном промпте — это следующие шаги или обходные пути, а не первая проверка.' },
+    ],
+    check: [
+      {
+        q: 'Your remove_team_member tool uses a dry_run: boolean parameter for previewing impacts before execution. Production monitoring shows the agent bypasses the preview step in 15% of cases by calling with dry_run=false directly. You need to ensure every removal is preceded by a preview that the user explicitly confirms. What is the most reliable approach?',
+        options: [
+          'Add server-side validation that permits dry_run=false only when a dry_run=true call with identical parameters occurred within the past 60 seconds.',
+          'Annotate the tool as requiring confirmation and configure the orchestration layer to prompt the user for approval before forwarding any calls to annotated tools.',
+          'Replace with two tools: preview_remove_member returns impact details and a single-use confirmation token; execute_remove_member requires that token, binding execution to the specific previewed action.',
+          'Add detailed instructions and few-shot examples to the tool description requiring the agent to always call with dry_run=true first and wait for user confirmation before calling with dry_run=false.',
+        ],
+        correct: 2,
+        a: 'Нужны две гарантии: preview был, и пользователь подтвердил именно его. Токен из preview_remove_member даёт обе: без него execute не выполнится, а одноразовый токен привязан к конкретному удалению — нельзя показать одно, а удалить другое. A — это тоже код, но слабая привязка: 60 секунд и «такие же параметры» не значат, что пользователь видел preview и согласился, а за окно времени проверка ломается. B — пользователь подтверждает сам вызов, но не видит последствий: preview в этой схеме не обязателен. D — это промпт: те же 15% обходов уменьшатся, но не исчезнут.',
+        rule: 'Подтверждение опасного действия — токен, привязанный к preview',
+      },
+      {
+        q: "While testing a customer support agent, you notice that requests like 'check the status of order #1234' are routed to the get_customer tool approximately 40% of the time instead of the lookup_order tool. Both tools are defined and returning valid responses for their respective use cases. What should you check first when an agent consistently calls the wrong tool for a given request type?",
+        options: [
+          'Reduce the total number of tools available to the agent by removing tools that are less frequently used to simplify the selection decision.',
+          "Check the tool descriptions to ensure they clearly differentiate each tool's purpose, expected inputs, and the scenarios in which each should be used.",
+          'Add few-shot examples to the system prompt covering representative order-status request phrasings to steer the agent toward lookup_order.',
+          'Implement a preprocessing classifier that detects order-related requests before they reach the agent and hard-routes them to lookup_order.',
+        ],
+        correct: 1,
+        a: 'Ключевое слово — «first». Модель выбирает tool, читая его описание. Если описания get_customer и lookup_order пересекаются («получает информацию о клиенте и его заказах»), путаница неизбежна. Поэтому первым делом проверяют описания: назначение, входные данные, когда брать этот tool, а когда соседний. A — убирает редкие tools, но путают как раз два нужных. C — few-shot может помочь, но это заплатка поверх плохих описаний, и она раздувает промпт. D — тяжёлая инфраструктура и жёсткая маршрутизация там, где хватит исправить текст. Не путать с вопросом про эскалацию: там у агента не было критериев суждения — их дали в промпте; здесь критерий выбора tool — это и есть его описание.',
+        rule: 'Модель выбирает tool по описанию — его и проверяют первым',
+      },
+    ],
   }),
   'cx-q-d3': stub('Claude Code Config', 'Domain 3 · Claude Code Configuration & Workflows (20%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
     domain: 'D3',
@@ -9019,10 +9050,59 @@ def fetch_doc(doc_id: str) -> str:
     ],
   }),
   'cx-q-d4': stub('Prompt Engineering', 'Domain 4 · Prompt Engineering & Structured Output (20%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
-    domain: 'D4', pointsTitle: 'Общие правила', check: [],
+    domain: 'D4',
+    pointsTitle: 'Общие правила',
+    points: [
+      { t: 'Изменчивые знания не хардкодят в системный промпт', d: 'Гайдлайны, цены, терминология, политики меняются. Если вшить их в промпт при деплое, через пару месяцев модель честно следует устаревшим правилам — качество «падает», хотя ничего не сломалось. Изменчивое подгружают в момент запроса из поддерживаемого источника (файл, база, tool, RAG). Ловушки: «модель тихо обновили» (snapshot-версии не меняются), «у людей выросли ожидания», «виновата история диалога», когда в условии ни о каком диалоге речи нет.' },
+      { t: 'Ошибки при высокой уверенности ловят случайной выборкой', d: 'Уверенность модели не гарантирует правильность: правдоподобная ошибка идёт с высоким confidence. Чтобы ловить такие ошибки и измерять, становится ли лучше, людям регулярно отдают случайную стратифицированную выборку (фиксированный процент по каждому типу документов). Это даёт честную долю ошибок во времени и показывает новые типы ошибок. Ловушки: эвристики по известным признакам (не видят новых), повторное извлечение (модель повторит ту же ошибку), сдвиг порога confidence (уверенные ошибки так и проходят).' },
+    ],
+    check: [
+      {
+        q: 'A team deploys an AI agent that generates marketing copy. They hardcoded their brand guidelines into the system prompt at deployment time. After three months, they observe that outputs are more generic, brand voice is inconsistent, and the agent ignores recently updated brand terminology. The system prompt and tools have not changed since deployment. What is the most likely root cause of the quality degradation, and what is the correct architectural fix?',
+        options: [
+          "The team's internal bar for marketing copy quality has risen over three months while the agent's outputs remain at the same level, creating a perceived degradation that is actually a shift in human standards; the fix is to run A/B tests comparing current output against archived samples from the launch month to verify whether quality has genuinely changed.",
+          "The underlying Claude model version has undergone silent weight updates over the past three months, causing the model's interpretation of brand voice instructions to drift away from the original deployment baseline; the fix is to pin the API call to the original model snapshot version.",
+          "The system prompt's brand guidelines have been pushed into a lower-attention position by the accumulating multi-turn conversation history stored in the messages array; the fix is to regularly purge older conversation turns from persistent session storage to restore model attention to the system prompt content.",
+          'The brand guidelines stored in the system prompt are stale — they reflect the guidelines from three months ago and do not include the recent updates to brand voice, terminology, and messaging priorities; the fix is to dynamically load current brand guidelines from a maintained source rather than hardcoding them in the system prompt.',
+        ],
+        correct: 3,
+        a: 'Подсказка в условии: «ignores recently updated brand terminology» и «system prompt has not changed». Бренд обновился, а промпт — нет: модель следует гайдлайнам трёхмесячной давности. Исправление — подгружать актуальные гайдлайны из поддерживаемого источника при каждом запросе. A — не объясняет, почему агент не знает новой терминологии: её просто нет в промпте. B — версии-snapshot Claude не меняют веса тихо: модель с конкретным ID ведёт себя одинаково. C — в условии нет длинных диалогов, а генерация текста обычно идёт отдельными запросами; и опять же не объясняет незнание новых терминов.',
+        rule: 'Изменчивые знания не хардкодят в системный промпт',
+      },
+      {
+        q: 'The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (≥85%) also contain errors—cases where the model finds plausible-but-incorrect values. Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. What approach is most effective?',
+        options: [
+          'Implement heuristic rules that flag documents containing comparison tables or appendices for review regardless of confidence score.',
+          'Add a verification pass that re-extracts from each high-confidence document, flagging cases where the two extraction attempts produce different results.',
+          'Implement stratified random sampling reviewing a fixed percentage of high-confidence extractions weekly, enabling error rate measurement and novel pattern detection.',
+          'Lower the confidence threshold from 85% to 70%, routing a larger volume of extractions to human review.',
+        ],
+        correct: 2,
+        a: 'В задаче два требования: ловить уверенные ошибки и измерять, падает ли их доля со временем. Регулярная стратифицированная выборка закрывает оба: люди проверяют фиксированный процент каждую неделю — получается честная метрика и видны новые типы ошибок. A — ловит только уже известные причины (таблицы, приложения), а «ambiguous phrasing» и будущие новые — нет, и метрики не даёт. B — если модель уверенно ошибается из-за таблицы конкурента, при повторе она скорее всего ошибётся так же: совпадение не значит правильность. D — ошибки сидят при уверенности ≥85%, сдвиг порога вниз их не затрагивает, только добавляет людям работы.',
+        rule: 'Ошибки при высокой уверенности ловят случайной выборкой',
+      },
+    ],
   }),
   'cx-q-d5': stub('Context Management', 'Domain 5 · Context Management & Reliability (15%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
-    domain: 'D5', pointsTitle: 'Общие правила', check: [],
+    domain: 'D5',
+    pointsTitle: 'Общие правила',
+    points: [
+      { t: 'Результат tool обрезают до нужного, пока он не попал в контекст', d: 'Каждый результат инструмента остаётся в истории и занимает место. Если tool отдаёт тысячи строк, а нужно два поля, контекст забивается, и модель теряет из виду цель пользователя. Решение — обёртка (или PostToolUse hook), которая оставляет только нужные поля до того, как результат вернётся модели. Ловушки: сменить формат (JSON → YAML экономит копейки), просить модель удалять сообщения (у неё нет такого tool, и вред уже нанесён), передавать эмбеддинги (модель не читает векторы).' },
+    ],
+    check: [
+      {
+        q: "An AI database administrator agent helps users debug slow SQL queries using an execute_explain_plan tool. The tool returns the full execution plan, which consists of thousands of lines of JSON detailing every node's cost, rows, and memory usage. When a user asks the agent to compare three different query variations, the agent forgets the user's original performance goal by the third tool call. The context window becomes flooded with execution plan data, even though only the Total_Cost and Execution_Time fields are relevant for the comparison. How should the architect optimize this interaction?",
+        options: [
+          "Switch the execute_explain_plan tool's output serialization from JSON to YAML, since YAML's human-readable whitespace-based syntax avoids many JSON structural tokens and meaningfully reduces the total token count per plan.",
+          'Implement a wrapper around the execute_explain_plan tool that trims the verbose JSON output to only return the Total_Cost and Execution_Time fields before the result accumulates in the context.',
+          'Instruct the database agent to call a delete_message tool to selectively remove the previous query execution plan results from the conversation history before issuing each new tool call.',
+          'Store each execution plan in a vector database after retrieval and pass only the compressed semantic embedding vectors of the plans to the agent instead of the raw JSON output.',
+        ],
+        correct: 1,
+        a: 'В условии прямо сказано, что нужны только Total_Cost и Execution_Time. Обёртка отдаёт модели два поля вместо тысяч строк: контекст чистый, цель пользователя не теряется, и это детерминированно. A — YAML экономит немного служебных символов, но тысячи строк остаются тысячами строк. C — такого механизма в Messages API нет, и полный план всё равно успевает попасть в контекст, прежде чем его «удалят». D — эмбеддинги — это числа для поиска похожего, модель не может прочитать из них стоимость запроса.',
+        rule: 'Результат tool обрезают до нужного, пока он не попал в контекст',
+      },
+    ],
   }),
 };
 
