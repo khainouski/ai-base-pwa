@@ -8940,7 +8940,8 @@ def fetch_doc(doc_id: str) -> str:
     pointsTitle: 'Общие правила',
     points: [
       { t: 'Память складывается, а не заменяется', d: 'Все подходящие источники инструкций грузятся вместе: user и project CLAUDE.md, CLAUDE.md подпапок, правила из .claude/rules/. Ни один файл не «перекрывает» и не «выключает» другой целиком. При конфликте конкретной инструкции побеждает более специфичная, но остальное из общего файла остаётся в силе.' },
-      { t: 'paths: в правиле — это условие загрузки', d: 'Файл в .claude/rules/ с frontmatter paths: ["…"] подгружается, только когда Claude работает с подходящим файлом. Без paths правило грузится всегда, как CLAUDE.md. Корневой CLAUDE.md грузится всегда, независимо от того, какой файл правят.' },
+      { t: 'paths: в правиле — это условие загрузки', d: 'Файл в .claude/rules/ с frontmatter paths: ["…"] подгружается, только когда Claude работает с подходящим файлом. Без paths правило грузится всегда, как CLAUDE.md. Корневой CLAUDE.md грузится всегда, независимо от того, какой файл правят. Одни и те же правила для многих папок — это один файл в .claude/rules/ со списком glob-шаблонов в paths, а не копия CLAUDE.md в каждой папке.' },
+      { t: 'Гарантию даёт конфиг, а не «Claude сам поймёт»', d: 'Если нужно, чтобы правило применялось только в определённом месте, это задают механизмом Claude Code (paths, иерархия CLAUDE.md, hooks). Вариант «положить всё в корень и надеяться, что модель сама разберётся, где применять» — ловушка: это вероятность, а не гарантия. Выдуманные файлы конфигурации (conventions.yaml и т. п.) Claude Code не читает.' },
       { t: 'Claude Code не спрашивает, какое правило выбрать', d: 'Загрузка памяти автоматическая и детерминированная. Варианты «спросит пользователя в терминале» или «нужен явный @import, иначе отбросит» — ловушки: @import нужен, чтобы подтянуть внешний файл, а не чтобы не потерять корневой.' },
     ],
     check: [
@@ -8955,6 +8956,18 @@ def fetch_doc(doc_id: str) -> str:
         correct: 2,
         a: 'Корневой CLAUDE.md грузится всегда. db.md подгружается дополнительно, потому что правится файл из его paths. Значит, Claude знает и формат коммитов, и правила миграций. A — неверно: @import не нужен, чтобы корневой файл остался. B — Claude Code ничего не спрашивает, загрузка автоматическая. D — правило по путям не заменяет CLAUDE.md, а добавляется к нему.',
         rule: 'Память складывается, а не заменяется',
+      },
+      {
+        q: 'A development team currently maintains 15 identical CLAUDE.md files distributed across 15 different feature directories just to enforce the exact same state management conventions. They want to consolidate this to reduce maintenance overhead while ensuring the rules only load when editing files within those specific feature directories. What is the architectural best practice?',
+        options: [
+          'Keep one CLAUDE.md in the root directory and use symlinks in the 15 feature directories pointing to the root file.',
+          'Delete the 15 CLAUDE.md files and create a single .claude/rules/state.md file using a YAML frontmatter paths array containing the glob patterns for all 15 feature directories.',
+          "Consolidate the rules into the root CLAUDE.md and rely on Claude's semantic understanding to only apply them to the feature directories.",
+          'Create a .claude/conventions.yaml file at the root and map each feature directory path to the state management instructions.',
+        ],
+        correct: 1,
+        a: 'Нужны две вещи: один файл вместо пятнадцати и загрузка только в нужных папках. Это ровно то, что делает правило в .claude/rules/ с paths: один файл, а в paths перечислены glob-шаблоны всех 15 папок. A — симлинки формально дают один источник, но это обходной трюк с файловой системой, а не механизм Claude Code: всё так же 15 точек в дереве, и с переносимостью (Windows, git) бывают проблемы. C — корневой CLAUDE.md грузится всегда, правила попадут в контекст при любой задаче, и применять их «только где надо» придётся надеяться на модель. D — такого файла Claude Code не знает и не читает.',
+        rule: 'paths: в правиле — это условие загрузки',
       },
     ],
   }),
