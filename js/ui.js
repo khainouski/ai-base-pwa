@@ -180,22 +180,49 @@ const outlineBlock = (outline) => `
  * Проверочные вопросы — по-английски, как на экзамене: ответ скрыт под
  * вопросом, чтобы сначала вспомнить, а потом свериться. У вопросов из
  * квизов курса под ответом лежат все варианты, верный помечен.
- * scenario — вводная перед вопросом, как в экзаменационных вопросах: стоит
- * отдельным блоком, чтобы текст совпадал с оригиналом один в один.
- * rule связывает вопрос с общим правилом страницы: похожие вопросы
- * решаются одной мыслью, и её видно сразу под объяснением.
  */
 const checkBlock = (items) => `
   <div class="qa">
     ${items.map((x) => `
       <details class="qa-item">
-        <summary>${x.scenario ? `<span class="qa-scenario"><span class="qa-scenario-label">Scenario</span>${esc(x.scenario)}</span><b class="qa-q">${esc(x.q)}</b>` : esc(x.q)}</summary>
+        <summary>${esc(x.q)}</summary>
         ${x.options ? `<ol class="qa-options">${x.options.map((o, i) => `
           <li class="qa-opt${i === x.correct ? ' ok' : ''}">${esc(o)}</li>`).join('')}
         </ol>` : ''}
         ${x.a ? `<div class="qa-answer">${esc(x.a)}</div>` : ''}
-        ${x.rule ? `<div class="qa-rule">Правило: ${esc(x.rule)}</div>` : ''}
       </details>`).join('')}
+  </div>`;
+
+/*
+ * Вопросы со сценарием (Sample Questions) — как на экзамене: всё видно сразу,
+ * ничего не раскрывается. Тап по варианту фиксирует выбор и открывает разбор:
+ * почему верен правильный, чем плох каждый другой и что запомнить.
+ * Обработчик кликов — в views/topic.js.
+ */
+const LETTERS = 'ABCDEFGH';
+const quizBlock = (items) => `
+  <div class="quiz">
+    ${items.map((x, n) => `
+      <article class="quiz-item" data-correct="${x.correct}">
+        <div class="quiz-num">Question ${n + 1} of ${items.length}</div>
+        ${x.scenario ? `<p class="quiz-scenario">${esc(x.scenario)}</p>` : ''}
+        <p class="quiz-q">${esc(x.q)}</p>
+        <div class="quiz-opts">
+          ${x.options.map((o, i) => `
+            <button type="button" class="quiz-opt" data-i="${i}">
+              <span class="quiz-letter">${LETTERS[i]}</span><span>${esc(o)}</span>
+            </button>`).join('')}
+        </div>
+        <div class="quiz-answer" hidden>
+          <div class="quiz-answer-title">Разбор</div>
+          <p class="quiz-verdict">Правильный ответ: ${LETTERS[x.correct]}</p>
+          ${x.a ? `<p><b>Почему ${LETTERS[x.correct]}.</b> ${esc(x.a)}</p>` : ''}
+          ${x.not?.some(Boolean) ? `<ul class="quiz-not">${x.not.map((v, i) => (v
+    ? `<li><b>Почему не ${LETTERS[i]}.</b> ${esc(v)}</li>` : '')).join('')}</ul>` : ''}
+          ${x.rule ? `<p class="quiz-rule"><b>Запомни:</b> ${esc(x.rule)}</p>` : ''}
+          <button type="button" class="quiz-retry">Ответить заново</button>
+        </div>
+      </article>`).join('')}
   </div>`;
 
 /**
@@ -256,12 +283,14 @@ export function topicBody(t, { learned = [], cards = false, topicId = '', done =
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
     ${t.curriculum?.length ? curriculumBlock(t, done) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
-    ${section(t.pointsTitle || 'Главное', t.points?.length ? pointsBlock(t.points) : '')}
+    ${section('Главное', t.points?.length ? pointsBlock(t.points) : '')}
     ${section('Термины', t.terms?.length ? termsBlock(t.terms, learned, cards, topicId) : '', String(t.terms?.length || ''))}
     ${section('Команды', t.commands?.length ? commandsBlock(t.commands) : '')}
     ${section('Код', t.code?.length ? codeBlock(t.code) : '')}
     ${section('Ссылки', t.links?.length ? linksBlock(t.links) : '')}
-    ${section('Check yourself', t.check?.length ? checkBlock(t.check) : '', String(t.check?.length || ''))}
+    ${t.check?.[0]?.scenario
+    ? section('Questions', quizBlock(t.check), String(t.check.length))
+    : section('Check yourself', t.check?.length ? checkBlock(t.check) : '', String(t.check?.length || ''))}
     ${section('Что будет на странице', t.outline?.length ? outlineBlock(t.outline) : '')}`;
 }
 

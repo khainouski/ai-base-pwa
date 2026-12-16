@@ -70,6 +70,25 @@ export async function renderTopic(root, topicId) {
       return;
     }
 
+    // Sample Questions: первый тап по варианту — ответ, дальше варианты заперты.
+    const opt = e.target.closest('.quiz-opt');
+    const item = e.target.closest('.quiz-item');
+    if (opt && item && !item.classList.contains('answered')) {
+      const right = Number(item.dataset.correct);
+      item.classList.add('answered');
+      item.querySelectorAll('.quiz-opt').forEach((b) => {
+        const i = Number(b.dataset.i);
+        b.classList.toggle('ok', i === right);
+        b.classList.toggle('wrong', b === opt && i !== right);
+      });
+      item.querySelector('.quiz-answer').hidden = false;
+      return;
+    }
+    if (e.target.closest('.quiz-retry') && item) {
+      item.classList.remove('answered');
+      item.querySelectorAll('.quiz-opt').forEach((b) => b.classList.remove('ok', 'wrong'));
+      item.querySelector('.quiz-answer').hidden = true;
+    }
   });
 
   root.querySelector('.topic').addEventListener('change', async (e) => {
