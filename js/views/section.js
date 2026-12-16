@@ -7,15 +7,22 @@ import { renderTopic } from './topic.js';
 
 const ROOT = { title: 'Главная', href: '#/' };
 
-/** Справа в строке: пройдено модулей курса и доля экзамена — что из этого есть. */
-const topicRow = (id, done = []) => {
-  const p = courseProgress(TOPICS[id], done);
+/**
+ * Справа в строке: пройдено модулей курса и доля экзамена — что из этого есть.
+ * В модуле с вопросами (checkCount) вместо этого — сколько вопросов записано.
+ */
+const topicRow = (id, done = [], checkCount = false) => {
+  const t = TOPICS[id];
+  const p = courseProgress(t, done);
+  const n = t?.check?.length || 0;
   return {
     href: `#/t/${id}`,
     icon: icon('topic'),
-    title: TOPICS[id]?.title || id,
-    sub: TOPICS[id]?.intro || '',
-    meta: [p ? `${p.done}/${p.total}` : '', TOPICS[id]?.share?.value || ''].filter(Boolean).join(' · '),
+    title: t?.title || id,
+    sub: t?.intro || '',
+    meta: checkCount
+      ? `${n} ${plural(n, 'вопрос', 'вопроса', 'вопросов')}`
+      : [p ? `${p.done}/${p.total}` : '', t?.share?.value || ''].filter(Boolean).join(' · '),
   };
 };
 
@@ -38,7 +45,10 @@ export async function renderSection(root, sectionId) {
       icon: icon(m.id) || icon('module'),
       title: m.title,
       sub: m.subtitle || '',
-      meta: m.page ? '' : String(m.topics?.length || 0),
+      // У модуля с вопросами считаем вопросы, а не страницы: страниц всегда пять.
+      meta: m.page ? '' : m.checkCount
+        ? String(m.topics.reduce((sum, id) => sum + (TOPICS[id]?.check?.length || 0), 0))
+        : String(m.topics?.length || 0),
     })))
     : rowList((s.topics || []).filter((id) => TOPICS[id]).map((id) => topicRow(id)));
 
@@ -75,7 +85,7 @@ export async function renderModule(root, sectionId, moduleId) {
     ${crumbs([ROOT, { title: s.title, href: `#/s/${s.id}` }, { title: m.title }])}
     <h1 class="page-title">${m.title}</h1>
     ${m.subtitle ? `<p class="page-sub">${m.subtitle}</p>` : ''}
-    ${rowList(ids.map((id, i) => topicRow(id, done[i])))}
+    ${rowList(ids.map((id, i) => topicRow(id, done[i], m.checkCount)))}
     <div id="practice-slot"></div>`;
 
   mountPractice(root.querySelector('#practice-slot'), {
