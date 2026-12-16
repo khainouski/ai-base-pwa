@@ -65,16 +65,16 @@ export const SECTIONS = [
         topics: ['cx-ai-fluency', 'cx-claude-101', 'cx-api', 'cx-vertex', 'cx-mcp', 'cx-cc-101', 'cx-cc-action'],
       },
       {
+        id: 'samples',
+        title: 'Sample Questions',
+        subtitle: 'Вопросы со скриншотов по доменам: верный вариант и почему',
+        topics: ['cx-q-d1', 'cx-q-d2', 'cx-q-d3', 'cx-q-d4', 'cx-q-d5'],
+      },
+      {
         id: 'optional',
         title: 'Materials (optional)',
         subtitle: 'Дополнительные курсы вне основного плана',
         topics: ['cx-mcp-adv'],
-      },
-      {
-        id: 'samples',
-        title: 'Примеры вопросов',
-        subtitle: 'Вопросы со скриншотов по доменам: верный вариант и почему',
-        topics: ['cx-q-d1', 'cx-q-d2', 'cx-q-d3', 'cx-q-d4', 'cx-q-d5'],
       },
     ],
   },
@@ -8928,7 +8928,7 @@ def fetch_doc(doc_id: str) -> str:
         lessons: ['Course Quiz'] },
     ],
   }),
-  /* ── Примеры вопросов: со скриншотов пробных тестов ─────── */
+  /* ── Sample Questions: со скриншотов пробных тестов ─────── */
   'cx-q-d1': stub('Agentic Architecture', 'Domain 1 · Agentic Architecture & Orchestration (27%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
     domain: 'D1',
     pointsTitle: 'Общие правила',
