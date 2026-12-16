@@ -8930,7 +8930,26 @@ def fetch_doc(doc_id: str) -> str:
   }),
   /* ── Примеры вопросов: со скриншотов пробных тестов ─────── */
   'cx-q-d1': stub('Agentic Architecture', 'Domain 1 · Agentic Architecture & Orchestration (27%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
-    domain: 'D1', pointsTitle: 'Общие правила', check: [],
+    domain: 'D1',
+    pointsTitle: 'Общие правила',
+    points: [
+      { t: 'Жёсткое правило — кодом, а не промптом', d: 'Если нарушение правила стоит денег, нарушает закон или политику (лимит возврата, проверка личности, запрет удаления), его ставят программной проверкой перед вызовом инструмента: hook, gate, проверка в коде tool. Промпт, CLAUDE.md и «сильные слова» (MUST, ALWAYS) дают только вероятность: модель может ошибиться, её можно уговорить. Код срабатывает в 100% случаев. Это то же правило, что «гарантию даёт конфиг» в Claude Code Config.' },
+      { t: 'Ловушки в таких вопросах', d: 'Усилить формулировку в промпте; положить правило в CLAUDE.md; обучить классификатор или вторую модель следить за первой. Все три вероятностные. Классификатор вдобавок избыточен: порог $500 — простое условие, его проверяет одна строка кода.' },
+    ],
+    check: [
+      {
+        q: 'A financial services company is building an agent that processes refund requests. The business rule is: refunds over $500 require manager approval before processing. A developer proposes encoding this rule in the system prompt: "Always ask for manager approval when the refund exceeds $500." What is the correct approach for enforcing the $500 refund approval threshold?',
+        options: [
+          'Encode it in the system prompt with strong wording like "You MUST always require manager approval for refunds over $500"',
+          'Add the rule to CLAUDE.md so the agent reads it at the start of every session',
+          'Train a classifier to detect when the agent is about to process a large refund and intervene',
+          'Use a programmatic enforcement gate that checks the refund amount before allowing the refund tool to execute, blocking any refund over $500 without a manager approval token',
+        ],
+        correct: 3,
+        a: 'Это финансовое правило: одна пропущенная проверка — потерянные деньги. Поэтому его нужно гарантировать, а не просить. Программная проверка перед вызовом refund tool смотрит на сумму и без токена одобрения менеджера просто не даёт выполнить возврат — модель не может это обойти. A и B — это всё тот же промпт: модель прочитает правило, но может его нарушить (ошибка, длинный контекст, prompt injection от клиента). C — классификатор тоже вероятностный и сложнее, чем нужно: сравнить число с 500 можно одной строкой кода.',
+        rule: 'Жёсткое правило — кодом, а не промптом',
+      },
+    ],
   }),
   'cx-q-d2': stub('Tool Design & MCP', 'Domain 2 · Tool Design & MCP Integration (18%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
     domain: 'D2', pointsTitle: 'Общие правила', check: [],
