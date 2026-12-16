@@ -775,3 +775,4 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
 .qa-options { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .qa-opt.ok { color: var(--accent); font-weight: 600; }
 .qa-opt.ok::after { content: ' ✓'; }
+.qa-rule { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--accent); }

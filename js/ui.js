@@ -180,6 +180,8 @@ const outlineBlock = (outline) => `
  * Проверочные вопросы — по-английски, как на экзамене: ответ скрыт под
  * вопросом, чтобы сначала вспомнить, а потом свериться. У вопросов из
  * квизов курса под ответом лежат все варианты, верный помечен.
+ * rule связывает вопрос с общим правилом страницы: похожие вопросы
+ * решаются одной мыслью, и её видно сразу под объяснением.
  */
 const checkBlock = (items) => `
   <div class="qa">
@@ -190,6 +192,7 @@ const checkBlock = (items) => `
           <li class="qa-opt${i === x.correct ? ' ok' : ''}">${esc(o)}</li>`).join('')}
         </ol>` : ''}
         ${x.a ? `<div class="qa-answer">${esc(x.a)}</div>` : ''}
+        ${x.rule ? `<div class="qa-rule">Правило: ${esc(x.rule)}</div>` : ''}
       </details>`).join('')}
   </div>`;
 
@@ -251,7 +254,7 @@ export function topicBody(t, { learned = [], cards = false, topicId = '', done =
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
     ${t.curriculum?.length ? curriculumBlock(t, done) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
-    ${section('Главное', t.points?.length ? pointsBlock(t.points) : '')}
+    ${section(t.pointsTitle || 'Главное', t.points?.length ? pointsBlock(t.points) : '')}
     ${section('Термины', t.terms?.length ? termsBlock(t.terms, learned, cards, topicId) : '', String(t.terms?.length || ''))}
     ${section('Команды', t.commands?.length ? commandsBlock(t.commands) : '')}
     ${section('Код', t.code?.length ? codeBlock(t.code) : '')}

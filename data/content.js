@@ -70,6 +70,12 @@ export const SECTIONS = [
         subtitle: 'Дополнительные курсы вне основного плана',
         topics: ['cx-mcp-adv'],
       },
+      {
+        id: 'samples',
+        title: 'Примеры вопросов',
+        subtitle: 'Вопросы со скриншотов по доменам: верный вариант и почему',
+        topics: ['cx-q-d1', 'cx-q-d2', 'cx-q-d3', 'cx-q-d4', 'cx-q-d5'],
+      },
     ],
   },
 
@@ -8921,6 +8927,42 @@ def fetch_doc(doc_id: str) -> str:
       ],
         lessons: ['Course Quiz'] },
     ],
+  }),
+  /* ── Примеры вопросов: со скриншотов пробных тестов ─────── */
+  'cx-q-d1': stub('Agentic Architecture', 'Domain 1 · Agentic Architecture & Orchestration (27%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
+    domain: 'D1', pointsTitle: 'Общие правила', check: [],
+  }),
+  'cx-q-d2': stub('Tool Design & MCP', 'Domain 2 · Tool Design & MCP Integration (18%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
+    domain: 'D2', pointsTitle: 'Общие правила', check: [],
+  }),
+  'cx-q-d3': stub('Claude Code Config', 'Domain 3 · Claude Code Configuration & Workflows (20%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
+    domain: 'D3',
+    pointsTitle: 'Общие правила',
+    points: [
+      { t: 'Память складывается, а не заменяется', d: 'Все подходящие источники инструкций грузятся вместе: user и project CLAUDE.md, CLAUDE.md подпапок, правила из .claude/rules/. Ни один файл не «перекрывает» и не «выключает» другой целиком. При конфликте конкретной инструкции побеждает более специфичная, но остальное из общего файла остаётся в силе.' },
+      { t: 'paths: в правиле — это условие загрузки', d: 'Файл в .claude/rules/ с frontmatter paths: ["…"] подгружается, только когда Claude работает с подходящим файлом. Без paths правило грузится всегда, как CLAUDE.md. Корневой CLAUDE.md грузится всегда, независимо от того, какой файл правят.' },
+      { t: 'Claude Code не спрашивает, какое правило выбрать', d: 'Загрузка памяти автоматическая и детерминированная. Варианты «спросит пользователя в терминале» или «нужен явный @import, иначе отбросит» — ловушки: @import нужен, чтобы подтянуть внешний файл, а не чтобы не потерять корневой.' },
+    ],
+    check: [
+      {
+        q: 'A startup has a root CLAUDE.md defining their overarching Git commit message format (e.g., Conventional Commits). They also have a .claude/rules/db.md file with paths: ["prisma/schema.prisma"] defining strict database migration naming conventions. When a developer edits prisma/schema.prisma and asks Claude to commit the changes, how does the Claude Code agent handle the convention loading?',
+        options: [
+          'It merges the files but drops the Git commit rules because db.md does not contain an explicit @import "CLAUDE.md" directive.',
+          'It prompts the user in the terminal to select which rule file to prioritize for the current operation.',
+          'It loads both the root CLAUDE.md and the db.md rule file, combining the global commit conventions with the path-specific database conventions.',
+          'It only loads db.md because path-specific rules completely override and replace the root CLAUDE.md to save tokens.',
+        ],
+        correct: 2,
+        a: 'Корневой CLAUDE.md грузится всегда. db.md подгружается дополнительно, потому что правится файл из его paths. Значит, Claude знает и формат коммитов, и правила миграций. A — неверно: @import не нужен, чтобы корневой файл остался. B — Claude Code ничего не спрашивает, загрузка автоматическая. D — правило по путям не заменяет CLAUDE.md, а добавляется к нему.',
+        rule: 'Память складывается, а не заменяется',
+      },
+    ],
+  }),
+  'cx-q-d4': stub('Prompt Engineering', 'Domain 4 · Prompt Engineering & Structured Output (20%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
+    domain: 'D4', pointsTitle: 'Общие правила', check: [],
+  }),
+  'cx-q-d5': stub('Context Management', 'Domain 5 · Context Management & Reliability (15%). Вопросы на английском, ответ скрыт: сначала выбери сам.', {
+    domain: 'D5', pointsTitle: 'Общие правила', check: [],
   }),
 };
 
