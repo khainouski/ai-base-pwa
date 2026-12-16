@@ -180,6 +180,8 @@ const outlineBlock = (outline) => `
  * Проверочные вопросы — по-английски, как на экзамене: ответ скрыт под
  * вопросом, чтобы сначала вспомнить, а потом свериться. У вопросов из
  * квизов курса под ответом лежат все варианты, верный помечен.
+ * scenario — вводная перед вопросом, как в экзаменационных вопросах: стоит
+ * отдельным блоком, чтобы текст совпадал с оригиналом один в один.
  * rule связывает вопрос с общим правилом страницы: похожие вопросы
  * решаются одной мыслью, и её видно сразу под объяснением.
  */
@@ -187,7 +189,7 @@ const checkBlock = (items) => `
   <div class="qa">
     ${items.map((x) => `
       <details class="qa-item">
-        <summary>${esc(x.q)}</summary>
+        <summary>${x.scenario ? `<span class="qa-scenario"><span class="qa-scenario-label">Scenario</span>${esc(x.scenario)}</span><b class="qa-q">${esc(x.q)}</b>` : esc(x.q)}</summary>
         ${x.options ? `<ol class="qa-options">${x.options.map((o, i) => `
           <li class="qa-opt${i === x.correct ? ' ok' : ''}">${esc(o)}</li>`).join('')}
         </ol>` : ''}

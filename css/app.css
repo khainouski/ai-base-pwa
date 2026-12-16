@@ -775,4 +775,7 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
 .qa-options { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .qa-opt.ok { color: var(--accent); font-weight: 600; }
 .qa-opt.ok::after { content: ' ✓'; }
+.qa-scenario { display: block; margin: 6px 0 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--line); border-radius: 8px; line-height: 1.5; }
+.qa-scenario-label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.qa-q { display: block; line-height: 1.5; }
 .qa-rule { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--accent); }

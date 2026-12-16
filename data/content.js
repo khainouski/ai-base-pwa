@@ -8942,7 +8942,8 @@ def fetch_doc(doc_id: str) -> str:
     ],
     check: [
       {
-        q: 'A financial services company is building an agent that processes refund requests. The business rule is: refunds over $500 require manager approval before processing. A developer proposes encoding this rule in the system prompt: "Always ask for manager approval when the refund exceeds $500." What is the correct approach for enforcing the $500 refund approval threshold?',
+        scenario: 'A financial services company is building an agent that processes refund requests. The business rule is: refunds over $500 require manager approval before processing. A developer proposes encoding this rule in the system prompt: "Always ask for manager approval when the refund exceeds $500."',
+        q: 'What is the correct approach for enforcing the $500 refund approval threshold?',
         options: [
           'Encode it in the system prompt with strong wording like "You MUST always require manager approval for refunds over $500"',
           'Add the rule to CLAUDE.md so the agent reads it at the start of every session',
@@ -8954,7 +8955,8 @@ def fetch_doc(doc_id: str) -> str:
         rule: 'Жёсткое правило — кодом, а не промптом',
       },
       {
-        q: 'The agent achieves 55% first-contact resolution (target is 80%). It escalates straightforward cases (standard damage replacements) while attempting to autonomously handle complex policy exceptions. What is the most effective way to improve escalation calibration?',
+        scenario: 'The agent achieves 55% first-contact resolution (target is 80%). It escalates straightforward cases (standard damage replacements) while attempting to autonomously handle complex policy exceptions.',
+        q: 'What is the most effective way to improve escalation calibration?',
         options: [
           'Add explicit escalation criteria to your system prompt with few-shot examples demonstrating when to escalate versus resolve autonomously',
           'Deploy a separate pre-processing classifier model that categorizes each incoming case before routing it to the agent, training the classifier on historical data labeled with the correct escalation outcome for each case type.',
@@ -8966,7 +8968,8 @@ def fetch_doc(doc_id: str) -> str:
         rule: 'Плохое суждение лечат критериями и примерами в промпте',
       },
       {
-        q: "A manufacturing supply chain bot is attempting to reorder raw materials. The supplier's API returns a 503 Service Unavailable error after three retries. The bot must escalate the issue to a procurement manager whose dashboard only accepts structured data. Which architectural approach best handles this mid-process escalation?",
+        scenario: "A manufacturing supply chain bot is attempting to reorder raw materials. The supplier's API returns a 503 Service Unavailable error after three retries. The bot must escalate the issue to a procurement manager whose dashboard only accepts structured data.",
+        q: "Which architectural approach best handles this mid-process escalation?",
         options: [
           'Inject the raw HTTP 503 response headers into the chat context and instruct the LLM to explain the technical failure to the procurement manager in a new chat session.',
           "Programmatically convert the entire conversation history into a base64 encoded string and pass it to the manager's dashboard as a single text field.",
@@ -8988,7 +8991,8 @@ def fetch_doc(doc_id: str) -> str:
     ],
     check: [
       {
-        q: 'Your remove_team_member tool uses a dry_run: boolean parameter for previewing impacts before execution. Production monitoring shows the agent bypasses the preview step in 15% of cases by calling with dry_run=false directly. You need to ensure every removal is preceded by a preview that the user explicitly confirms. What is the most reliable approach?',
+        scenario: 'Your remove_team_member tool uses a dry_run: boolean parameter for previewing impacts before execution. Production monitoring shows the agent bypasses the preview step in 15% of cases by calling with dry_run=false directly. You need to ensure every removal is preceded by a preview that the user explicitly confirms.',
+        q: 'What is the most reliable approach?',
         options: [
           'Add server-side validation that permits dry_run=false only when a dry_run=true call with identical parameters occurred within the past 60 seconds.',
           'Annotate the tool as requiring confirmation and configure the orchestration layer to prompt the user for approval before forwarding any calls to annotated tools.',
@@ -9000,7 +9004,8 @@ def fetch_doc(doc_id: str) -> str:
         rule: 'Подтверждение опасного действия — токен, привязанный к preview',
       },
       {
-        q: "While testing a customer support agent, you notice that requests like 'check the status of order #1234' are routed to the get_customer tool approximately 40% of the time instead of the lookup_order tool. Both tools are defined and returning valid responses for their respective use cases. What should you check first when an agent consistently calls the wrong tool for a given request type?",
+        scenario: "While testing a customer support agent, you notice that requests like 'check the status of order #1234' are routed to the get_customer tool approximately 40% of the time instead of the lookup_order tool. Both tools are defined and returning valid responses for their respective use cases. What should you check first to address this misrouting problem?",
+        q: "What should you check first when an agent consistently calls the wrong tool for a given request type?",
         options: [
           'Reduce the total number of tools available to the agent by removing tools that are less frequently used to simplify the selection decision.',
           "Check the tool descriptions to ensure they clearly differentiate each tool's purpose, expected inputs, and the scenarios in which each should be used.",
@@ -9024,7 +9029,8 @@ def fetch_doc(doc_id: str) -> str:
     ],
     check: [
       {
-        q: 'A startup has a root CLAUDE.md defining their overarching Git commit message format (e.g., Conventional Commits). They also have a .claude/rules/db.md file with paths: ["prisma/schema.prisma"] defining strict database migration naming conventions. When a developer edits prisma/schema.prisma and asks Claude to commit the changes, how does the Claude Code agent handle the convention loading?',
+        scenario: 'A startup has a root CLAUDE.md defining their overarching Git commit message format (e.g., Conventional Commits). They also have a .claude/rules/db.md file with paths: ["prisma/schema.prisma"] defining strict database migration naming conventions.',
+        q: 'When a developer edits prisma/schema.prisma and asks Claude to commit the changes, how does the Claude Code agent handle the convention loading?',
         options: [
           'It merges the files but drops the Git commit rules because db.md does not contain an explicit @import "CLAUDE.md" directive.',
           'It prompts the user in the terminal to select which rule file to prioritize for the current operation.',
@@ -9036,7 +9042,8 @@ def fetch_doc(doc_id: str) -> str:
         rule: 'Память складывается, а не заменяется',
       },
       {
-        q: 'A development team currently maintains 15 identical CLAUDE.md files distributed across 15 different feature directories just to enforce the exact same state management conventions. They want to consolidate this to reduce maintenance overhead while ensuring the rules only load when editing files within those specific feature directories. What is the architectural best practice?',
+        scenario: 'A development team currently maintains 15 identical CLAUDE.md files distributed across 15 different feature directories just to enforce the exact same state management conventions. They want to consolidate this to reduce maintenance overhead while ensuring the rules only load when editing files within those specific feature directories.',
+        q: 'What is the architectural best practice?',
         options: [
           'Keep one CLAUDE.md in the root directory and use symlinks in the 15 feature directories pointing to the root file.',
           'Delete the 15 CLAUDE.md files and create a single .claude/rules/state.md file using a YAML frontmatter paths array containing the glob patterns for all 15 feature directories.',
@@ -9058,7 +9065,8 @@ def fetch_doc(doc_id: str) -> str:
     ],
     check: [
       {
-        q: 'A team deploys an AI agent that generates marketing copy. They hardcoded their brand guidelines into the system prompt at deployment time. After three months, they observe that outputs are more generic, brand voice is inconsistent, and the agent ignores recently updated brand terminology. The system prompt and tools have not changed since deployment. What is the most likely root cause of the quality degradation, and what is the correct architectural fix?',
+        scenario: 'A team deploys an AI agent that generates marketing copy. They hardcoded their brand guidelines into the system prompt at deployment time. After three months, they observe that outputs are more generic, brand voice is inconsistent, and the agent ignores recently updated brand terminology. The system prompt and tools have not changed since deployment.',
+        q: 'What is the most likely root cause of the quality degradation, and what is the correct architectural fix?',
         options: [
           "The team's internal bar for marketing copy quality has risen over three months while the agent's outputs remain at the same level, creating a perceived degradation that is actually a shift in human standards; the fix is to run A/B tests comparing current output against archived samples from the launch month to verify whether quality has genuinely changed.",
           "The underlying Claude model version has undergone silent weight updates over the past three months, causing the model's interpretation of brand voice instructions to drift away from the original deployment baseline; the fix is to pin the API call to the original model snapshot version.",
@@ -9070,7 +9078,8 @@ def fetch_doc(doc_id: str) -> str:
         rule: 'Изменчивые знания не хардкодят в системный промпт',
       },
       {
-        q: 'The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (≥85%) also contain errors—cases where the model finds plausible-but-incorrect values. Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. What approach is most effective?',
+        scenario: 'The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (≥85%) also contain errors—cases where the model finds plausible-but-incorrect values. Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time.',
+        q: 'What approach is most effective?',
         options: [
           'Implement heuristic rules that flag documents containing comparison tables or appendices for review regardless of confidence score.',
           'Add a verification pass that re-extracts from each high-confidence document, flagging cases where the two extraction attempts produce different results.',
@@ -9091,7 +9100,8 @@ def fetch_doc(doc_id: str) -> str:
     ],
     check: [
       {
-        q: "An AI database administrator agent helps users debug slow SQL queries using an execute_explain_plan tool. The tool returns the full execution plan, which consists of thousands of lines of JSON detailing every node's cost, rows, and memory usage. When a user asks the agent to compare three different query variations, the agent forgets the user's original performance goal by the third tool call. The context window becomes flooded with execution plan data, even though only the Total_Cost and Execution_Time fields are relevant for the comparison. How should the architect optimize this interaction?",
+        scenario: "An AI database administrator agent helps users debug slow SQL queries using an execute_explain_plan tool. The tool returns the full execution plan, which consists of thousands of lines of JSON detailing every node's cost, rows, and memory usage. When a user asks the agent to compare three different query variations, the agent forgets the user's original performance goal by the third tool call. The context window becomes flooded with execution plan data, even though only the Total_Cost and Execution_Time fields are relevant for the comparison.",
+        q: "How should the architect optimize this interaction?",
         options: [
           "Switch the execute_explain_plan tool's output serialization from JSON to YAML, since YAML's human-readable whitespace-based syntax avoids many JSON structural tokens and meaningfully reduces the total token count per plan.",
           'Implement a wrapper around the execute_explain_plan tool that trims the verbose JSON output to only return the Total_Cost and Execution_Time fields before the result accumulates in the context.',
