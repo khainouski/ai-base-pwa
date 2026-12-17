@@ -9127,6 +9127,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "«ALL», «must», «never», «most reliable» в требовании безопасности — нужна проверка вне модели: PreToolUse hook, который блокирует опасный вызов. Промпт, few-shot, chain-of-thought и разбиение контекста — вероятность, не гарантия.",
       },
+      {
+        scenario: "An architect is designing an agent for a pharmaceutical company to perform regulatory compliance audits on manufacturing logs. The audit must strictly follow a 15-step FDA guideline (e.g., verify ingredients, check temperature logs, validate signatures). The initial prototype used dynamic adaptive decomposition, but the agent occasionally skipped mandatory steps if it deemed them 'irrelevant' based on early findings, causing audit failures.",
+        q: "Which architectural change is required?",
+        options: [
+          "Add a cross-file integration pass at the end of the dynamic decomposition to catch any skipped steps.",
+          "Switch to a fixed sequential pipeline (prompt chaining) to ensure the predictable, multi-aspect review executes every step reliably.",
+          "Use a map-reduce pattern to execute the dynamic decomposition across multiple agents simultaneously.",
+          "Implement an adaptive investigation plan that generates new subtasks only when anomalies are found.",
+        ],
+        correct: 1,
+        a: "Шаги заранее известны (15 пунктов FDA) и обязательны все до одного. Проблема ровно в том, что агент сам решал, какие шаги нужны, — и выбрасывал «лишние». Значит, ему нельзя давать это решать: фиксированная цепочка (prompt chaining) прогоняет все 15 шагов по порядку, каждый раз, без исключений.",
+        not: [
+          "Заплатка поверх неверного подхода: агент по-прежнему пропускает шаги, а финальный проход пытается это поймать — и тоже может что-то упустить.",
+          null,
+          "Map-reduce распараллеливает работу, но решение «какие шаги делать» остаётся динамическим — пропуски останутся.",
+          "Это ещё более адаптивно: подзадачи появляются только при аномалиях. Ровно то, что и сломалось, — агент решает, что «не нужно».",
+        ],
+        rule: "Шаги известны заранее и обязательны все (регламент, чек-лист, аудит) — фиксированная цепочка (prompt chaining). Шаги заранее неизвестны, зависят от находок (исследование, отладка) — динамическая адаптивная декомпозиция.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
