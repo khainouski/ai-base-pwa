@@ -9317,6 +9317,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Частичный сбой subagent — координатор оценивает, хватает ли того, что есть; если нет — перезапускает только упавшую часть на недостающий объём. Не выбрасывать готовое, не скрывать сбой, не звать человека по каждой ошибке.",
       },
+      {
+        scenario: "Your coordinator agent delegates research tasks to three subagents: web search, document analysis, and synthesis. After running on the topic \"impact of AI on creative industries,\" you observe that each subagent completes successfully individually, but the final report covers only visual arts — completely missing music, writing, and film production.",
+        q: "What is the most likely root cause?",
+        options: [
+          "The web search agent's queries are not comprehensive enough and need to be expanded to cover more creative industry sectors.",
+          "The document analysis agent is filtering out sources related to non-visual creative industries due to overly restrictive relevance criteria.",
+          "The coordinator agent's task decomposition is too narrow, resulting in subagent assignments that don't cover all relevant domains of the topic.",
+          "The synthesis agent lacks instructions for identifying coverage gaps in the findings it receives from other agents.",
+        ],
+        correct: 2,
+        a: "Ключ: «each subagent completes successfully individually». Каждый честно сделал то, что ему поручили, — значит, поручили не то. Отчёт без музыки, литературы и кино получается, когда координатор при разбиении темы выдал задачи только про визуальное искусство. Все subagents дальше работают в этих рамках, и пробел никто не замечает.",
+        not: [
+          "Web search ищет то, что ему поручил координатор. Узкие запросы — следствие узкого задания, а не первопричина.",
+          "Нет признаков, что анализ что-то отфильтровал: subagents отработали успешно. Если бы источники про музыку были найдены и выброшены — это была бы ошибка анализа, но в условии ничего такого нет.",
+          null,
+          "Синтезатор может заметить пробелы, но не может их закрыть: материала про музыку и кино ему просто не принесли. Это лечит симптом, а не причину.",
+        ],
+        rule: "Каждый subagent отработал успешно, а итог неполный или фрагментированный — корень в декомпозиции координатора: задачи нарезаны узко и не покрывают тему. Сначала смотри на того, кто делил работу.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
