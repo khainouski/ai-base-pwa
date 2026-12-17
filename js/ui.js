@@ -242,7 +242,7 @@ const patternsBlock = (items) => `
   </div>`;
 
 /**
- * Выжимка: связный текст без таблиц. Блок — { h, p?, ul?, ol?, after? }:
+ * Выжимка: связный текст без таблиц. Блок — { h, p?, ul?, ol?, code?, after? }:
  * абзац → список → абзац в конце. Абзацы делятся пустой строкой.
  */
 const digestBlock = (blocks) => blocks.map((b) => {
@@ -251,10 +251,10 @@ const digestBlock = (blocks) => blocks.map((b) => {
   return `
   <section class="digest">
     <h2>${esc(b.h)}</h2>
-    ${b.p && !b.ol ? paras(b.p) : ''}
+    ${b.p ? paras(b.p) : ''}
     ${b.ol ? list('ol', b.ol) : ''}
-    ${b.p && b.ol ? paras(b.p) : ''}
     ${b.ul ? list('ul', b.ul) : ''}
+    ${b.code ? `<div class="code"><pre><code>${esc(b.code)}</code></pre></div>` : ''}
     ${b.after ? paras(b.after) : ''}
   </section>`;
 }).join('');
