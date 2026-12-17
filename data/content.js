@@ -9621,6 +9621,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Шаг нельзя делать раньше другого и нужен «ноль» нарушений — убери tool из списка доступных, пока условие не выполнено (или блокируй вызов в коде). Модель не вызовет то, чего нет. Промпт, самопроверка и вежливые предупреждения — не гарантия.",
       },
+      {
+        scenario: "An agentic workflow involves Claude exploring a database schema via tool use to write complex SQL business logic. Halfway through the session, the underlying database schema is significantly altered.",
+        q: "How should the architect handle the session state to ensure the highest accuracy for the remaining task?",
+        options: [
+          "Use --fork-session from the point before the SQL queries were executed to maintain the original context without the stale data.",
+          "Use --resume to continue the previous session so Claude remembers the business logic, as the tool results will automatically update.",
+          "Start a new session providing a structured summary of the business goals and the new schema, because the prior tool results are now stale and misleading.",
+          "Resume the session and instruct Claude to run a full database re-exploration script to overwrite its previous context.",
+        ],
+        correct: 2,
+        a: "Схема сильно изменилась — значит, все прошлые результаты tools в контексте (описания таблиц, колонок) теперь устарели и вводят в заблуждение. Самое точное: начать новую сессию и дать в неё короткую структурированную выжимку — бизнес-цели (их терять нельзя) и новую схему. Ценное сохранили, устаревшее выбросили.",
+        not: [
+          "Fork копирует историю до точки развилки — а там уже были результаты исследования старой схемы. Устаревшие данные остаются в контексте.",
+          "Результаты tools в истории сами не обновляются: это записанный текст. После --resume Claude продолжит опираться на старую схему.",
+          null,
+          "Новые результаты добавятся, но старые из контекста не исчезнут — «перезаписать» контекст нельзя. Модель будет видеть две противоречащие схемы.",
+        ],
+        rule: "Данные, которые агент уже прочитал, сильно изменились — не --resume и не --fork-session, а новая сессия с выжимкой (цели + актуальное состояние). Результаты tools в истории не обновляются сами и не «перезаписываются» новыми.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
