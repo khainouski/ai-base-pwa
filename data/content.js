@@ -9165,6 +9165,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Запретить или задержать действие до одобрения — PreToolUse (до выполнения). PostToolUse (после выполнения) — для обработки результата: нормализовать, обрезать, проверить ответ. Temperature 0 и fine-tuning не дают гарантии.",
       },
+      {
+        scenario: "The web search agent has gathered several relevant sources for a research topic. The document analysis agent now needs to examine these sources.",
+        q: "How does information typically flow between these two specialized subagents?",
+        options: [
+          "The coordinator agent receives the web search agent's output and includes relevant findings in the prompt when invoking the document analysis agent.",
+          "Both agents access a shared memory store where the web search agent writes findings and the document analysis agent reads them.",
+          "The agents communicate through an event-driven message queue, with the document analysis agent subscribing to web search completion events.",
+          "The web search agent directly invokes the document analysis agent, passing the discovered sources as parameters.",
+        ],
+        correct: 0,
+        a: "Схема hub-and-spoke: в центре координатор, subagents общаются только с ним. Web search agent возвращает результат координатору, тот отбирает нужное и кладёт в промпт при вызове document analysis agent. Так координатор видит весь процесс, контролирует, что передаётся, и может обработать ошибки.",
+        not: [
+          null,
+          "Общей памяти между subagents в этой схеме нет: у каждого свой изолированный контекст. Так звучит правдоподобная, но неверная архитектура.",
+          "Очередь событий — другой архитектурный стиль. В agent-системах Claude subagents не подписываются друг на друга.",
+          "Subagents не вызывают друг друга напрямую: вся связь идёт через координатора, иначе он теряет контроль над процессом.",
+        ],
+        rule: "Subagents не общаются напрямую и не имеют общей памяти. Данные от одного к другому передаёт координатор — явно, в промпте следующего вызова (hub-and-spoke).",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
