@@ -9146,6 +9146,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Шаги известны заранее и обязательны все (регламент, чек-лист, аудит) — фиксированная цепочка (prompt chaining). Шаги заранее неизвестны, зависят от находок (исследование, отладка) — динамическая адаптивная декомпозиция.",
       },
+      {
+        scenario: "A retail banking agent processes customer fee reversals using a reverse_fee tool. Business rules dictate that any reversal exceeding $500 requires human manager approval. The current implementation relies on a system prompt instruction to enforce this rule, but the agent recently processed a $600 reversal autonomously.",
+        q: "How should you redesign the architecture to strictly enforce this compliance rule?",
+        options: [
+          "Implement a PreToolUse hook on the reverse_fee tool that inspects the amount argument, blocks the execution if it exceeds 500, and returns a system message triggering the human escalation workflow.",
+          "Decrease the model's temperature to 0.0 to ensure deterministic adherence to the system prompt instructions regarding the $500 limit.",
+          "Implement a PostToolUse hook that checks the API response for the reversed amount and immediately calls a revert_transaction tool if it exceeds $500.",
+          "Fine-tune the model on a dataset of 10,000 fee reversals scenarios where amounts over $500 are explicitly routed to human managers.",
+        ],
+        correct: 0,
+        a: "Промпт уже не сработал — нужен код вне модели. PreToolUse hook срабатывает ДО выполнения tool: смотрит аргумент amount, при сумме больше 500 не даёт reverse_fee выполниться и запускает эскалацию менеджеру. Деньги не уходят вообще, а модель получает понятное сообщение, что делать дальше.",
+        not: [
+          null,
+          "Temperature 0 делает ответы менее случайными, но не заставляет модель соблюдать правило. Она может стабильно ошибаться так же.",
+          "PostToolUse срабатывает ПОСЛЕ выполнения: деньги уже ушли, а потом их пытаются вернуть. Откат может не сработать, и это нарушение правила «approval before».",
+          "Fine-tuning дорогой и всё равно вероятностный: модель станет ошибаться реже, но не никогда.",
+        ],
+        rule: "Запретить или задержать действие до одобрения — PreToolUse (до выполнения). PostToolUse (после выполнения) — для обработки результата: нормализовать, обрезать, проверить ответ. Temperature 0 и fine-tuning не дают гарантии.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
