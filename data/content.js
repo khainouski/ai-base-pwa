@@ -9051,6 +9051,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Subagent не наследует контекст координатора. Всё, что ему нужно (история, факты, цель), координатор явно передаёт в промпте при вызове.",
       },
+      {
+        scenario: "Your agent handles product replacements. The correct workflow requires verifying warranty eligibility using check_warranty before generating a shipping label with create_replacement_order.\n\nIn production, you observe that the agent occasionally creates replacement orders for products that are no longer under warranty, even though the system prompt clearly defines the correct sequence.",
+        q: "What is the most effective way to ensure correct workflow execution?",
+        options: [
+          "Require the agent to confirm eligibility in its response before calling the replacement tool",
+          "Update the system prompt to emphasize that warranty checks must always occur before replacement",
+          "Add a prerequisite that blocks create_replacement_order unless check_warranty has confirmed eligibility",
+          "Add examples showing the correct sequence of warranty verification followed by replacement",
+        ],
+        correct: 2,
+        a: "Порядок уже прописан в промпте — и агент всё равно его иногда нарушает. Значит, ещё больше текста не поможет: нужна гарантия. Программное предусловие не даёт выполнить create_replacement_order, пока check_warranty не вернул «гарантия есть». Пропустить шаг или ошибиться модель уже не может.",
+        not: [
+          "Агент «подтвердит» гарантию словами, но это не проверка: он может написать «гарантия есть», не вызвав check_warranty, или неверно понять его ответ.",
+          "Промпт уже «clearly defines» порядок — и не работает. Усилить формулировку — та же вероятность, а не гарантия.",
+          null,
+          "Примеры — тоже промпт: ошибок станет меньше, но «occasionally» останется.",
+        ],
+        rule: "Обязательный порядок шагов (сначала проверка, потом действие) — программное предусловие, которое блокирует tool. Если в условии сказано «промпт уже это описывает, но агент иногда нарушает» — ответ всегда код, а не ещё промпт.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {

@@ -780,7 +780,7 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
 .quiz { display: grid; gap: 14px; }
 .quiz-item { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .quiz-num { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.quiz-scenario { margin: 8px 0 0; line-height: 1.55; }
+.quiz-scenario { margin: 8px 0 0; line-height: 1.55; white-space: pre-line; }
 .quiz-q { margin: 10px 0 12px; font-weight: 600; line-height: 1.5; }
 .quiz-opts { display: grid; gap: 8px; }
 .quiz-opt {
