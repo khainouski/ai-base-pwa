@@ -9659,6 +9659,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Агент на позднем шаге находит пробел, а конвейер идёт только вперёд — нужен итеративный цикл: subagent явно сообщает пробелы координатору → точечный поиск → повторный анализ → пока не достаточно. Ищи вариант, где цикл замкнут полностью и есть условие выхода.",
       },
+      {
+        scenario: "A network security agent uses an update_firewall tool that accepts allow_ip and block_ip arrays. Security policy dictates that an IP address cannot exist in both arrays simultaneously, and the 0.0.0.0/0 CIDR can only be added if an override_admin flag is set to true. The model occasionally violates these complex cross-argument rules.",
+        q: "How can you guarantee 100% compliance with this policy?",
+        options: [
+          "Modify the backend firewall API to silently drop invalid IP addresses so the model's mistakes do not affect the production network.",
+          "Implement a PreToolUse hook that evaluates the arguments against the security policy matrix, blocking the call and returning a specific validation error to the model if the rules are violated.",
+          "Implement a PostToolUse hook that audits the firewall rules after the tool executes and alerts a human administrator if a violation occurred.",
+          "Add a negative constraint to the system prompt explicitly forbidding the model from putting the same IP in both lists or using 0.0.0.0/0 without the override flag.",
+        ],
+        correct: 1,
+        a: "«100% compliance» — значит, проверка в коде до выполнения. PreToolUse hook смотрит на аргументы вызова, проверяет правила (одинаковый IP в обоих списках, 0.0.0.0/0 без флага) и блокирует нарушение — до того, как оно попадёт в firewall. А конкретная ошибка возвращается модели, чтобы она поняла, что не так, и исправила вызов сама.",
+        not: [
+          "Молча выбрасывать адреса — модель не узнает о своей ошибке и будет думать, что правила применены. Плюс часть нужных изменений тихо пропадёт.",
+          null,
+          "PostToolUse срабатывает ПОСЛЕ выполнения — опасное правило уже в боевом firewall. Это обнаружение, а не предотвращение.",
+          "Промпт — вероятность, а не 100%. В условии прямо сказано, что модель иногда нарушает правила.",
+        ],
+        rule: "Нужна 100% гарантия по аргументам вызова — PreToolUse hook проверяет аргументы кодом, блокирует нарушение и возвращает модели понятную ошибку, чтобы она исправилась. Не промпт, не аудит после, не молчаливое отбрасывание.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
