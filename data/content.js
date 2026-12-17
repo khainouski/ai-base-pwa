@@ -9412,6 +9412,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Модель вызывает независимые tools по одному — включи parallel tool use инструкцией в системном промпте (все независимые вызовы в одном ответе). Промпт подходит, когда речь об эффективности, а не о соблюдении жёсткого правила.",
       },
+      {
+        scenario: "A financial agent is comparing two stocks. Claude returns a stop_reason of tool_use and includes two separate get_stock_price tool use blocks in the content array. The developer's loop extracts the first tool use, executes it, and sends back a single tool_result. Claude repeatedly asks for the second stock's price in subsequent turns.",
+        q: "How should the loop be redesigned?",
+        options: [
+          "The loop must iterate through all tool_use blocks, execute them, and append a single user message containing multiple tool_result blocks matching each tool_use_id.",
+          "The loop must execute all tool_use blocks and append multiple user messages to the history, creating one distinct message for each tool_result.",
+          "The developer should set the tool_choice parameter to disable_parallel to prevent Claude from returning multiple tool use blocks in a single response.",
+          "The loop should execute the first tool, send the result, and wait for Claude to request the second tool in the next turn to maintain sequential processing.",
+        ],
+        correct: 0,
+        a: "Claude попросил две цены сразу — это parallel tool use. Цикл обязан выполнить все блоки tool_use из content и вернуть все результаты в ОДНОМ user-сообщении: по одному tool_result на каждый tool_use, связанные через tool_use_id. Сейчас цикл берёт только первый блок — второй запрос остаётся без ответа, и Claude просит его снова.",
+        not: [
+          null,
+          "Результаты нельзя разбивать на несколько user-сообщений подряд: все tool_result на один ответ Claude идут одним сообщением. Иначе API вернёт ошибку или Claude перестанет вызывать tools параллельно.",
+          "Параметра tool_choice: disable_parallel нет. Есть disable_parallel_tool_use — но отключать параллельность значит лечить ошибку цикла, ухудшая агента: станет больше ходов.",
+          "Это ровно текущее поведение, которое и сломано: лишние ходы, и Claude снова запрашивает то, на что не получил ответа.",
+        ],
+        rule: "Claude вернул несколько tool_use — выполни все и верни все tool_result в ОДНОМ user-сообщении, каждый со своим tool_use_id. Не только первый, не по одному сообщению на результат.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
