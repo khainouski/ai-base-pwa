@@ -9108,6 +9108,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Части сделаны хорошо, а целое разваливается (фрагментарно, нет общей стратегии) — виновата декомпозиция координатора: слишком мелко нарезал. Плохо сделаны сами части — смотри на subagents.",
       },
+      {
+        scenario: "During testing, you observe that the agent occasionally executes state-modifying bash commands without requesting approval, particularly in conversations with long context. Your requirement is that ALL potentially destructive commands (service restarts, file deletions, configuration changes) must receive human approval before execution.",
+        q: "What's the most reliable way to enforce this requirement?",
+        options: [
+          "Add detailed instructions in the system prompt requiring the agent to call request_approval() before destructive commands, along with few-shot examples demonstrating the correct workflow.",
+          "Configure the agent to perform chain-of-thought reasoning before each bash command, including an explicit safety analysis step to determine whether the command requires approval.",
+          "Decompose tasks into smaller independent requests with separate conversation contexts to prevent context length from affecting the agent's adherence to safety rules.",
+          "Implement a PreToolUse hook that inspects bash commands, matches against patterns for destructive operations, and blocks execution until human approval is received.",
+        ],
+        correct: 3,
+        a: "Ключевые слова: «ALL» и «most reliable». Требование без исключений — значит, нужна гарантия, а не просьба. PreToolUse hook срабатывает перед каждым вызовом tool, в коде, вне модели: смотрит команду, узнаёт опасную по шаблону и не пускает её дальше, пока человек не одобрит. Длина контекста и «забывчивость» модели на hook не влияют.",
+        not: [
+          "Это промпт — а агент уже нарушает правила на длинном контексте. Few-shot сделает нарушения реже, но не исключит, а требуется «ALL».",
+          "Chain-of-thought — тоже решение самой модели: на длинном контексте она так же может «решить», что одобрение не нужно.",
+          "Атакует симптом (длинный контекст), а не причину. Даже в коротком контексте модель иногда ошибается — гарантии нет, и это сильно усложняет систему.",
+          null,
+        ],
+        rule: "«ALL», «must», «never», «most reliable» в требовании безопасности — нужна проверка вне модели: PreToolUse hook, который блокирует опасный вызов. Промпт, few-shot, chain-of-thought и разбиение контекста — вероятность, не гарантия.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
