@@ -9431,6 +9431,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Claude вернул несколько tool_use — выполни все и верни все tool_result в ОДНОМ user-сообщении, каждый со своим tool_use_id. Не только первый, не по одному сообщению на результат.",
       },
+      {
+        scenario: "A developer is building a system using Claude Code where a main agent needs to spawn a subagent to handle a specific research task. The developer writes code to invoke the Task tool but the subagent fails to spawn, returning an error that the tool is not available.",
+        q: "What is the most likely cause of the Task tool failing to spawn a subagent?",
+        options: [
+          "The Task tool can only be used in headless mode with the -p flag",
+          "The allowedTools configuration does not include \"Task\" — the Task tool must be explicitly listed in allowedTools to be available",
+          "The Task tool requires a shared memory space to be initialised before it can spawn subagents",
+          "The system prompt must contain the word \"subagent\" for the Task tool to activate",
+        ],
+        correct: 1,
+        a: "Ошибка «tool is not available» прямо говорит: агенту не разрешён этот tool. Агент может вызывать только инструменты из allowedTools. Чтобы координатор мог запускать subagents, в его allowedTools должен быть \"Task\" — без этого Task tool для него просто не существует.",
+        not: [
+          "Task tool работает и в интерактивном режиме, и в headless (-p). Режим запуска тут ни при чём.",
+          null,
+          "Никакой «общей памяти» для subagents нет — у каждого изолированный контекст. Выдуманное требование.",
+          "Ключевые слова в промпте не включают инструменты. Доступность tool задаёт конфигурация, а не текст промпта.",
+        ],
+        rule: "Агент может вызывать только tools из allowedTools. Координатор, который запускает subagents, должен иметь \"Task\" в allowedTools. Ошибка «tool is not available» — первым делом смотри allowedTools.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
