@@ -67,6 +67,12 @@ export const SECTIONS = [
         topics: ['cx-ai-fluency', 'cx-claude-101', 'cx-api', 'cx-vertex', 'cx-mcp', 'cx-cc-101', 'cx-cc-action'],
       },
       {
+        id: 'guide',
+        title: 'Exam Guide',
+        subtitle: 'Пять доменов и их подразделы',
+        topics: ['cx-g-d1', 'cx-g-d2', 'cx-g-d3', 'cx-g-d4', 'cx-g-d5'],
+      },
+      {
         id: 'samples',
         title: 'Sample Questions',
         subtitle: 'Вопросы со скриншотов по доменам: верный вариант и почему',
@@ -5377,6 +5383,264 @@ def fetch_doc(doc_id: str) -> str:
       { t: 'Как читать пометки у пунктов', d: 'После тире — курс и урок конспекта, где тема разобрана. «Не из курса» — в самом курсе темы нет, она добавлена в конспект по Exam Guide.' },
     ],
   },
+  'cx-g-d1': {
+    title: '01 Agentic Architecture & Orchestration',
+    intro: 'Domain 1 в Exam Guide: 7 подразделов.',
+    domain: 'D1',
+    children: ['cx-g-1-1', 'cx-g-1-2', 'cx-g-1-3', 'cx-g-1-4', 'cx-g-1-5', 'cx-g-1-6', 'cx-g-1-7'],
+  },
+  'cx-g-d2': {
+    title: '02 Tool Design & MCP Integration',
+    intro: 'Domain 2 в Exam Guide: 5 подразделов.',
+    domain: 'D2',
+    children: ['cx-g-2-1', 'cx-g-2-2', 'cx-g-2-3', 'cx-g-2-4', 'cx-g-2-5'],
+  },
+  'cx-g-d3': {
+    title: '03 Claude Code Configuration & Workflows',
+    intro: 'Domain 3 в Exam Guide: 6 подразделов.',
+    domain: 'D3',
+    children: ['cx-g-3-1', 'cx-g-3-2', 'cx-g-3-3', 'cx-g-3-4', 'cx-g-3-5', 'cx-g-3-6'],
+  },
+  'cx-g-d4': {
+    title: '04 Prompt Engineering & Structured Output',
+    intro: 'Domain 4 в Exam Guide: 6 подразделов.',
+    domain: 'D4',
+    children: ['cx-g-4-1', 'cx-g-4-2', 'cx-g-4-3', 'cx-g-4-4', 'cx-g-4-5', 'cx-g-4-6'],
+  },
+  'cx-g-d5': {
+    title: '05 Context Management & Reliability',
+    intro: 'Domain 5 в Exam Guide: 6 подразделов.',
+    domain: 'D5',
+    children: ['cx-g-5-1', 'cx-g-5-2', 'cx-g-5-3', 'cx-g-5-4', 'cx-g-5-5', 'cx-g-5-6'],
+  },
+  'cx-g-1-1': {
+    title: '1.1 Agentic Loops',
+    intro: 'Exam Guide, пункт 1.1.',
+    domain: 'D1',
+    source: 'Exam Guide · курс Claude Certified Architect, урок Agentic Loops',
+    points: [
+      { t: 'Claude tool сам не запускает', d: 'Когда Claude нужен tool, он в ответе просит вызов. Функцию выполняет ваш код и возвращает результат. Агент — это Claude, его tools и код, который продолжает этот обмен.' },
+      { t: 'Agentic loop — детерминированный control flow в коде', d: 'Это не приём с промптом, не retry и не ход чатбота. Пока Claude не закончил, код шлёт запрос, выполняет запрошенные tools и отправляет результаты обратно. Остальные уроки Domain 1 (orchestration, subagents, hooks, sessions) стоят на этом цикле.' },
+      { t: 'Цикл из 4 шагов', d: '1. Отправить запрос в Messages API с историей: system prompt, прошлые сообщения, tool results с прошлой итерации.\n2. Проверить stop_reason в ответе.\n3. "tool_use" — выполнить tools, добавить результаты в историю новым сообщением и отправить снова.\n4. "end_turn" — Claude закончил, показать финальный ответ.' },
+      { t: 'Шаг 3 ломают чаще всего', d: 'Если не добавить tool results в историю, модель не увидит, что вернул tool, и ей не от чего отталкиваться на следующей итерации.' },
+      { t: 'stop_reason — единственный надёжный сигнал', d: 'Он детерминирован и однозначен. Основным условием остановки нельзя делать ни разбор текста, ни проверку содержимого ответа, ни лимит итераций.' },
+      { t: 'Model-driven решения', d: 'Claude сам читает контекст и выбирает tool — это гибко, он справляется со случаями, которых разработчик не предусмотрел. Противоположность — жёсткое дерево решений или фиксированная последовательность tools.' },
+      { t: 'Исключение: нужна гарантия соблюдения', d: 'Финансовые операции, проверки безопасности, регуляторные требования обеспечивает код принудительно, а не модель. Это пункт 1.4.', ref: '1.4' },
+      { t: 'Анти-паттерн 1: разбор текста', d: 'Искать в ответе «готово» или «task complete» нельзя: «закончил анализ первого файла» может значить «иду дальше». Эту неоднозначность и снимает stop_reason.' },
+      { t: 'Анти-паттерн 2: лимит итераций как основной стоп', d: 'Лимит 10, а задаче нужно 12 — работа обрезана. Задаче хватило 3 — лишние итерации. Лимит допустим только как защита от runaway-агента, не как основной механизм.' },
+      { t: 'Анти-паттерн 3: текст как признак конца', d: 'Проверка content[0].type == "text" ломается, потому что Claude может вернуть текст вместе с tool_use: «сейчас найду заказ» и вызов tool.' },
+      { t: 'Пример бага: преждевременная остановка', d: 'Код смотрит на content[0].type, видит текст «Let me look up your order» перед блоком tool_use, считает работу законченной и возвращает неполный ответ. Фикс: продолжать на "tool_use", завершать на "end_turn".' },
+      { t: 'Не из гайда: другие значения stop_reason (на 6 октября 2026)', d: 'Экзамен проверяет только tool_use и end_turn, но API возвращает ещё pause_turn (продолжить долгий ход со server-tool), max_tokens, stop_sequence, refusal (Claude отказался; это обычный HTTP 200, не ошибка) и model_context_window_exceeded (обрабатывать как max_tokens). Любое значение кроме end_turn — «не закончено, выясни почему», а не автоматически tool_use.', off: true },
+    ],
+    check: [
+      { q: 'Агент иногда останавливается посреди сложной задачи: код проверяет, что content[0].type == "text". Как исправить?', a: 'Проверять stop_reason: продолжать на "tool_use", завершать на "end_turn". Claude может вернуть текст вместе с блоком tool_use, поэтому текст в ответе не значит, что агент закончил.' },
+      { q: 'Лимит итераций как фикс преждевременной остановки — подходит?', a: 'Нет. Лимит лечит бесконечные циклы, а не ранний выход. Основной сигнал — stop_reason, а лимит остаётся только страховкой от runaway-агента.' },
+      { q: 'Зачем добавлять результаты tools в историю и можно ли заменить её summary ради экономии токенов?', a: 'Нельзя: Messages API по умолчанию не хранит память хода, и без результата модели нечего анализировать. Историю шлют целиком, а экономят, сокращая то, что возвращает сам tool.' },
+      { q: 'Когда выбор tool нельзя оставлять модели?', a: 'Когда нужна детерминированная гарантия соблюдения: финансовые операции, проверки безопасности, регуляторные требования. Там принудительную проверку делает код (пункт 1.4).' },
+    ],
+
+  },
+  'cx-g-1-2': {
+    title: '1.2 Multi-Agent Orchestration',
+    intro: 'Exam Guide, пункт 1.2.',
+    domain: 'D1',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-1-3': {
+    title: '1.3 Subagent Invocation and Context Passing',
+    intro: 'Exam Guide, пункт 1.3.',
+    domain: 'D1',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-1-4': {
+    title: '1.4 Workflow Enforcement and Handoff',
+    intro: 'Exam Guide, пункт 1.4.',
+    domain: 'D1',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-1-5': {
+    title: '1.5 Agent SDK Hooks',
+    intro: 'Exam Guide, пункт 1.5.',
+    domain: 'D1',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-1-6': {
+    title: '1.6 Task Decomposition Strategies',
+    intro: 'Exam Guide, пункт 1.6.',
+    domain: 'D1',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-1-7': {
+    title: '1.7 Session State and Resumption',
+    intro: 'Exam Guide, пункт 1.7.',
+    domain: 'D1',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-1-1': {
+    title: '1.1 Agentic Loops',
+    intro: 'Exam Guide, пункт 1.1.',
+    domain: 'D1',
+    source: 'Exam Guide · курс Claude Certified Architect, урок Agentic Loops',
+    points: [
+      { t: 'Claude tool сам не запускает', d: 'Когда Claude нужен tool, он в ответе просит вызов. Функцию выполняет ваш код и возвращает результат. Агент — это Claude, его tools и код, который продолжает этот обмен.' },
+      { t: 'Agentic loop — детерминированный control flow в коде', d: 'Это не приём с промптом, не retry и не ход чатбота. Пока Claude не закончил, код шлёт запрос, выполняет запрошенные tools и отправляет результаты обратно. Остальные уроки Domain 1 (orchestration, subagents, hooks, sessions) стоят на этом цикле.' },
+      { t: 'Цикл из 4 шагов', d: '1. Отправить запрос в Messages API с историей: system prompt, прошлые сообщения, tool results с прошлой итерации.\n2. Проверить stop_reason в ответе.\n3. "tool_use" — выполнить tools, добавить результаты в историю новым сообщением и отправить снова.\n4. "end_turn" — Claude закончил, показать финальный ответ.' },
+      { t: 'Шаг 3 ломают чаще всего', d: 'Если не добавить tool results в историю, модель не увидит, что вернул tool, и ей не от чего отталкиваться на следующей итерации.' },
+      { t: 'stop_reason — единственный надёжный сигнал', d: 'Он детерминирован и однозначен. Основным условием остановки нельзя делать ни разбор текста, ни проверку содержимого ответа, ни лимит итераций.' },
+      { t: 'Model-driven решения', d: 'Claude сам читает контекст и выбирает tool — это гибко, он справляется со случаями, которых разработчик не предусмотрел. Противоположность — жёсткое дерево решений или фиксированная последовательность tools.' },
+      { t: 'Исключение: нужна гарантия соблюдения', d: 'Финансовые операции, проверки безопасности, регуляторные требования обеспечивает код принудительно, а не модель. Это пункт 1.4.', ref: '1.4' },
+      { t: 'Анти-паттерн 1: разбор текста', d: 'Искать в ответе «готово» или «task complete» нельзя: «закончил анализ первого файла» может значить «иду дальше». Эту неоднозначность и снимает stop_reason.' },
+      { t: 'Анти-паттерн 2: лимит итераций как основной стоп', d: 'Лимит 10, а задаче нужно 12 — работа обрезана. Задаче хватило 3 — лишние итерации. Лимит допустим только как защита от runaway-агента, не как основной механизм.' },
+      { t: 'Анти-паттерн 3: текст как признак конца', d: 'Проверка content[0].type == "text" ломается, потому что Claude может вернуть текст вместе с tool_use: «сейчас найду заказ» и вызов tool.' },
+      { t: 'Пример бага: преждевременная остановка', d: 'Код смотрит на content[0].type, видит текст «Let me look up your order» перед блоком tool_use, считает работу законченной и возвращает неполный ответ. Фикс: продолжать на "tool_use", завершать на "end_turn".' },
+      { t: 'Не из гайда: другие значения stop_reason (на 6 октября 2026)', d: 'Экзамен проверяет только tool_use и end_turn, но API возвращает ещё pause_turn (продолжить долгий ход со server-tool), max_tokens, stop_sequence, refusal (Claude отказался; это обычный HTTP 200, не ошибка) и model_context_window_exceeded (обрабатывать как max_tokens). Любое значение кроме end_turn — «не закончено, выясни почему», а не автоматически tool_use.', off: true },
+    ],
+    check: [
+      { q: 'Агент иногда останавливается посреди сложной задачи: код проверяет, что content[0].type == "text". Как исправить?', a: 'Проверять stop_reason: продолжать на "tool_use", завершать на "end_turn". Claude может вернуть текст вместе с блоком tool_use, поэтому текст в ответе не значит, что агент закончил.' },
+      { q: 'Лимит итераций как фикс преждевременной остановки — подходит?', a: 'Нет. Лимит лечит бесконечные циклы, а не ранний выход. Основной сигнал — stop_reason, а лимит остаётся только страховкой от runaway-агента.' },
+      { q: 'Зачем добавлять результаты tools в историю и можно ли заменить её summary ради экономии токенов?', a: 'Нельзя: Messages API по умолчанию не хранит память хода, и без результата модели нечего анализировать. Историю шлют целиком, а экономят, сокращая то, что возвращает сам tool.' },
+      { q: 'Когда выбор tool нельзя оставлять модели?', a: 'Когда нужна детерминированная гарантия соблюдения: финансовые операции, проверки безопасности, регуляторные требования. Там принудительную проверку делает код (пункт 1.4).' },
+    ],
+
+  },
+  'cx-g-2-1': {
+    title: '2.1 Tool Interface Design',
+    intro: 'Exam Guide, пункт 2.1.',
+    domain: 'D2',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-2-2': {
+    title: '2.2 Structured Error Responses',
+    intro: 'Exam Guide, пункт 2.2.',
+    domain: 'D2',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-2-3': {
+    title: '2.3 Tool Distribution & Tool Choice',
+    intro: 'Exam Guide, пункт 2.3.',
+    domain: 'D2',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-2-4': {
+    title: '2.4 MCP Server Integration',
+    intro: 'Exam Guide, пункт 2.4.',
+    domain: 'D2',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-2-5': {
+    title: '2.5 Built-in Tools',
+    intro: 'Exam Guide, пункт 2.5.',
+    domain: 'D2',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-3-1': {
+    title: '3.1 CLAUDE.md Hierarchy, Scoping, and Modular Organisation',
+    intro: 'Exam Guide, пункт 3.1.',
+    domain: 'D3',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-3-2': {
+    title: '3.2 Custom Slash Commands and Skills',
+    intro: 'Exam Guide, пункт 3.2.',
+    domain: 'D3',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-3-3': {
+    title: '3.3 Path-Specific Rules for Conditional Convention Loading',
+    intro: 'Exam Guide, пункт 3.3.',
+    domain: 'D3',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-3-4': {
+    title: '3.4 Plan Mode vs Direct Execution',
+    intro: 'Exam Guide, пункт 3.4.',
+    domain: 'D3',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-3-5': {
+    title: '3.5 Iterative Refinement Techniques',
+    intro: 'Exam Guide, пункт 3.5.',
+    domain: 'D3',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-3-6': {
+    title: '3.6 CI/CD Integration',
+    intro: 'Exam Guide, пункт 3.6.',
+    domain: 'D3',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-4-1': {
+    title: '4.1 System Prompts with Explicit Criteria',
+    intro: 'Exam Guide, пункт 4.1.',
+    domain: 'D4',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-4-2': {
+    title: '4.2 Few-Shot Prompting',
+    intro: 'Exam Guide, пункт 4.2.',
+    domain: 'D4',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-4-3': {
+    title: '4.3 Structured Output with Tool Use',
+    intro: 'Exam Guide, пункт 4.3.',
+    domain: 'D4',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-4-4': {
+    title: '4.4 Validation, Retry, and Feedback Loops',
+    intro: 'Exam Guide, пункт 4.4.',
+    domain: 'D4',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-4-5': {
+    title: '4.5 Batch Processing Strategies',
+    intro: 'Exam Guide, пункт 4.5.',
+    domain: 'D4',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-4-6': {
+    title: '4.6 Multi-Instance and Multi-Pass Review',
+    intro: 'Exam Guide, пункт 4.6.',
+    domain: 'D4',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-5-1': {
+    title: '5.1 Context Window Management',
+    intro: 'Exam Guide, пункт 5.1.',
+    domain: 'D5',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-5-2': {
+    title: '5.2 Escalation & Ambiguity Resolution',
+    intro: 'Exam Guide, пункт 5.2.',
+    domain: 'D5',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-5-3': {
+    title: '5.3 Error Propagation in Multi-Agent Systems',
+    intro: 'Exam Guide, пункт 5.3.',
+    domain: 'D5',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-5-4': {
+    title: '5.4 Codebase Exploration & Context Degradation',
+    intro: 'Exam Guide, пункт 5.4.',
+    domain: 'D5',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-5-5': {
+    title: '5.5 Human Review & Confidence Calibration',
+    intro: 'Exam Guide, пункт 5.5.',
+    domain: 'D5',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
+  'cx-g-5-6': {
+    title: '5.6 Information Provenance & Multi-Source Synthesis',
+    intro: 'Exam Guide, пункт 5.6.',
+    domain: 'D5',
+    outline: ['Конспект по пункту Exam Guide'],
+  },
   'cx-gaps': {
     title: 'Not covered by courses',
     intro: 'Пункты Exam Guide, которых в самих курсах нет или есть только частично. Все они теперь разобраны в конспектах с пометкой «не из курса» — урок для каждого пункта указан на странице Exam domains. Здесь — короткая сводка.',
@@ -9897,7 +10161,11 @@ export const TOPIC_INDEX = (() => {
     for (const id of s.topics || []) index[id] = { sectionId: s.id };
     for (const m of s.modules || []) {
       if (m.page) index[m.page] = { sectionId: s.id, moduleId: m.id };
-      for (const id of m.topics || []) index[id] = { sectionId: s.id, moduleId: m.id };
+      for (const id of m.topics || []) {
+        index[id] = { sectionId: s.id, moduleId: m.id };
+        // Подразделы живут под темой-родителем: крошка ведёт к ней, а не к модулю.
+        for (const child of TOPICS[id]?.children || []) index[child] = { sectionId: s.id, moduleId: m.id, parentId: id };
+      }
     }
   }
   return index;
@@ -9916,7 +10184,7 @@ export const sectionsOf = (group) => SECTIONS.filter((s) => s.group === group);
 /** Все темы раздела подряд: страница, плоский список или темы всех модулей. */
 export const sectionTopics = (s) => {
   if (s.page) return [s.page];
-  if (s.modules) return s.modules.flatMap((m) => (m.page ? [m.page] : m.topics || []));
+  if (s.modules) return s.modules.flatMap((m) => (m.page ? [m.page] : (m.topics || []).flatMap((id) => [id, ...(TOPICS[id]?.children || [])])));
   return s.topics || [];
 };
 
@@ -9934,4 +10202,4 @@ export const courseProgress = (t, done = []) => {
 };
 
 export const isStub = (t) => !['points', 'terms', 'commands', 'code', 'qa', 'check', 'links']
-  .some((k) => t?.[k]?.length) && !t?.curriculum?.some((m) => m.notes?.length);
+  .some((k) => t?.[k]?.length) && !t?.curriculum?.some((m) => m.notes?.length) && !t?.children?.length;

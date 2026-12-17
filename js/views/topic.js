@@ -1,6 +1,7 @@
 import { TOPICS, TOPIC_INDEX, findSection, findModule, isStub, hasCards, courseProgress } from '../../data/content.js';
 import { domainTitle } from '../../data/exam.js';
-import { crumbs, topicBody, copyText, toast, esc } from '../ui.js';
+import { crumbs, rowList, topicBody, copyText, toast, esc } from '../ui.js';
+import { icon } from '../icons.js';
 import { store } from '../storage.js';
 import { termCard, topicCards, savedCount } from '../cards.js';
 import { mountPractice } from './practice.js';
@@ -20,6 +21,8 @@ export async function renderTopic(root, topicId) {
   // У раздела-страницы крошка повторяла бы заголовок темы — она не нужна.
   if (s && s.page !== topicId) trail.push({ title: s.title, href: `#/s/${s.id}` });
   if (m && m.page !== topicId) trail.push({ title: m.title, href: `#/m/${s.id}/${m.id}` });
+  // Подраздел стоит под темой-родителем (домен Exam Guide): крошка ведёт к ней.
+  if (loc.parentId) trail.push({ title: TOPICS[loc.parentId].title, href: `#/t/${loc.parentId}` });
   trail.push({ title: t.title });
 
   const cards = hasCards(topicId);
@@ -35,6 +38,13 @@ export async function renderTopic(root, topicId) {
     ${t.domain ? `<p class="domain-tag">${esc(t.domain)} · ${esc(domainTitle(t.domain))}</p>` : ''}
 
     ${topicBody(t, { learned, cards, topicId, done })}
+    ${t.children?.length ? rowList(t.children.map((id) => ({
+    href: `#/t/${id}`,
+    icon: icon('topic'),
+    title: TOPICS[id]?.title || id,
+    sub: '',
+    meta: isStub(TOPICS[id]) ? '' : '✓',
+  }))) : ''}
     ${isStub(t) ? '<p class="empty stub">Конспект ещё не написан.</p>' : ''}
 
     ${total ? `
