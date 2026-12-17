@@ -9241,6 +9241,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Чёткое правило, которое можно вычислить (сумма, дата, окно, статус), и ошибка стоит денег — проверка в коде перед выполнением tool. Не промпт, не уверенность модели, не слова клиента.",
       },
+      {
+        scenario: "An enterprise architect uses Claude to perform a comprehensive compliance audit of a legacy system. After 40 turns of deep analysis, Claude has built a highly accurate mental model of the system's data flows and security boundaries. The architect must now produce three distinct deliverables: a highly technical remediation guide for developers, a high-level risk summary for the board, and a formatted SOC2 compliance matrix.",
+        q: "How should the architect generate these deliverables to ensure the tone and specific requirements of one document do not negatively influence the others?",
+        options: [
+          "Export the session state to a JSON file, manually edit the context to remove previous document drafts, and re-import it for each new deliverable.",
+          "Generate all three documents sequentially in the current session, using strict XML tags to separate the instructions for each deliverable.",
+          "Start three new sessions, pasting a brief summary of the legacy system into each, to ensure the deliverables are generated with completely fresh context windows.",
+          "Use --fork-session three times from the completed analysis baseline, generating each specific deliverable in its own independent branch.",
+        ],
+        correct: 3,
+        a: "Нужно две вещи: сохранить 40 ходов точного анализа и не дать документам влиять друг на друга. Fork от точки «анализ закончен» даёт обе: каждая ветка получает полный анализ, но не видит черновики других документов. Технический гайд не «заразит» тоном отчёт для совета директоров, и наоборот.",
+        not: [
+          "Ручной экспорт и правка контекста — самодельный обходной путь с риском что-то сломать. Встроенный fork делает то же самое надёжно.",
+          "В одной сессии второй и третий документ видят предыдущие: тон и формат перетекают. XML-теги разделяют инструкции, но не убирают из контекста уже написанное.",
+          "Свежий контекст — да, но «brief summary» вместо 40 ходов анализа теряет детали, а точность и есть главная ценность. Новая сессия со сводкой хороша, когда старый контекст устарел или раздут, а здесь он ценен.",
+          null,
+        ],
+        rule: "Ценный общий контекст + несколько независимых результатов — --fork-session от общей точки, по ветке на результат. Новая сессия со сводкой — только если старый контекст устарел или раздут (сводка теряет детали).",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
