@@ -9280,6 +9280,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Результат tool обрезают до нужных полей (обёртка или PostToolUse hook) до того, как он попадёт в контекст. Смена формата, удаление сообщений, эмбеддинги — неверно.",
       },
+      {
+        scenario: "A customer writes: \"I've been going back and forth on this return for days. I just want to speak to someone who can actually help me.\" The agent has confirmed via lookup_order that the return is straightforward—within policy and eligible for immediate processing.",
+        q: "What should the agent do?",
+        options: [
+          "Ask what specifically hasn't worked in previous attempts before deciding whether to escalate or resolve automatically",
+          "Acknowledge frustration, inform them this is resolvable now, and offer to complete it or escalate",
+          "Call escalate_to_human immediately to honor the customer's request",
+          "Process the refund via process_refund to resolve the underlying issue, then inform them it's complete",
+        ],
+        correct: 1,
+        a: "Клиент устал и хочет, чтобы ему наконец помогли. Агент уже знает, что случай простой и решается прямо сейчас. Лучшее — признать раздражение, сказать «это можно решить прямо сейчас» и дать выбор: оформить самому или передать человеку. Клиент получает быстрое решение и сохраняет контроль. Так прямо написано в Exam Guide (5.2): если случай в силах агента — предложи решение, а эскалируй, если клиент повторит, что хочет человека.",
+        not: [
+          "Опять расспрашивать клиента, который «days» ходит по кругу, — ещё один круг. Агент уже всё проверил, вопросы не нужны.",
+          null,
+          "«Someone who can actually help» — это не прямое требование человека, а просьба о помощи. Простой случай агент решит сам за минуту; эскалация — ещё ожидание в очереди. Немедленная эскалация нужна, когда клиент явно требует человека («соедините с оператором»).",
+          "Возврат денег — действие от имени клиента без его согласия. Он просил поговорить, а не оформить; агент решает за него и игнорирует просьбу.",
+        ],
+        rule: "Клиент ЯВНО требует человека — эскалируй сразу, без расспросов. Клиент раздражён, но случай простой и в силах агента — признай раздражение, предложи решить сейчас или передать; эскалируй, если клиент повторит просьбу.",
+      },
     ],
   }),
 };
