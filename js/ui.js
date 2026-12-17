@@ -242,6 +242,24 @@ const patternsBlock = (items) => `
   </div>`;
 
 /**
+ * Выжимка: связный текст без таблиц. Блок — { h, p?, ul?, ol?, after? }:
+ * абзац → список → абзац в конце. Абзацы делятся пустой строкой.
+ */
+const digestBlock = (blocks) => blocks.map((b) => {
+  const paras = (s) => String(s).split('\n\n').map((x) => `<p>${mdLite(x)}</p>`).join('');
+  const list = (tag, items) => `<${tag}>${items.map((x) => `<li>${mdLite(x)}</li>`).join('')}</${tag}>`;
+  return `
+  <section class="digest">
+    <h2>${esc(b.h)}</h2>
+    ${b.p && !b.ol ? paras(b.p) : ''}
+    ${b.ol ? list('ol', b.ol) : ''}
+    ${b.p && b.ol ? paras(b.p) : ''}
+    ${b.ul ? list('ul', b.ul) : ''}
+    ${b.after ? paras(b.after) : ''}
+  </section>`;
+}).join('');
+
+/**
  * Оглавление курса. Блок раскрыт и показывает только модули — как
  * содержание книги; уроки модуля раскрываются по тапу.
  *
@@ -297,6 +315,7 @@ export function topicBody(t, { learned = [], cards = false, topicId = '', done =
     ${t.intro ? `<p class="page-sub">${esc(t.intro)}</p>` : ''}
     ${t.share ? `<p class="share"><b>${esc(t.share.value)}</b> экзамена — ${esc(t.share.note)}</p>` : ''}
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
+    ${t.digest?.length ? digestBlock(t.digest) : ''}
     ${t.curriculum?.length ? curriculumBlock(t, done) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}
     ${section('Главное', t.points?.length ? pointsBlock(t.points) : '')}

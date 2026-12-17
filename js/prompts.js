@@ -23,6 +23,9 @@ export function topicBrief(topicId) {
   if (t.intro) lines.push(`Summary: ${t.intro}`);
   if (t.domain) lines.push(`Exam domain: ${t.domain} — ${domainTitle(t.domain)}`);
 
+  for (const b of t.digest || []) {
+    lines.push(`Digest — ${b.h}: ${[b.p, ...(b.ol || []), ...(b.ul || []), b.after].filter(Boolean).join(' ')}`);
+  }
   for (const p of t.points || []) lines.push(`Key point: ${p.t} — ${p.d}`);
   for (const term of t.terms || []) lines.push(`Term: ${term.en} = ${term.ru}${term.note ? ` — ${term.note}` : ''}`);
   for (const c of t.commands || []) lines.push(`Command: ${c.cmd} — ${c.what}`);

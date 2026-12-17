@@ -132,6 +132,7 @@ const INDEX = (() => {
       t.title, t.intro,
       ...(t.outline || []),
       ...(t.points || []).flatMap((p) => [p.t, p.d]),
+      ...(t.digest || []).flatMap((b) => [b.h, b.p, ...(b.ol || []), ...(b.ul || []), b.after]),
       ...(t.terms || []).flatMap((x) => [x.en, x.ru, x.note]),
       ...(t.commands || []).flatMap((c) => [c.cmd, c.what]),
       ...(t.qa || []).flatMap((x) => [x.q, x.a]),
