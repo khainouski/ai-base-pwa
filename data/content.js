@@ -9450,6 +9450,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Агент может вызывать только tools из allowedTools. Координатор, который запускает subagents, должен иметь \"Task\" в allowedTools. Ошибка «tool is not available» — первым делом смотри allowedTools.",
       },
+      {
+        scenario: "A cloud infrastructure agent uses a get_container_logs tool. The tool often returns up to 20MB of raw JSON logs, which exceeds the model's context window and causes token limit errors. The agent only needs to analyze log lines marked as 'ERROR' or 'FATAL'.",
+        q: "What is the most efficient way to handle this data?",
+        options: [
+          "Increase the max_tokens parameter in the agent's API configuration to accommodate the full 20MB log payload so the model can process the complete data set and extract relevant error entries without truncation.",
+          "Implement a PreToolUse hook that intercepts the log retrieval request and rewrites the tool name to get_error_logs_only, routing it to an alternate endpoint that already applies server-side severity filtering before returning results.",
+          "Implement a PostToolUse hook that parses the 20MB JSON response, filters the array for entries matching 'ERROR' or 'FATAL', and returns only the filtered subset to the model.",
+          "Update the system prompt to instruct the model to only request logs that contain 'ERROR' or 'FATAL' severity levels, relying on the model's instruction-following to avoid retrieving full log payloads that would overflow the context window.",
+        ],
+        correct: 2,
+        a: "Задача — обрезать результат tool до нужного, пока он не попал в контекст. PostToolUse hook срабатывает после выполнения tool и до того, как результат увидит модель: разбирает JSON, оставляет только строки ERROR/FATAL и отдаёт модели этот небольшой кусок. Детерминированно, контекст не переполняется.",
+        not: [
+          "max_tokens ограничивает длину ОТВЕТА модели, а не размер того, что в неё входит. Контекстное окно от этого не вырастет — 20 МБ всё равно не влезут.",
+          "Переписывать имя tool и уводить на другой endpoint — хрупкий трюк, и в условии нет никакого get_error_logs_only. Hook должен фильтровать результат, а не подменять вызов на выдуманный.",
+          null,
+          "Промпт не меняет того, что возвращает tool: get_container_logs всё равно отдаст 20 МБ. И это снова вероятность, а не гарантия.",
+        ],
+        rule: "Tool возвращает слишком много — обрезай результат в PostToolUse hook (или обёртке) до нужных полей/строк, прежде чем он попадёт в контекст. max_tokens — про длину ответа, а не про размер входа.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
