@@ -9640,6 +9640,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Данные, которые агент уже прочитал, сильно изменились — не --resume и не --fork-session, а новая сессия с выжимкой (цели + актуальное состояние). Результаты tools в истории не обновляются сами и не «перезаписываются» новыми.",
       },
+      {
+        scenario: "Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting \"the retrieved sources discuss API authentication but lack details on token refresh patterns\"—but under the current strict pipeline, this insight isn't actionable since search has already completed.",
+        q: "What's the most effective architectural change?",
+        options: [
+          "Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.",
+          "Add a research planning agent before the search phase that decomposes topics into specific sub-questions.",
+          "Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.",
+          "Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.",
+        ],
+        correct: 3,
+        a: "Агент анализа уже находит пробелы, но жёсткий конвейер идёт только вперёд — назад к поиску пути нет. Нужно замкнуть цикл: анализ явно сообщает координатору конкретные пробелы → координатор запускает точечный поиск → снова анализ → и так, пока покрытие не станет достаточным. Это итеративный цикл уточнения из Exam Guide (1.2): координатор находит пробелы, повторно делегирует поиск и анализ с точечными запросами, пока покрытие не достаточно.",
+        not: [
+          "Близко, но цикл не замкнут: поиск перезапускается, а анализ новых найденных источников — нет, и нет условия «пока не достаточно». К тому же координатор выискивает «признаки пробелов» в тексте, хотя агент анализа может сообщить их явно.",
+          "Планирование до поиска полезно, но пробелы обнаруживаются только после чтения источников — заранее их не предугадать. Проблема «инсайт пришёл, а поиск уже закончен» остаётся.",
+          "Пробелы лишь помечаются для человека, а не закрываются. И уверенность, которую модель ставит сама себе, ненадёжна.",
+          null,
+        ],
+        rule: "Агент на позднем шаге находит пробел, а конвейер идёт только вперёд — нужен итеративный цикл: subagent явно сообщает пробелы координатору → точечный поиск → повторный анализ → пока не достаточно. Ищи вариант, где цикл замкнут полностью и есть условие выхода.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
