@@ -9260,6 +9260,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Ценный общий контекст + несколько независимых результатов — --fork-session от общей точки, по ветке на результат. Новая сессия со сводкой — только если старый контекст устарел или раздут (сводка теряет детали).",
       },
+      {
+        scenario: "The coordinator needs to send tasks to the web search agent and the document analysis agent simultaneously since their work is independent. When both finish, their results feed into the synthesis agent.",
+        q: "How should the coordinator handle this?",
+        options: [
+          "Have the synthesis agent pull results from the other agents directly using inter-agent messaging",
+          "Run the web search agent first, wait for results, then run the document analysis agent — sequential execution avoids concurrency issues",
+          "Send both tasks to a single subagent that handles both web search and document analysis to avoid coordination overhead",
+          "Spawn the web search and document analysis subagents in parallel since their tasks are independent, then pass both results to the synthesis agent once both complete",
+        ],
+        correct: 3,
+        a: "Условие само подсказывает: работа независимая, нужно «simultaneously». Координатор запускает оба subagent параллельно (несколько вызовов Task в одном ответе), ждёт оба результата и сам передаёт их синтезатору. Быстрее, чем по очереди, и вся передача данных идёт через координатора.",
+        not: [
+          "Subagents не общаются напрямую — нет «inter-agent messaging». Данные синтезатору передаёт координатор.",
+          "Последовательный запуск — потеря времени: задачи независимы, ждать нечего. «Concurrency issues» тут нет — агенты не делят данные и не пишут в одно место.",
+          "Один агент на две разные специализации теряет смысл разделения: каждому нужны свои инструменты и свой фокус. И работа снова идёт последовательно.",
+          null,
+        ],
+        rule: "Независимые задачи — параллельные subagents (несколько вызовов Task в одном ответе координатора), результаты собирает координатор и передаёт дальше. Зависимые (второму нужен результат первого) — по очереди.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
