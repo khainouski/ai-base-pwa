@@ -9564,6 +9564,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Проход на интеграцию получает не сырой код, а выжимки из пофайловых проходов (интерфейсы, зависимости, итоги). Каждый следующий шаг цепочки — сжатый результат предыдущего, а не исходные данные заново.",
       },
+      {
+        scenario: "A drone routing agent receives location data from three different radar systems via separate tools. System X returns Cartesian coordinates (X,Y,Z), System Y returns Latitude/Longitude/Altitude, and System Z returns Military Grid Reference System (MGRS) strings. The model frequently makes routing errors because it cannot accurately compare the mixed coordinate systems in its context window.",
+        q: "What is the best way to resolve this?",
+        options: [
+          "Instruct the model to call a coordinate_converter tool every time it receives data from System X or System Z.",
+          "Implement a PreToolUse hook that forces all three radar systems to output Latitude/Longitude/Altitude by modifying their internal API configurations.",
+          "Provide a detailed mathematical formula in the system prompt so the model can calculate the conversions natively during its reasoning steps.",
+          "Implement a PostToolUse hook that intercepts the raw coordinates from all tools, converts them to a standard GeoJSON format using a geospatial library, and returns the normalized data to the model.",
+        ],
+        correct: 3,
+        a: "Тот же паттерн, что с датами в разных форматах. Перевод координат — точная математика, её делает код (геобиблиотека), а не модель. PostToolUse hook ловит результат каждого радара, переводит всё в один формат (GeoJSON) и только потом отдаёт модели. Модель сравнивает одинаковые координаты и не ошибается на конвертации.",
+        not: [
+          "Модель должна сама помнить, что нужно вызвать конвертер, — это промпт, и она иногда забудет. Плюс лишний ход на каждый ответ радара.",
+          "PreToolUse срабатывает ДО вызова и может менять аргументы, но не внутренние настройки чужих радарных систем. Так hook не работает.",
+          "Формулы в промпте — модель считает «в уме», а точная геометрия у LLM ненадёжна. Это та же ошибка, что считать дни возврата моделью.",
+          null,
+        ],
+        rule: "Разные форматы данных из разных tools — нормализуй в PostToolUse hook кодом (библиотекой) до передачи модели. Точные вычисления и конвертации — не работа модели.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
