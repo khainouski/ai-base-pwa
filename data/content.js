@@ -9184,6 +9184,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Subagents не общаются напрямую и не имеют общей памяти. Данные от одного к другому передаёт координатор — явно, в промпте следующего вызова (hub-and-spoke).",
       },
+      {
+        scenario: "An IoT diagnostic agent queries sensor data using a get_sensor_metrics tool. The external sensor APIs are highly unstable and frequently return 503 Service Unavailable or timeout errors.",
+        q: "When this happens, the model often hallucinates sensor data or prematurely concludes the sensor is broken. What is the best architectural pattern to improve reliability without wasting token context?",
+        options: [
+          "Implement a PostToolUse hook that intercepts 503s and timeouts, executes an exponential backoff retry mechanism transparently, and only returns the final success payload or a standardized 'Offline' message to the model.",
+          "Configure the orchestrator to automatically terminate and restart the full agent session whenever a 503 response is detected, treating sensor API unavailability as a session-level failure requiring a complete fresh start.",
+          "Instruct the model via the system prompt to independently detect 503 errors in tool results and manually retry the get_sensor_metrics tool with a 5-second delay, using a counter variable in its reasoning to track attempt number.",
+          "Implement a PreToolUse hook that sends a lightweight health-check ping to the sensor API before each get_sensor_metrics invocation, only allowing the tool call to proceed when the ping returns a successful 200 OK status.",
+        ],
+        correct: 0,
+        a: "Временные сбои (503, таймаут) — техническая проблема, и решать её должен код, а не модель. PostToolUse hook ловит ошибку, сам повторяет вызов с растущей паузой (exponential backoff) и отдаёт модели только итог: данные или одно понятное сообщение «Offline». Модель не видит череды ошибок — ей нечего выдумывать, и контекст не засоряется попытками. Это и есть «without wasting token context».",
+        not: [
+          null,
+          "Перезапуск всей сессии из-за одного 503 — потеря всего прогресса и контекста ради временного сбоя одного API.",
+          "Повторы руками модели: каждая попытка и каждая ошибка ложатся в контекст (то самое «wasting token context»), а модель может сбиться со счёта или всё равно выдумать данные. Это промпт, не гарантия.",
+          "Ping перед каждым вызовом удваивает запросы и ничего не гарантирует: API может упасть между ping и вызовом. И если ping не прошёл — повтора всё равно нет.",
+        ],
+        rule: "Временные технические сбои (503, таймаут, rate limit) — повтор с backoff в коде (hook/обёртка), модели отдаётся только итог. Модель занимается смыслом, а не повторами запросов.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
