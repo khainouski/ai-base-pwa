@@ -203,7 +203,7 @@ const LETTERS = 'ABCDEFGH';
 const quizBlock = (items) => `
   <div class="quiz">
     ${items.map((x, n) => `
-      <article class="quiz-item" data-correct="${x.correct}">
+      <article class="quiz-item" data-n="${n + 1}" data-correct="${x.correct}">
         <div class="quiz-num">Question ${n + 1} of ${items.length}</div>
         ${x.scenario ? `<p class="quiz-scenario">${esc(x.scenario)}</p>` : ''}
         <p class="quiz-q">${esc(x.q)}</p>
@@ -223,6 +223,22 @@ const quizBlock = (items) => `
           <button type="button" class="quiz-retry">Ответить заново</button>
         </div>
       </article>`).join('')}
+  </div>`;
+
+/*
+ * Паттерны над вопросами: типовой случай, по каким словам узнать, что выбрать,
+ * какие варианты — ловушка. Номера ведут к вопросам (прокрутка в views/topic.js).
+ */
+const patternsBlock = (items) => `
+  <div class="pat">
+    ${items.map((p) => `
+      <div class="pat-item">
+        <div class="pat-title">${esc(p.t)}</div>
+        <p><span class="pat-k">Узнаёшь</span>${esc(p.when)}</p>
+        <p><span class="pat-k">Ответ</span>${esc(p.do)}</p>
+        <p><span class="pat-k">Ловушка</span>${esc(p.trap)}</p>
+        <div class="pat-qs">${p.qs.map((n) => `<button type="button" class="pat-q" data-q="${n}">${n}</button>`).join('')}</div>
+      </div>`).join('')}
   </div>`;
 
 /**
@@ -288,6 +304,7 @@ export function topicBody(t, { learned = [], cards = false, topicId = '', done =
     ${section('Команды', t.commands?.length ? commandsBlock(t.commands) : '')}
     ${section('Код', t.code?.length ? codeBlock(t.code) : '')}
     ${section('Ссылки', t.links?.length ? linksBlock(t.links) : '')}
+    ${section('Patterns', t.patterns?.length ? patternsBlock(t.patterns) : '', String(t.patterns?.length || ''))}
     ${t.check?.[0]?.scenario
     ? section('Questions', quizBlock(t.check), String(t.check.length))
     : section('Check yourself', t.check?.length ? checkBlock(t.check) : '', String(t.check?.length || ''))}

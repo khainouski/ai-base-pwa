@@ -70,6 +70,13 @@ export async function renderTopic(root, topicId) {
       return;
     }
 
+    // Номер вопроса в паттерне — прокрутить к вопросу (не ссылкой: хэш занят роутером).
+    const jump = e.target.closest('.pat-q');
+    if (jump) {
+      root.querySelector(`.quiz-item[data-n="${jump.dataset.q}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
     // Sample Questions: первый тап по варианту — ответ, дальше варианты заперты.
     const opt = e.target.closest('.quiz-opt');
     const item = e.target.closest('.quiz-item');

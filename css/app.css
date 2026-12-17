@@ -629,6 +629,14 @@ body:has(.install-bar) .app { padding-bottom: calc(150px + env(safe-area-inset-b
 .deck-bar { margin: 24px 0 8px; align-items: center; }
 
 /* ── Вопросы с вариантами ───────────────────────────────── */
+.pat { display: grid; gap: 10px; }
+.pat-item { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border-left: 4px solid var(--accent); }
+.pat-title { font-weight: 600; margin-bottom: 6px; }
+.pat-item p { margin: 3px 0; font-size: 14px; line-height: 1.45; }
+.pat-k { display: inline-block; min-width: 72px; margin-right: 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.pat-qs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pat-q { min-width: 30px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.quiz-item { scroll-margin-top: 12px; }
 .quiz-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .quiz-item:last-of-type { border-bottom: none; }
 .quiz-topic {
