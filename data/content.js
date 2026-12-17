@@ -9298,6 +9298,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Шаги заранее неизвестны и зависят от находок (исследование, отладка, пентест) — динамическая адаптивная декомпозиция. Шаги известны и обязательны (регламент, аудит) — фиксированная цепочка.",
       },
+      {
+        scenario: "A multi-agent research system coordinator is managing a three-subagent pipeline. After a web search subagent times out mid-execution, the coordinator must decide how to proceed with the partially complete pipeline.",
+        q: "A coordinator agent receives partial results after a subagent failure: web search returned 3 sources before timing out, document analysis completed successfully, and the synthesis step was never initiated. What is the most effective coordinator recovery strategy?",
+        options: [
+          "Discard both the partial web search output and proceed solely with the document analysis results, marking the final synthesis as fully complete in the coordinator's status response so that the requesting system does not trigger a retry or flag the result for manual review.",
+          "Evaluate the partial results: if 3 sources plus the completed document analysis meet the quality threshold for synthesis, proceed; if not, re-delegate only to the web search subagent with the remaining query scope.",
+          "Discard all partial results and restart the entire pipeline from the beginning to ensure data consistency, treating the three partial web sources as potentially corrupted by the mid-execution timeout.",
+          "Ask the user to decide whether to proceed with partial results or restart the pipeline, since human oversight is required whenever any subagent fails mid-execution to maintain accountability.",
+        ],
+        correct: 1,
+        a: "Координатор сам решает, что делать с частичным результатом — это его работа. Сначала оценить: хватает ли 3 источников и готового анализа для синтеза? Хватает — идём дальше. Не хватает — перезапускаем только то, что упало (web search), и только на недостающую часть запроса. Всё уже сделанное сохраняется, лишней работы нет.",
+        not: [
+          "Выбросить источники и пометить результат «fully complete», чтобы никто не проверял, — это скрыть сбой. Отчёт выглядит полным, а на деле нет, и никто об этом не узнает.",
+          null,
+          "Перезапуск всего конвейера выбрасывает успешный анализ документов. Таймаут не «портит» уже полученные 3 источника — это выдуманная проблема.",
+          "Звать человека при каждом сбое subagent — лишнее: координатор может решить сам. «Required whenever any subagent fails» — такого правила нет; человек нужен при исключениях из политики, а не при обычном таймауте.",
+        ],
+        rule: "Частичный сбой subagent — координатор оценивает, хватает ли того, что есть; если нет — перезапускает только упавшую часть на недостающий объём. Не выбрасывать готовое, не скрывать сбой, не звать человека по каждой ошибке.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
