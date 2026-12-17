@@ -9089,6 +9089,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Попробовать другой подход, сохранив текущую сессию, — --fork-session / /branch. --resume — продолжить ту же сессию. Новая сессия со сводкой — когда старый контекст устарел или раздут. /compact — сжать, когда контекст переполнен.",
       },
+      {
+        scenario: "An enterprise architecture team built a multi-agent system to generate cloud migration strategies. The Coordinator agent breaks down the user's prompt into 20 highly specific micro-tasks (e.g., \"analyze IAM,\" \"analyze VPC,\" \"analyze EC2\") and assigns each to a specialized subagent. The final synthesized report successfully details each micro-task but is highly fragmented, misses the overarching hybrid-cloud strategy, and fails to address the broader business goals.",
+        q: "What is the primary architectural flaw in this system?",
+        options: [
+          "The synthesis agent requires a higher temperature setting to creatively bridge the conceptual gaps between the 20 micro-tasks.",
+          "The Coordinator should bypass the synthesis agent entirely and present the 20 micro-task outputs directly to the user in a dashboard.",
+          "The Coordinator's task decomposition is overly narrow, leading to a loss of broader context and incomplete coverage of the overarching research topic.",
+          "The specialized subagents lack the necessary system prompts to understand general cloud architecture principles.",
+        ],
+        correct: 2,
+        a: "Подсказка в условии: каждая микрозадача выполнена хорошо («successfully details each micro-task»), а общей картины нет. Значит, subagents работают нормально — проблема в том, как координатор нарезал задачу. 20 узких кусков («проанализируй IAM», «проанализируй VPC») никто не связал с целью: никому не поручили гибридную стратегию и бизнес-цели. Исправление — делить крупнее, по смысловым направлениям, и включить в задачи общую цель.",
+        not: [
+          "Температура не добавит отсутствующего анализа: если стратегию никто не разрабатывал, синтезатор может её только выдумать.",
+          "Убрать синтез — станет ещё хуже: пользователь получит 20 разрозненных кусков вместо одного отчёта.",
+          null,
+          "Если бы subagents не понимали облачную архитектуру, микрозадачи были бы сделаны плохо. А они сделаны хорошо — провал на уровне целого, значит, виноват координатор, который делил задачу.",
+        ],
+        rule: "Части сделаны хорошо, а целое разваливается (фрагментарно, нет общей стратегии) — виновата декомпозиция координатора: слишком мелко нарезал. Плохо сделаны сами части — смотри на subagents.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
