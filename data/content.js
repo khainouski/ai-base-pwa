@@ -9222,6 +9222,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Самооценка уверенности модели (confidence score) плохо откалибрована — не делай её основным механизмом эскалации. Модель бывает уверенно неправа именно в сложных случаях. Эскалацию строят на явных критериях (тип случая, исключение из политики, просьба клиента).",
       },
+      {
+        scenario: "An e-commerce company builds an AI agent that processes order cancellations. The agent checks order status, verifies the cancellation window, calculates refund amounts, and updates the order database. During testing, the agent occasionally processes cancellations for orders outside the allowed cancellation window, resulting in unauthorized refunds.",
+        q: "What should the team implement FIRST to prevent out-of-window cancellations?",
+        options: [
+          "Ask the customer to confirm the cancellation date before the agent processes the request, adding a verification checkpoint that catches out-of-window cases.",
+          "Implement a programmatic validation layer that checks the order's cancellation window against the current timestamp before the refund tool is permitted to execute.",
+          "Strengthen the system prompt with explicit cancellation window rules and include examples of valid and invalid scenarios so the agent internalizes the policy more reliably.",
+          "Add a confidence threshold so the agent only processes cancellations when it reports greater than 95% confidence that the order is within the cancellation window.",
+        ],
+        correct: 1,
+        a: "Окно отмены — чёткое правило (дата заказа + N дней против текущего времени), а ошибка стоит денег. Такое проверяет код: перед выполнением refund tool программная проверка сравнивает окно с текущим временем и не пускает возврат вне окна. Модель больше не может ошибиться в этой проверке — она её просто не делает.",
+        not: [
+          "Клиент заинтересован в возврате и может назвать любую дату — это не проверка, а ещё один ненадёжный источник. И окно определяется датой заказа в системе, а не словами клиента.",
+          null,
+          "Это промпт: агент уже «occasionally» ошибается при наличии правил. Примеры сократят ошибки, но не уберут.",
+          "Самооценка уверенности модели плохо откалибрована: агент может быть уверен на 99% и ошибаться. Плюс — зачем угадывать то, что вычисляется одной проверкой дат.",
+        ],
+        rule: "Чёткое правило, которое можно вычислить (сумма, дата, окно, статус), и ошибка стоит денег — проверка в коде перед выполнением tool. Не промпт, не уверенность модели, не слова клиента.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
