@@ -9203,6 +9203,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Временные технические сбои (503, таймаут, rate limit) — повтор с backoff в коде (hook/обёртка), модели отдаётся только итог. Модель занимается смыслом, а не повторами запросов.",
       },
+      {
+        scenario: "A customer support agent uses Claude's self-reported confidence scores to decide when to escalate to a human agent: escalate when confidence is below 75%, proceed autonomously when confidence is 75% or above. A production review reveals the agent occasionally resolves complex policy-edge-case tickets incorrectly without escalating — the resolutions fail audit checks but the agent never flagged low confidence.",
+        q: "What is the MOST likely root cause of incorrect resolutions that are not being escalated?",
+        options: [
+          "The model needs fine-tuning on policy edge-case examples to improve its ability to recognize when it is operating outside its policy knowledge boundaries.",
+          "Self-reported confidence scores are poorly calibrated and should not be used as the primary escalation mechanism.",
+          "The system prompt needs more explicit instructions about which case types should trigger low-confidence reporting, so the model better calibrates its scores for policy edge cases.",
+          "The 75% confidence threshold is set too high; lowering it to 50% would cause the agent to escalate more borderline cases and catch more policy edge cases.",
+        ],
+        correct: 1,
+        a: "Ключ в условии: агент ошибался и при этом НИ РАЗУ не сообщил о низкой уверенности. Значит, проблема не в пороге, а в самом сигнале: модель плохо оценивает собственную уверенность и бывает уверенно неправа — как раз в сложных пограничных случаях. Пока решение об эскалации опирается на этот сигнал, такие ошибки будут проходить. Нужны явные критерии эскалации (тип случая, исключение из политики), а не самооценка модели.",
+        not: [
+          "Fine-tuning дорогой и не исправляет корень: модель по-прежнему сама себя оценивает, просто чуть иначе. Вопрос спрашивает о причине, а не о лечении.",
+          null,
+          "Это латает ту же ненадёжную самооценку: модель всё так же решает, насколько она уверена. Хорошая идея — явные критерии по типам случаев — но их надо использовать как триггер эскалации напрямую, а не через «уверенность».",
+          "Ловушка с арифметикой: эскалация идёт, когда уверенность НИЖЕ порога. Понизить порог до 50% — эскалаций станет МЕНЬШЕ, а не больше. А главное — ошибки шли с высокой уверенностью, их никакой порог не поймает.",
+        ],
+        rule: "Самооценка уверенности модели (confidence score) плохо откалибрована — не делай её основным механизмом эскалации. Модель бывает уверенно неправа именно в сложных случаях. Эскалацию строят на явных критериях (тип случая, исключение из политики, просьба клиента).",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
