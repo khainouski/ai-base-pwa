@@ -9602,6 +9602,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Сложный запрос из нескольких независимых проблем — разложить на отдельные части, общий контекст (данные клиента) собрать один раз и передать каждой, части разобрать параллельно, затем синтез. «Shared context» здесь — данные, которые координатор передаёт явно, а не общая память агентов.",
       },
+      {
+        scenario: "A human resources bot handles employee onboarding. It must not allow an employee to select a benefits package (via the select_benefits tool) until they have signed their employment contract (verified via the verify_signature tool). The architect wants to ensure zero premature benefit selections.",
+        q: "Which implementation provides the strongest guarantee?",
+        options: [
+          "Rely on a self-correction loop where the LLM evaluates its own plan against the onboarding rules before executing select_benefits.",
+          "Include both tools in the system prompt but add a strict instruction: 'CRITICAL: Do not use select_benefits until verify_signature returns true.'",
+          "Withhold the select_benefits tool from the LLM's available tools array entirely until the orchestration layer confirms the contract signature state is true.",
+          "Allow the LLM to call select_benefits, but have the tool return a natural language warning asking the LLM to please check the signature first.",
+        ],
+        correct: 2,
+        a: "«Zero» и «strongest guarantee» — нужна гарантия, а не просьба. Самый надёжный способ: пока подпись не подтверждена, select_benefits просто нет в списке tools, который получает модель. Нельзя вызвать инструмент, которого нет. Оркестратор (код) проверяет подпись и только после этого добавляет tool в запрос.",
+        not: [
+          "Самопроверка — это та же модель, оценивающая сама себя: она может ошибиться и при проверке.",
+          "«CRITICAL» в промпте — сильные слова, но всё равно вероятность. Ноль нарушений промпт не гарантирует.",
+          null,
+          "Tool уже вызван — и вместо блокировки возвращает вежливую просьбу. Модель может её проигнорировать; это не запрет.",
+        ],
+        rule: "Шаг нельзя делать раньше другого и нужен «ноль» нарушений — убери tool из списка доступных, пока условие не выполнено (или блокируй вызов в коде). Модель не вызовет то, чего нет. Промпт, самопроверка и вежливые предупреждения — не гарантия.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
