@@ -9488,6 +9488,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Данные из разных tools в разных форматах — нормализуй в PostToolUse hook (одно место для всех tools) до передачи модели. Не учить модель конвертировать и не переписывать каждый tool.",
       },
+      {
+        scenario: "A platform engineering team is building two new automated workflows and needs to select the appropriate orchestration decomposition pattern for each before implementation begins.",
+        q: "A team needs to choose a decomposition strategy for two workflows: (A) a code review that checks security, performance, and style for every file in a PR; (B) an investigation into why production errors spiked — the cause is unknown and each finding may redirect the investigation. Which strategy best fits each workflow?",
+        options: [
+          "Prompt chaining for both — structured step sequences produce more consistent outputs for any multi-step workflow regardless of task type.",
+          "Prompt chaining for (A) — fixed sequential passes work for the repeating three-check structure; dynamic decomposition for (B) — investigation subtasks are determined by what each finding reveals.",
+          "Dynamic decomposition for (A) — flexibility handles unexpected file types; prompt chaining for (B) — structured investigation steps prevent the agent from going off-track.",
+          "Dynamic decomposition for both — open-ended uncertainty always favors adaptive planning over pre-specified step sequences.",
+        ],
+        correct: 1,
+        a: "Две задачи — два разных подхода. Ревью кода (workflow A): шаги известны заранее и одинаковы для каждого файла — безопасность, производительность, стиль. Это фиксированная цепочка. Расследование (workflow B): причина неизвестна, каждая находка меняет направление — шаги заранее не расписать, план строится по ходу. Это динамическая декомпозиция.",
+        not: [
+          "Цепочка для расследования не работает: заранее нельзя знать, какие шаги понадобятся, — «each finding may redirect». Ключевые слова «for any… regardless of task type» — признак неверного обобщения.",
+          null,
+          "Ровно наоборот: ревью с известными шагами получает «гибкость», которая ему не нужна, а расследование с неизвестной причиной зажимается в фиксированные шаги.",
+          "Ревью по трём фиксированным проверкам не нуждается в адаптивном плане — агент начнёт пропускать проверки (как в вопросе про FDA-аудит). «Always favors» — снова слишком общее утверждение.",
+        ],
+        rule: "Выбор по задаче, а не «всегда одно»: шаги известны и повторяются (ревью по чек-листу, аудит) — цепочка; шаги зависят от находок (расследование, отладка, пентест) — динамическая декомпозиция. Варианты со словами «always», «for any», «regardless» — обычно ловушка.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
