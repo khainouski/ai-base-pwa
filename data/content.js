@@ -9393,6 +9393,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "В Claude Agent SDK subagent вызывается через Task tool и видит только свой prompt. Весь нужный контекст (вопрос, ограничения, находки других агентов) координатор явно кладёт в prompt. Наследования истории, общей памяти и связи через session ID нет.",
       },
+      {
+        scenario: "Production metrics show your customer support agent averages 4+ API loop iterations per resolution. Analysis of logs reveals that Claude frequently requests get_customer and lookup_order in separate sequential turns even when both are clearly needed from the first message. Each turn that returns tool results triggers another API call before Claude acts on the data. What is the most effective way to reduce the loop count?",
+        q: "What is the most effective way to reduce the number of API loop iterations per resolution?",
+        options: [
+          "Implement speculative execution that automatically calls all likely-needed tools in parallel whenever any tool is requested and returns all results together.",
+          "Increase max_tokens in each API call to give Claude more room to complete its reasoning, which naturally leads to batching multiple tool requests in one response.",
+          "Add an instruction in the system prompt directing Claude to identify all tools it will need for a request and batch them into a single turn before making any API call.",
+          "Create composite tools like get_customer_with_orders that combine common lookup pairs into single tool calls, reducing the number of distinct calls needed.",
+        ],
+        correct: 2,
+        a: "Claude умеет запрашивать несколько tools в одном ответе (parallel tool use): несколько блоков tool_use сразу — и все результаты возвращаются одним сообщением. Здесь он этого не делает, хотя оба tool нужны с самого начала. Самый прямой способ — сказать об этом в системном промпте: «определи все нужные tools и вызови независимые вместе». Так рекомендует документация Anthropic, и это работает для любых сочетаний tools, а не только одной пары. Это не правило безопасности, а эффективность, — поэтому промпта достаточно, проверка в коде не нужна.",
+        not: [
+          "«Спекулятивно» вызывать всё, что может понадобиться, — лишние запросы, лишние данные в контексте, и угадывать, что «likely-needed», придётся самому.",
+          "max_tokens ограничивает длину ответа, а не заставляет группировать вызовы. Claude не упирается в лимит — он просто вызывает tools по одному.",
+          null,
+          "Составной tool убирает лишний ход для одной пары, но под каждое новое сочетание нужен свой tool — их число растёт, описания пересекаются, выбор усложняется. Это обходной путь, когда модель и так умеет вызывать tools параллельно.",
+        ],
+        rule: "Модель вызывает независимые tools по одному — включи parallel tool use инструкцией в системном промпте (все независимые вызовы в одном ответе). Промпт подходит, когда речь об эффективности, а не о соблюдении жёсткого правила.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
