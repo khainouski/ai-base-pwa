@@ -9678,6 +9678,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Нужна 100% гарантия по аргументам вызова — PreToolUse hook проверяет аргументы кодом, блокирует нарушение и возвращает модели понятную ошибку, чтобы она исправилась. Не промпт, не аудит после, не молчаливое отбрасывание.",
       },
+      {
+        scenario: "A developer uses Claude Code to scaffold a complex GraphQL API. After establishing the core schema and resolvers in a session, the developer wants to explore two implementation approaches in parallel — one branch for the User mutations and a separate branch for the Product queries — without having the two lines of work interfere with each other or duplicating the initial setup.",
+        q: "How can session management facilitate this parallel exploration without duplicating the initial setup effort?",
+        options: [
+          "The developer uses --fork-session (with --resume / --continue) to create an independent branch of the current session state for the User mutations, leaving the original session intact to continue the Product queries.",
+          "The developer resumes the exact same named session from two terminals at once, relying on Claude Code to natively reconcile concurrent writes to the shared session state.",
+          "The developer starts a brand-new session for the second line of work and asks Claude to generate a summary of the GraphQL schema to bootstrap its context.",
+          "The developer exports the session history as a JSON file and re-imports it into a completely new session to obtain a second working copy.",
+        ],
+        correct: 0,
+        a: "Классический случай для --fork-session: общая база уже наработана (схема, резолверы), и из этой точки нужно пойти в две независимые стороны. Fork копирует всю историю в новую сессию с новым ID — ветка User получает весь контекст, а исходная сессия остаётся нетронутой для Product. Настройку повторять не нужно, ветки друг другу не мешают.",
+        not: [
+          null,
+          "Одна сессия из двух терминалов — обе линии работы пишут в одну историю и перемешиваются. Claude Code не «сливает» параллельные записи — это ровно то вмешательство, которого хотят избежать.",
+          "Новая сессия с выжимкой — для случая, когда старый контекст устарел. Здесь он актуален, а выжимка теряет детали и требует повторной настройки.",
+          "Такой встроенной функции экспорта/импорта сессии нет — это выдуманный обходной путь. Fork делает это штатно.",
+        ],
+        rule: "Общая наработанная база + две независимые ветки из неё → --fork-session (вместе с --resume/--continue). Новая сессия с выжимкой — только когда старый контекст устарел; одна сессия в двух терминалах — смешивает работу.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
