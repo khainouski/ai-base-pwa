@@ -9507,6 +9507,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Выбор по задаче, а не «всегда одно»: шаги известны и повторяются (ревью по чек-листу, аудит) — цепочка; шаги зависят от находок (расследование, отладка, пентест) — динамическая декомпозиция. Варианты со словами «always», «for any», «regardless» — обычно ловушка.",
       },
+      {
+        scenario: "A smart city planning system analyzes traffic patterns. A user requests a \"holistic redesign of the downtown transit grid to reduce emissions.\" The Coordinator breaks this down into four tasks: \"Analyze bus routes,\" \"Analyze bike lanes,\" \"Analyze pedestrian walkways,\" and \"Analyze traffic lights,\" assigning each to a specialized subagent. The final synthesized output perfectly optimizes each individual component but fails to recognize that expanding the bike lanes requires removing a major bus route, leading to physically impossible recommendations.",
+        q: "What is the primary architectural risk demonstrated here?",
+        options: [
+          "The subagents lack sufficient context window size; the system should be upgraded to a model with a 200k+ token limit to process all city data simultaneously.",
+          "The Coordinator failed to implement a sequential chain; the agents should have been executed in a strict order (Buses -> Bikes -> Pedestrians -> Lights) to inherit state.",
+          "The specialized subagents are hallucinating due to high temperature settings; the temperature should be set to 0.0 for all urban planning tasks.",
+          "Overly narrow task decomposition by the Coordinator leads to a loss of systemic context; the Coordinator must include a cross-functional integration task or assign broader, overlapping scopes.",
+        ],
+        correct: 3,
+        a: "Снова «каждая часть идеальна, а целое не работает». Каждый subagent видел только свой кусок (автобусы или велодорожки) и не знал о соседних — поэтому никто не заметил, что велодорожка съедает автобусный маршрут. Это узкая декомпозиция: связи между частями никому не поручили. Исправление — добавить задачу на интеграцию (проверить конфликты между частями) или дать subagents более широкие пересекающиеся области.",
+        not: [
+          "Размер контекста ни при чём: каждый subagent справился со своей частью. Проблема в том, что связь между частями никому не поручена.",
+          "Жёсткий порядок не решает проблему: велодорожкам «передадут» автобусные маршруты, но обратной проверки (автобусы против велодорожек) всё равно не будет. И «inherit state» — subagents состояние друг друга не наследуют.",
+          "Галлюцинаций нет — каждая часть оптимизирована верно. Температура тут ни при чём.",
+          null,
+        ],
+        rule: "Части идеальны, а целое противоречиво или неполно — узкая декомпозиция координатора. Лечится задачей на интеграцию (cross-functional pass) или более широкими пересекающимися областями subagents.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
