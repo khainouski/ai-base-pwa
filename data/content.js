@@ -9355,6 +9355,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Точные вычисления (даты, суммы, количества, сравнения с порогом) — делает код, а не модель. Модель для суждений, код для арифметики и правил, которые можно вычислить.",
       },
+      {
+        scenario: "You built an LLM-powered code review tool that analyzes pull requests and outputs structured findings. Each finding is a JSON object with file_path, line_number, issue_category (e.g., \"security\", \"style\"), and description. Developers can click \"dismiss\" on any finding they consider unhelpful—currently 35% of findings get dismissed. You want to analyze these dismissals to understand what your system is getting wrong and improve your prompts accordingly.",
+        q: "What change to your output structure would best support this analysis?",
+        options: [
+          "Remove the issue_category field and track dismiss rates at the individual finding level only.",
+          "Expand the description field to include more detailed explanations of why each issue matters and how to fix it.",
+          "Add a detected_pattern field recording the code construct (e.g., \"single-letter loop variable\") that triggered each finding.",
+          "Add a model_confidence field (0.0-1.0) and filter out findings below a threshold calibrated against historical dismiss rates.",
+        ],
+        correct: 2,
+        a: "Цель — понять, ЧТО именно система делает не так, чтобы поправить промпт. Для этого dismiss-ы нужно сгруппировать по причине срабатывания. Поле detected_pattern записывает, какая конструкция кода вызвала замечание («однобуквенная переменная цикла»). Тогда видно: «95% замечаний про однобуквенные переменные отклоняют» — и ясно, какое правило в промпте убрать или смягчить. Категория «style» для этого слишком грубая.",
+        not: [
+          "Убрать категорию — потерять даже ту группировку, что есть. По отдельным замечаниям без общих признаков закономерность не найти.",
+          "Длинное описание может сделать замечания полезнее, но не помогает анализу: свободный текст плохо группируется и не говорит, что вызвало срабатывание.",
+          null,
+          "Самооценка уверенности модели плохо откалибрована. И фильтр прячет плохие замечания, а не объясняет, почему они плохие, — промпт так не улучшить.",
+        ],
+        rule: "Чтобы анализировать ошибки и улучшать промпт, в структурированный вывод добавляют поле с причиной решения (что сработало, какой паттерн) — по нему результаты группируются и видно, какое правило даёт ложные срабатывания. Confidence score — не помощник.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
