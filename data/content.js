@@ -9336,6 +9336,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Каждый subagent отработал успешно, а итог неполный или фрагментированный — корень в декомпозиции координатора: задачи нарезаны узко и не покрывают тему. Сначала смотри на того, кто делил работу.",
       },
+      {
+        scenario: "A team deploys a customer support agent that handles returns, exchanges, and warranty claims. The agent works well in testing but in production it occasionally approves returns that violate the company's 30-day return policy by miscounting days between the purchase date and the return request date.",
+        q: "Which approach BEST addresses this issue?",
+        options: [
+          "Set the model's temperature to 0 to make return decisions fully deterministic, since stochastic sampling is the root cause of the inconsistent day-counting behavior.",
+          "Implement a programmatic date validation check in the orchestration layer that computes the exact number of days between purchase and return request dates and verifies return eligibility before the agent can approve.",
+          "Fine-tune a Claude Haiku model on a labeled dataset of return eligibility decisions so it learns the precise arithmetic required to evaluate purchase and request dates.",
+          "Add explicit date calculation examples to the system prompt showing how to count days between purchase and return request, with annotated cases for month-boundary and year-boundary scenarios.",
+        ],
+        correct: 1,
+        a: "Посчитать дни между двумя датами — задача для кода, а не для модели: код делает это точно и всегда одинаково. Программная проверка в оркестраторе считает дни сама и не даёт агенту одобрить возврат за пределами 30 дней. Модели больше не нужно считать — ошибиться ей негде.",
+        not: [
+          "Temperature 0 не учит модель считать: она будет стабильно ошибаться на тех же датах. Случайность — не корень проблемы, корень — что арифметику делает модель.",
+          null,
+          "Fine-tuning дорогой и всё равно не даёт точной арифметики: модель станет ошибаться реже, но не никогда. А одна строка кода считает даты без ошибок.",
+          "Примеры в промпте — тоже вероятность: границы месяцев и лет модель всё равно иногда посчитает неверно.",
+        ],
+        rule: "Точные вычисления (даты, суммы, количества, сравнения с порогом) — делает код, а не модель. Модель для суждений, код для арифметики и правил, которые можно вычислить.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
