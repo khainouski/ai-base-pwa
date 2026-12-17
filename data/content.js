@@ -9469,6 +9469,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Tool возвращает слишком много — обрезай результат в PostToolUse hook (или обёртке) до нужных полей/строк, прежде чем он попадёт в контекст. max_tokens — про длину ответа, а не про размер входа.",
       },
+      {
+        scenario: "Your agent retrieves data from multiple tools. One tool returns timestamps as Unix integers, another returns ISO 8601 strings, and a third uses custom formatted date text.\n\nIn production, you observe inconsistent reasoning and incorrect comparisons when the agent processes this data, especially when ordering events by time.",
+        q: "What is the most effective way to resolve this issue?",
+        options: [
+          "Add few-shot examples showing how to compare timestamps across different formats",
+          "Use a PostToolUse hook to normalize all timestamps into a consistent format before passing them to the model",
+          "Add instructions in the system prompt telling the model how to interpret different timestamp formats",
+          "Modify each tool individually so they all return data in the same format",
+        ],
+        correct: 1,
+        a: "Разные форматы дат — техническая проблема данных, и решать её должен код до того, как данные увидит модель. Один PostToolUse hook приводит все временные метки к одному формату (например, ISO 8601) сразу после выполнения любого tool. Модель получает одинаковые даты и сравнивает их без ошибок; конвертировать «в уме» ей больше не нужно.",
+        not: [
+          "Few-shot учит модель переводить форматы в уме — это вероятность: на редких форматах она всё равно ошибётся. Конвертация дат — работа для кода.",
+          null,
+          "То же, что A: инструкции не гарантируют правильного перевода, модель продолжит иногда путать.",
+          "Сработает, но это переделка каждого tool — а инструменты могут быть чужими (внешние API, MCP-серверы), их не изменить. Один hook в одном месте решает то же самое для всех tools сразу.",
+        ],
+        rule: "Данные из разных tools в разных форматах — нормализуй в PostToolUse hook (одно место для всех tools) до передачи модели. Не учить модель конвертировать и не переписывать каждый tool.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
