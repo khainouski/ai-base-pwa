@@ -9374,6 +9374,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Чтобы анализировать ошибки и улучшать промпт, в структурированный вывод добавляют поле с причиной решения (что сработало, какой паттерн) — по нему результаты группируются и видно, какое правило даёт ложные срабатывания. Confidence score — не помощник.",
       },
+      {
+        scenario: "Your coordinator needs to pass the full context of a research query to each subagent, including the original question, constraints, and any intermediate findings from other agents.",
+        q: "Which approach correctly handles context passing in the Claude Agent SDK?",
+        options: [
+          "Store context in a shared database that all subagents can access using a custom tool.",
+          "Include complete findings from prior agents directly in the subagent's prompt parameter when invoking the Task tool.",
+          "Use the coordinator's session ID to link subagents to the parent's context.",
+          "Subagents automatically inherit the coordinator's conversation history; no explicit context passing is needed.",
+        ],
+        correct: 1,
+        a: "В Claude Agent SDK subagent запускается через Task tool, и единственный канал передачи контекста — его prompt. Subagent начинает с чистого листа и знает только то, что в этом prompt написано. Поэтому координатор кладёт туда всё нужное: исходный вопрос, ограничения и находки других агентов — явно и полностью.",
+        not: [
+          "Общая база через свой tool — лишняя инфраструктура и не стандартный механизм SDK. Subagent ещё должен догадаться, что и когда оттуда читать.",
+          null,
+          "Session ID не «подключает» subagent к контексту родителя — такого механизма нет. Выдуманная техническая деталь.",
+          "Главная ловушка: subagents НЕ наследуют историю координатора. У каждого изолированный контекст — поэтому передавать нужно явно.",
+        ],
+        rule: "В Claude Agent SDK subagent вызывается через Task tool и видит только свой prompt. Весь нужный контекст (вопрос, ограничения, находки других агентов) координатор явно кладёт в prompt. Наследования истории, общей памяти и связи через session ID нет.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
