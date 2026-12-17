@@ -9583,6 +9583,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Разные форматы данных из разных tools — нормализуй в PostToolUse hook кодом (библиотекой) до передачи модели. Точные вычисления и конвертации — не работа модели.",
       },
+      {
+        scenario: "Production logs show that for simple requests like \"refund order #1234\", your agent succeeds in 3-4 tool calls with 91% resolution rate. However, for complex requests like \"I've been charged twice, my discount didn't apply, and I want to cancel\", the agent averages 12+ tool calls with only 54% resolution—often investigating concerns sequentially and gathering redundant customer data for each one.",
+        q: "What's the most effective change to improve complex request handling?",
+        options: [
+          "Decompose the request into distinct concerns, then investigate each in parallel using shared customer context before synthesizing a resolution.",
+          "Add few-shot examples demonstrating ideal tool call sequences for various multi-part billing scenarios to your system prompt.",
+          "Add explicit verification gates between steps requiring the agent to checkpoint after resolving each concern before moving to the next.",
+          "Reduce the number of available tools by consolidating get_customer, lookup_order, and billing-related lookups into a single investigate_issue tool.",
+        ],
+        correct: 0,
+        a: "В условии названы две причины: проблемы разбираются по очереди («sequentially») и данные клиента собираются заново для каждой («redundant customer data»). Вариант A бьёт ровно в обе: разделить запрос на отдельные проблемы (двойное списание, скидка, отмена), данные клиента собрать один раз и передать каждой ветке, проблемы разбирать параллельно, а потом свести в один ответ.",
+        not: [
+          null,
+          "Few-shot покажет «идеальные последовательности», но разбор так и останется последовательным, а комбинаций проблем бесконечно много — примеров на все не напишешь.",
+          "Контрольные точки после каждой проблемы делают процесс ещё более последовательным и медленным — противоположно тому, что нужно.",
+          "Один большой tool размывает назначение инструментов: модели сложнее понять, что он делает, а проблема последовательного разбора и повторного сбора данных не решается.",
+        ],
+        rule: "Сложный запрос из нескольких независимых проблем — разложить на отдельные части, общий контекст (данные клиента) собрать один раз и передать каждой, части разобрать параллельно, затем синтез. «Shared context» здесь — данные, которые координатор передаёт явно, а не общая память агентов.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
