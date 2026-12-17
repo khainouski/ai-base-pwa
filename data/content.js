@@ -9526,6 +9526,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Части идеальны, а целое противоречиво или неполно — узкая декомпозиция координатора. Лечится задачей на интеграцию (cross-functional pass) или более широкими пересекающимися областями subagents.",
       },
+      {
+        scenario: "An engineering team is using Claude to review massive pull requests spanning over 50 files. They notice that while Claude catches local syntax errors, it frequently misses subtle cross-file dependency issues and suffers from attention dilution, hallucinating variable names from unrelated files.",
+        q: "How should the architect redesign the review workflow?",
+        options: [
+          "Increase the model's temperature and use a single prompt with XML tags separating the files.",
+          "Use dynamic adaptive decomposition to allow Claude to decide which files are most important to read.",
+          "Split the workflow into per-file local analysis passes, followed by a separate cross-file integration pass.",
+          "Chunk the pull request into 5-file batches and run them completely independently to reduce context size.",
+        ],
+        correct: 2,
+        a: "Две проблемы — два прохода. Внимание размывается, потому что 50 файлов в одном контексте: значит, каждый файл разбирают отдельно, в чистом контексте — модель не путает переменные из разных файлов. А связи между файлами ловит отдельный проход на интеграцию: он смотрит именно на зависимости, получив выжимку из первых проходов. Это тот самый паттерн prompt chaining из Exam Guide (1.6): «analyze each file individually, then run a cross-file integration pass».",
+        not: [
+          "Температура выше — ответы случайнее, галлюцинаций станет больше. XML-теги разделяют файлы на странице, но 50 файлов всё равно в одном контексте — внимание размыто так же.",
+          "Если Claude сам выбирает «важные» файлы, он часть пропустит — а при ревью проверить нужно все. Динамика нужна, когда шаги неизвестны, а здесь они известны.",
+          null,
+          "Пачки по 5 файлов уменьшают контекст, но «completely independently» — значит, связи между пачками никто не проверит. Межфайловые ошибки станут ловиться ещё хуже.",
+        ],
+        rule: "Большой объём (много файлов) — разбить на локальные проходы по одному файлу + отдельный проход на интеграцию для связей между ними. Просто резать на независимые куски — теряешь связи; всё в одном контексте — размывается внимание.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
