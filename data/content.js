@@ -9070,6 +9070,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Обязательный порядок шагов (сначала проверка, потом действие) — программное предусловие, которое блокирует tool. Если в условии сказано «промпт уже это описывает, но агент иногда нарушает» — ответ всегда код, а не ещё промпт.",
       },
+      {
+        scenario: "A developer is working on a complex feature using Claude Code and has built up significant context over a long session. They need to explore an alternative approach without losing their current progress. They are considering three options: using --resume to continue the existing session, using --fork-session to branch off, or starting a new session with a summary of the current state.",
+        q: "Which option best supports exploring an alternative approach while preserving the original session's context?",
+        options: [
+          "Use --resume to continue the existing session, then issue the /compact command to compress the session history before beginning the alternative approach, which removes the original work from the context window and gives the model a clean reasoning state for exploring the new direction.",
+          "Start a completely new session and paste a detailed summary of the current working state including all relevant decisions, constraints, and file paths so the new session has sufficient context to proceed independently.",
+          "Use --resume and create a manual checkpoint by copying the conversation log and current file state to a separate directory before beginning the alternative approach, enabling a manual restore if needed.",
+          "Use --fork-session (or /branch) to create a branching copy of the current session, allowing independent exploration while the original session remains intact",
+        ],
+        correct: 3,
+        a: "Нужно две вещи сразу: попробовать другой путь и не потерять текущую сессию. --fork-session (или /branch) делает копию сессии со всей историей: в копии экспериментируешь, а оригинал остаётся нетронутым, к нему можно вернуться через --resume. Именно для этого fork и существует.",
+        not: [
+          "/compact сжимает историю самой сессии — исходная работа в ней теряется в деталях. Это прямо противоречит «не потерять прогресс».",
+          "Новая сессия со сводкой — хороший приём, когда старый контекст устарел или раздут. Но здесь контекст ценен, а сводка теряет детали. Оригинальную сессию это не «сохраняет», а заменяет пересказом.",
+          "Ручное копирование логов — самодельный обходной путь. В Claude Code для этого есть встроенный fork.",
+          null,
+        ],
+        rule: "Попробовать другой подход, сохранив текущую сессию, — --fork-session / /branch. --resume — продолжить ту же сессию. Новая сессия со сводкой — когда старый контекст устарел или раздут. /compact — сжать, когда контекст переполнен.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
