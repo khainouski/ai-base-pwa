@@ -9279,6 +9279,25 @@ def fetch_doc(doc_id: str) -> str:
         ],
         rule: "Независимые задачи — параллельные subagents (несколько вызовов Task в одном ответе координатора), результаты собирает координатор и передаёт дальше. Зависимые (второму нужен результат первого) — по очереди.",
       },
+      {
+        scenario: "An autonomous red-teaming agent is given a target IP address to perform a penetration test. The agent's next actions are completely unknown until the initial port scan returns results (e.g., finding an open FTP port requires different tools than finding an exposed web API).",
+        q: "Which decomposition strategy is required for this agent?",
+        options: [
+          "A fixed sequential pipeline of all known exploits.",
+          "First mapping the network structure, then using a fixed prompt chain.",
+          "Dynamic adaptive decomposition based on intermediate findings.",
+          "A cross-file integration pass of all historical scan logs.",
+        ],
+        correct: 2,
+        a: "Ключ в условии: «next actions are completely unknown until the initial port scan returns results». Шаги нельзя расписать заранее — они зависят от того, что найдено. Значит, план строится на ходу: после каждой находки агент решает, что делать дальше (FTP — одни инструменты, web API — другие).",
+        not: [
+          "Прогонять все известные эксплойты подряд — медленно, шумно и бессмысленно: большинство не подходят к тому, что реально открыто.",
+          "Карта сети — хорошее начало, но после неё снова фиксированная цепочка: следующая находка может потребовать совсем других шагов, а цепочка их не предусмотрит.",
+          null,
+          "Анализ старых логов не про то: нужно реагировать на текущие результаты сканирования, а не на исторические.",
+        ],
+        rule: "Шаги заранее неизвестны и зависят от находок (исследование, отладка, пентест) — динамическая адаптивная декомпозиция. Шаги известны и обязательны (регламент, аудит) — фиксированная цепочка.",
+      },
     ],
   }),
   'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
