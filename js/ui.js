@@ -250,7 +250,7 @@ const digestBlock = (blocks) => blocks.map((b) => {
   const list = (tag, items) => `<${tag}>${items.map((x) => `<li>${mdLite(x)}</li>`).join('')}</${tag}>`;
   return `
   <section class="digest">
-    <h2>${esc(b.h)}</h2>
+    ${b.h ? `<h2>${esc(b.h)}</h2>` : ''}
     ${b.p ? paras(b.p) : ''}
     ${b.ol ? list('ol', b.ol) : ''}
     ${b.ul ? list('ul', b.ul) : ''}
