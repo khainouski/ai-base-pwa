@@ -315,6 +315,7 @@ export function topicBody(t, { learned = [], cards = false, topicId = '', done =
     ${t.intro ? `<p class="page-sub">${esc(t.intro)}</p>` : ''}
     ${t.share ? `<p class="share"><b>${esc(t.share.value)}</b> экзамена — ${esc(t.share.note)}</p>` : ''}
     ${t.source ? `<p class="source">Источник: ${esc(t.source)}</p>` : ''}
+    ${t.tldr?.length ? `<div class="tldr"><div class="tldr-title">Коротко</div><ul>${t.tldr.map((x) => `<li>${mdLite(x)}</li>`).join('')}</ul></div>` : ''}
     ${t.digest?.length ? digestBlock(t.digest) : ''}
     ${t.curriculum?.length ? curriculumBlock(t, done) : ''}
     ${t.diagram ? diagramBlock(t.diagram) : ''}

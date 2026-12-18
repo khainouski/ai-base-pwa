@@ -23,6 +23,7 @@ export function topicBrief(topicId) {
   if (t.intro) lines.push(`Summary: ${t.intro}`);
   if (t.domain) lines.push(`Exam domain: ${t.domain} — ${domainTitle(t.domain)}`);
 
+  for (const x of t.tldr || []) lines.push(`In short: ${x}`);
   for (const b of t.digest || []) {
     lines.push(`Digest — ${b.h}: ${[b.p, ...(b.ol || []), ...(b.ul || []), b.code, b.after].filter(Boolean).join(' ')}`);
   }
