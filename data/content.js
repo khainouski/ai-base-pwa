@@ -78,7 +78,7 @@ export const SECTIONS = [
         id: 'samples',
         title: 'Sample Questions',
         subtitle: 'Вопросы со скриншотов по доменам: верный вариант и почему',
-        topics: ['cx-q-d3', 'cx-q-d1', 'cx-q-d2', 'cx-q-d5', 'cx-q-d4'],
+        topics: ['cx-q-d1', 'cx-q-d2', 'cx-q-d3', 'cx-q-d4', 'cx-q-d5'],
         checkCount: true,
       },
       {
