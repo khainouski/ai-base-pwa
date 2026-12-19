@@ -197,7 +197,8 @@ const checkBlock = (items) => `
  * Вопросы со сценарием (Sample Questions) — как на экзамене: всё видно сразу,
  * ничего не раскрывается. Тап по варианту фиксирует выбор и открывает разбор:
  * почему верен правильный, чем плох каждый другой и что запомнить.
- * Обработчик кликов — в views/topic.js.
+ * Варианты — div с role="button", а не <button>: текст кнопки мышью не выделить,
+ * а слова нужно выделять для перевода. Обработчик кликов — в views/topic.js.
  */
 const LETTERS = 'ABCDEFGH';
 const quizBlock = (items) => `
@@ -209,9 +210,9 @@ const quizBlock = (items) => `
         <p class="quiz-q">${esc(x.q)}</p>
         <div class="quiz-opts">
           ${x.options.map((o, i) => `
-            <button type="button" class="quiz-opt" data-i="${i}">
+            <div class="quiz-opt" role="button" tabindex="0" data-i="${i}">
               <span class="quiz-letter">${LETTERS[i]}</span><span>${esc(o)}</span>
-            </button>`).join('')}
+            </div>`).join('')}
         </div>
         <div class="quiz-answer" hidden>
           <div class="quiz-answer-title">Разбор</div>

@@ -90,6 +90,8 @@ export async function renderTopic(root, topicId) {
     // Sample Questions: первый тап по варианту — ответ, дальше варианты заперты.
     const opt = e.target.closest('.quiz-opt');
     const item = e.target.closest('.quiz-item');
+    // Протянул мышью по тексту варианта, чтобы выделить слово, — это не ответ.
+    if (opt && String(window.getSelection?.() || '').trim()) return;
     if (opt && item && !item.classList.contains('answered')) {
       const right = Number(item.dataset.correct);
       item.classList.add('answered');
@@ -105,6 +107,14 @@ export async function renderTopic(root, topicId) {
       item.classList.remove('answered');
       item.querySelectorAll('.quiz-opt').forEach((b) => b.classList.remove('ok', 'wrong'));
       item.querySelector('.quiz-answer').hidden = true;
+    }
+  });
+
+  // Варианты — div с role="button": Enter и пробел должны работать как у кнопки.
+  root.querySelector('.topic').addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('quiz-opt')) {
+      e.preventDefault();
+      e.target.click();
     }
   });
 
