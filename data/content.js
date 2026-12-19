@@ -10623,7 +10623,7 @@ def fetch_doc(doc_id: str) -> str:
    * scenario, q и options — дословно со скриншота, по-английски;
    * a — почему верен правильный, not — почему не подходят остальные
    * (по индексу варианта), rule — суть, чтобы узнать похожий вопрос. */
-  'cx-q-d1': stub("Agentic Architecture", "Domain 1 · Agentic Architecture & Orchestration (27%). Нажми на вариант — появится разбор.", {
+  'cx-q-d1': stub("01 Agentic Architecture", "Domain 1 · Agentic Architecture & Orchestration (27%). Нажми на вариант — появится разбор.", {
     domain: 'D1',
     patterns: [
       { t: 'Жёсткое правило — код до выполнения', when: '100%, guarantee, zero, must, never, деньги; «промпт есть, но иногда нарушает»', do: 'PreToolUse hook или gate блокирует вызов и возвращает модели понятную ошибку; либо убрать tool, пока условие не выполнено; общий tool используют не по назначению — заменить узким под роль агента', trap: 'промпт, CRITICAL, few-shot, самопроверка, аудит после, чёрный список', qs: [1, 7, 10, 12, 16, 36, 39, 48] },
@@ -11572,7 +11572,7 @@ def fetch_doc(doc_id: str) -> str:
       },
     ],
   }),
-  'cx-q-d2': stub("Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
+  'cx-q-d2': stub("02 Tool Design & MCP", "Domain 2 · Tool Design & MCP Integration (18%). Нажми на вариант — появится разбор.", {
     domain: 'D2',
     patterns: [
       { t: 'Агент путает tools — смотри на описания', when: 'вызывает не тот tool, одинаковые или короткие описания, двусмысленное слово («laws», «remove backups»)', do: 'переписать описания: что делает, форматы, примеры, границы «когда этот, когда соседний», «не использовать для…»; плюс в промпте соответствие «категория запроса → tool»', trap: 'few-shot вместо описаний, склейка tools, классификатор, переименование, проверка на сервере (страховка, а не выбор)', qs: [2, 3, 4, 6, 14, 26] },
@@ -12177,7 +12177,7 @@ def fetch_doc(doc_id: str) -> str:
       },
     ],
   }),
-  'cx-q-d3': stub("Claude Code Config", "Domain 3 · Claude Code Configuration & Workflows (20%). Нажми на вариант — появится разбор.", {
+  'cx-q-d3': stub("03 Claude Code Config", "Domain 3 · Claude Code Configuration & Workflows (20%). Нажми на вариант — появится разбор.", {
     domain: 'D3',
     check: [
       {
@@ -12220,7 +12220,7 @@ def fetch_doc(doc_id: str) -> str:
       },
     ],
   }),
-  'cx-q-d4': stub("Prompt Engineering", "Domain 4 · Prompt Engineering & Structured Output (20%). Нажми на вариант — появится разбор.", {
+  'cx-q-d4': stub("04 Prompt Engineering", "Domain 4 · Prompt Engineering & Structured Output (20%). Нажми на вариант — появится разбор.", {
     domain: 'D4',
     check: [
       {
@@ -12263,7 +12263,7 @@ def fetch_doc(doc_id: str) -> str:
       },
     ],
   }),
-  'cx-q-d5': stub("Context Management", "Domain 5 · Context Management & Reliability (15%). Нажми на вариант — появится разбор.", {
+  'cx-q-d5': stub("05 Context Management", "Domain 5 · Context Management & Reliability (15%). Нажми на вариант — появится разбор.", {
     domain: 'D5',
     check: [
       {
